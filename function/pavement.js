@@ -13,6 +13,7 @@ export function createPavement(device, module, format, globalLayout, shadowLayou
             { binding: 0, visibility: GPUShaderStage.FRAGMENT, texture: {} },
             { binding: 1, visibility: GPUShaderStage.FRAGMENT, sampler: {} },
             { binding: 2, visibility: GPUShaderStage.FRAGMENT, buffer: {} },
+            { binding: 3, visibility: GPUShaderStage.FRAGMENT, texture: {} },
         ],
     });
     const blend = { srcFactor: "one", dstFactor: "one-minus-src-alpha" };
@@ -33,12 +34,13 @@ export function createPavement(device, module, format, globalLayout, shadowLayou
         fragment: { module, entryPoint: "pavingColor", targets: [{ format, blend: { color: blend, alpha: blend } }] },
         depthStencil: { format: "depth24plus", depthWriteEnabled: true, depthCompare: "less" },
     });
-    const { texture, sampler } = createPavingMaterial(device);
+    const { texture, grainTexture, sampler } = createPavingMaterial(device);
     const group = device.createBindGroup({
         layout, entries: [
             { binding: 0, resource: texture.createView() },
             { binding: 1, resource: sampler },
             { binding: 2, resource: { buffer: eyeBuffer } },
+            { binding: 3, resource: grainTexture.createView() },
         ],
     });
 

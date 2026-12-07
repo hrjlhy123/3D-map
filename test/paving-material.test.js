@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { pavingLevels } from "../function/paving-material.js";
+import { concreteGrainLevels, pavingLevels } from "../function/paving-material.js";
 
 const levels = pavingLevels();
 const size = 128;
@@ -59,4 +59,12 @@ test("paving mips use minimum cone widths and filter relief and normals", () => 
             }
         }
     }
+});
+
+test("concrete grain stays within a single-channel mip chain", () => {
+    const grain = concreteGrainLevels();
+    assert.deepEqual(grain, concreteGrainLevels());
+    assert.deepEqual(grain.map(level => level.length), levels.map(level => level.length / 4));
+    assert.ok(Math.min(...grain[0]) < 60 && Math.max(...grain[0]) > 196);
+    assert.ok(Math.abs(grain.at(-1)[0] - 128) < 10);
 });

@@ -3,9 +3,10 @@
 const MAX_RATIO = 0.125;
 const RELIEF = 0.012;
 
-function makeDepth(size) {
+function makeAggregate(size) {
     const mask = size - 1;
-    const depth = new Uint8Array(size * size).fill(183);
+    const depth = new Uint8Array(size * size);
+    const albedo = new Int8Array(depth.length);
     let seed = 0xe2b7d95;
     function random() {
         seed ^= seed << 13;
@@ -14,30 +15,48 @@ function makeDepth(size) {
         return (seed >>> 0) / 4294967296;
     }
 
-    // Rounded aggregate, chipped edges and flecks of fine grit in the binder.
-    // Wrap the splats themselves so cut stones continue across tile edges.
-    for (let k = 0; k < size * size * 0.26; k++) {
-        const cx = random() * size, cy = random() * size;
-        const radius = 0.65 + 1.95 * random() ** 2;
-        const aspect = 1 + random() * 0.85;
-        const skew = random() * 1.4 - 0.7;
-        const top = 55 + random() * 94;
-        for (let y = Math.ceil(cy - radius); y <= cy + radius; y++) {
-            const v = (y - cy) * aspect / radius;
-            const mid = cx + skew * (y - cy);
-            for (let x = Math.ceil(mid - radius); x <= mid + radius; x++) {
-                const u = (x - mid) / radius;
-                const d = u * u + v * v;
-                if (d > 1) continue;
-                const i = (y & mask) * size + (x & mask);
-                depth[i] = Math.min(depth[i], top + 24 * d + 58 * d * d);
+    for (let i = 0; i < depth.length; i++) {
+        depth[i] = 172 + 35 * random() + (random() < .08 ? 24 : 0);
+        albedo[i] = 9 * (random() - random());
+    }
+
+    // Crushed stone has angular, tilted faces and rides above a fine
+    // aggregate bed. The largest chips still read after CSS resampling.
+    // Wrap each splat so a cut stone continues across the bake boundary.
+    const aggregateSizes = [
+        { density: .024, radius: 2.2, spread: 2.5, top: 51, range: 45 },
+        { density: .075, radius: 1.1, spread: 1.7, top: 83, range: 55 },
+        { density: .175, radius: .58, spread: .9, top: 112, range: 57 },
+    ];
+    for (const { density, radius, spread, top, range } of aggregateSizes) {
+        for (let k = 0; k < depth.length * density; k++) {
+            const cx = random() * size, cy = random() * size;
+            const r = radius + spread * random();
+            const aspect = 1 + random() * .75;
+            const angle = random() * 2 * Math.PI;
+            const cos = Math.cos(angle), sin = Math.sin(angle);
+            const height = top + range * random();
+            const tone = 52 * (random() - .45);
+            const tilt = (random() - .5) * 43;
+            const extent = r * 1.16;
+            for (let y = Math.ceil(cy - extent); y <= cy + extent; y++) {
+                for (let x = Math.ceil(cx - extent); x <= cx + extent; x++) {
+                    const dx = (x - cx) / r, dy = (y - cy) / r;
+                    const u = cos * dx + sin * dy, v = (cos * dy - sin * dx) * aspect;
+                    const d = Math.max(Math.abs(u), .5 * Math.abs(u) + .87 * Math.abs(v));
+                    if (d > 1) continue;
+                    const i = (y & mask) * size + (x & mask);
+                    const slope = Math.max(0, d - .58) / .42;
+                    const z = height + tilt * u + 95 * slope * slope + 9 * random();
+                    if (z < depth[i]) {
+                        depth[i] = z;
+                        albedo[i] = tone;
+                    }
+                }
             }
         }
     }
-    for (let i = 0; i < depth.length; i++) {
-        depth[i] += Math.round((random() + random() - 1) * 39);
-    }
-    return depth;
+    return { depth, albedo };
 }
 
 // Sampled relaxed cone construction (GPU Gems 3, ch. 18). Unlike an empty
@@ -92,11 +111,11 @@ export function makeCones(depth, size, data) {
     }
 }
 
-export function createAsphalt(size = 128) {
+function bakeAsphalt(size) {
     if (!Number.isInteger(size) || size < 16 || size > 256 || (size & (size - 1))) {
         throw new RangeError("Asphalt size must be a power of two from 16 to 256");
     }
-    const depth = makeDepth(size);
+    const { depth, albedo } = makeAggregate(size);
     const data = new Uint8Array(size * size * 4);
     const mask = size - 1;
     const scale = 0.5 * RELIEF * size / 255;
@@ -110,6 +129,11 @@ export function createAsphalt(size = 128) {
         data[4 * i + 3] = Math.round(127.5 + ny * factor);
     }
     makeCones(depth, size, data);
+    return { data, albedo };
+}
+
+export function createAsphalt(size = 128) {
+    const { data } = bakeAsphalt(size);
     return { size, data };
 }
 
@@ -162,22 +186,23 @@ function occlusion(data, size, x, y, depth) {
 // CSS planes at 0, 3 and 6 mm above the binder. Keep the bottom layer
 // opaque and lightly textured even where raised chips move away in parallax.
 export function createAsphaltLayers(size = 128) {
-    const { data } = createAsphalt(size);
+    const { data, albedo } = bakeAsphalt(size);
     const layers = Array.from({ length: 3 }, () => new Uint8ClampedArray(data.length));
     for (let p = 0; p < data.length; p += 4) {
         const x = (p / 4) % size, y = Math.floor(p / 4 / size);
         const d = data[p] / 255;
         const nx = data[p + 2] / 127.5 - 1, ny = data[p + 3] / 127.5 - 1;
-        const light = 55 * (-0.70 * nx + 0.55 * ny) - 23 * occlusion(data, size, x, y, d);
-        // Reuse the first 64 depths as an 8x8 periodic noise grid for weathering.
-        const age = sample(data, 8, x * 8 / size, y * 8 / size, 0) - 0.54;
-        const value = 96 + age * 22 + light + (0.54 - d) * 53;
+        const diffuse = -0.70 * nx + 0.55 * ny;
+        const shade = occlusion(data, size, x, y, d);
+        const cavity = smooth(.58, .85, d);
+        const stone = albedo[p / 4];
+        const value = 89 + stone * .75 + diffuse * 64 - shade * 29 - cavity * 12 + (0.54 - d) * 45;
         for (let i = 0; i < 3; i++) {
             const layer = layers[i];
-            const shade = value + (i - 0.7) * 6;
-            layer[p] = shade;
-            layer[p + 1] = shade + 13;
-            layer[p + 2] = shade + 27 - age * 9;
+            const tone = Math.max(12, Math.min(218, value + (i - 0.7) * 6));
+            layer[p] = tone;
+            layer[p + 1] = tone + 12 - stone * .04;
+            layer[p + 2] = tone + 25 - stone * .12;
         }
         layers[0][p + 3] = 255;
         layers[1][p + 3] = 255 * (1 - smooth(0.48, 0.68, d));
