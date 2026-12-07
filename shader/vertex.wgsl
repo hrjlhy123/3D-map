@@ -18,9 +18,11 @@ struct VSIn {
 };
 
 struct VSOut {
-    @builtin(position) clipPos : vec4<f32>,
+    @invariant @builtin(position) clipPos : vec4<f32>,
     @location(0) normal : vec3<f32>,
     @location(1) @interpolate(flat) id: u32,
+    @location(2) elevation: f32,
+    @location(3) worldPoint: vec3f,
 };
 
 @vertex
@@ -38,6 +40,8 @@ fn vertexMain(input: VSIn) -> VSOut {
     out.normal = normalize(normalMat * input.normal);
     // out.normal = normalize((world.m * vec4<f32>(input.normal, 0.0)).xyz);
     out.id = input.id;
-    
+    out.elevation = input.position.z;
+    out.worldPoint = wp.xyz;
+
     return out;
 }

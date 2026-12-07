@@ -568,55 +568,23 @@ npm install express cors openai ws h3-js marked dompurify
 
 ## Local Development
 
-Use separate ports for the static frontend, WebSocket server, and RAG API.
+### 1. Start both backend services
 
-### 1. Start the WebSocket GIS server
-
-```bash
-node function/tessellate_geojson.js
-```
-
-Default:
-
-```text
-ws://127.0.0.1:8080
-```
-
-### 2. Start the RAG API
+After configuring `.env`, stop any separate GIS or RAG instances with Ctrl+C. From the project root run
 
 ```bash
-npm run rag
+npm run backend
 ```
 
-Default:
+This starts the GIS WebSocket at `ws://127.0.0.1:8080` and the RAG API at `http://127.0.0.1:3007/api/rag`. Ctrl+C stops both. The individual `npm run server` and `npm run rag` commands remain available for debugging.
 
-```text
-http://127.0.0.1:3007/api/rag
-```
-
-### 3. Start the static frontend
+### 2. Start the frontend in a second terminal
 
 ```bash
-npx http-server -p 8081 -c-1
+npx http-server -a 127.0.0.1 -p 8081 -c-1
 ```
 
-Open:
-
-```text
-http://127.0.0.1:8081
-```
-
-During local development, `chat.js` may use:
-
-```js
-const RAG_API_URL = "http://127.0.0.1:3007/api/rag";
-```
-
-For production, use an Nginx same-origin path:
-
-```js
-const RAG_API_URL = "/api/rag";
-```
+Open [http://127.0.0.1:8081/](http://127.0.0.1:8081/) on the computer running the server. WebGPU requires a secure context. Browsers trust HTTP on loopback addresses, but block WebGPU on plain HTTP LAN addresses such as `192.168.x.x`. For other devices, use trusted HTTPS with secure WebSocket and API proxies. Keep server credentials and `.env` outside any publicly served directory.
 
 ---
 
@@ -731,7 +699,21 @@ The selected building is exposed through:
 window.selectedBuilding
 ```
 
-and sent to the RAG API with every question.
+Choose **Ask about this building** to attach a snapshot of that building to the message composer. The attachment can be combined with charts and KPIs. Removing it leaves the draft intact. The RAG API receives building details only when the message includes that attachment.
+
+### Street-level architecture
+
+Nearby exterior walls use instanced geometry for glazing, projecting sills, frames, entrances, canopies and occasional balconies. The facade layouts, materials, lights and rendered heights are illustrative. They do not establish the actual features or occupancy of an OSM building. Each component shares its parent building's picking ID.
+
+The renderer indexes wall spans in local metre coordinates and builds a bounded set of nearby components as the camera descends. The overhead view uses the base meshes alone.
+
+Four six-bit selections derived from the building's OSM ID (or footprint) keep the design stable when zooming or reloading. The detail generator combines 64 window designs (8 sash patterns × 8 window heads), 64 entrances (4 door types × 4 landings × 4 covers), 64 balcony designs (8 infills × 4 rail profiles × 2 decks) and 64 trim combinations (4 sills × 4 hoods × 4 shutter options). Narrow openings omit shutters that would overlap adjacent windows. Balcony doors omit projecting sills. Window light and blinds vary by wall, floor and bay.
+
+Upper floors share a fixed window pitch per building. Ground floors can follow that grid or use storefronts, a wide lobby or a side entrance. Ordinary window panes carry one of 64 stable interior layouts at every graphics quality. Nearby rooms render detailed fixtures and furniture, while lower quality and distant windows use two inexpensive parallax planes for the back wall and furnishings. Contrast falls as a pane approaches a single pixel or reflects the sky at a grazing angle. These simulated interiors use the existing 48-byte facade instances and require no room textures.
+
+At street level, a depth-based blur gently softens distant buildings between 30 and 105 metres. It reuses the building depth texture and uses one temporary color texture at the canvas render resolution. The blur fades out as the camera rises and the color texture is released at 62 metres of elevation.
+
+Run `npm test` to check geometric uniqueness, room layouts, spacing, sizing, deterministic generation, picking and overhead rendering.
 
 ---
 

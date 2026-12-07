@@ -2,359 +2,283 @@ const lineCtx = document.getElementById('lineChart');
 const barCtx = document.getElementById('barChart');
 const donutCtx = document.getElementById('donutChart');
 
-Chart.defaults.color = '#666';
+const chartMetrics = [
+  { canvas: lineCtx, key: 'monthly_price_trend', label: 'Monthly Price Trend ($M)', shortLabel: 'Price ($M)', unit: 'million USD' },
+  { canvas: barCtx, key: 'listings_by_category', label: 'Listings by Category', shortLabel: 'Listings', unit: 'listings' },
+  { canvas: donutCtx, key: 'property_type_distribution', label: 'Property Type Distribution (%)', shortLabel: 'Types (%)', unit: '%' }
+];
+
+for (const metric of chartMetrics) {
+  const plot = document.createElement('div');
+  plot.className = 'dashboard-chart-plot';
+  metric.box = metric.canvas.parentElement;
+  metric.box.append(plot);
+  plot.append(metric.canvas);
+}
+
+Chart.defaults.color = '#415e75';
 Chart.defaults.font.family = 'Arial, sans-serif';
-Chart.defaults.plugins.legend.labels.usePointStyle = false;
 
-const commonTitle = {
-  display: true,
-  color: '#5d5d5d',
-  padding: {
-    bottom: 14
-  },
-  font: {
-    size: 15,
-    weight: '600'
-  }
+const chartBlue = '#437fac';
+const chartGrid = 'rgba(82, 119, 146, .18)';
+const distributionPalette = ['#417aa8', '#6f9cbe', '#9ebcd2', '#c5d7e5'];
+const listingCategories = ['Residential', 'Commercial', 'Office', 'Industrial', 'Land'];
+const chartOptions = {
+  responsive: true,
+  maintainAspectRatio: false,
+  animation: false
 };
-
-const commonTooltip = {
-  backgroundColor: 'rgba(50,60,70,0.92)',
-  padding: 10,
+const tooltip = {
+  backgroundColor: '#21425d',
   titleColor: '#fff',
-  bodyColor: '#fff'
+  bodyColor: '#f0f7ff',
+  cornerRadius: 8,
+  padding: 10
 };
 
-const commonGridColor = 'rgba(80,100,120,0.08)';
+function priceAreaFill({ chart }) {
+  const { chartArea, ctx } = chart;
+  if (!chartArea) return 'rgba(75, 139, 184, .14)';
+  const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+  gradient.addColorStop(0, 'rgba(75, 139, 184, .36)');
+  gradient.addColorStop(1, 'rgba(75, 139, 184, .02)');
+  return gradient;
+}
 
-// Line Chart
 const lineChart = new Chart(lineCtx, {
   type: 'line',
   data: {
     labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
     datasets: [{
-      label: 'Avg Property Price ($M)',
-      data: [3.2, 3.9, 4.1, 4.8, 5.3, 5.9],
-      borderColor: '#5aa9e6',
-      backgroundColor: 'rgba(90,169,230,0.14)',
-      tension: 0.35,
+      label: 'Average price',
+      data: [],
+      borderColor: chartBlue,
+      backgroundColor: priceAreaFill,
+      tension: 0.34,
       fill: true,
-      pointRadius: 3.5,
-      pointHoverRadius: 4.5,
-      pointBackgroundColor: '#5aa9e6',
-      pointBorderWidth: 0,
-      borderWidth: 2.5
+      pointRadius: 3,
+      pointHoverRadius: 5,
+      pointHitRadius: 7,
+      pointBackgroundColor: chartBlue,
+      pointBorderColor: '#f4f9ff',
+      pointBorderWidth: 1.25,
+      borderWidth: 2.25
     }]
   },
   options: {
-    responsive: true,
-    maintainAspectRatio: false,
-    animation: {
-      duration: 0
-    },
-    elements: {
-      point: {
-        radius: 3.5,
-        hoverRadius: 4.5,
-        hitRadius: 6,
-        borderWidth: 0,
-        backgroundColor: '#5aa9e6',
-        borderColor: '#5aa9e6'
-      }
-    },
-    layout: {
-      padding: 0
-    },
+    ...chartOptions,
+    interaction: { mode: 'index', intersect: false },
     plugins: {
       legend: { display: false },
-      title: {
-        ...commonTitle,
-        text: 'Monthly Price Trend'
-      },
       tooltip: {
-        ...commonTooltip,
-        displayColors: false
+        ...tooltip,
+        displayColors: false,
+        callbacks: {
+          label: ({ parsed }) => `$${parsed.y.toFixed(2)} million`
+        }
       }
     },
     scales: {
       x: {
+        offset: true,
         grid: { display: false },
         border: { display: false },
-        ticks: {
-          color: '#6c6c6c',
-          font: {
-            size: 11
-          }
-        }
+        ticks: { autoSkip: false, maxRotation: 0, font: { size: 11 } }
       },
       y: {
+        min: 0,
         max: 10,
-        beginAtZero: true,
-        grid: {
-          color: commonGridColor,
-          drawBorder: false
-        },
+        grid: { color: chartGrid, drawTicks: false },
         border: { display: false },
         ticks: {
-          color: '#6c6c6c',
-          font: {
-            size: 11
-          }
+          stepSize: 2.5,
+          padding: 6,
+          font: { size: 10 },
+          callback: value => `$${value}M`
         }
       }
     }
   }
 });
 
-// Bar Chart
+const listingValueLabels = {
+  id: 'listingValueLabels',
+  defaults: { fontSize: 11 },
+  afterDatasetsDraw(chart, _args, { fontSize }) {
+    const { ctx } = chart;
+    const dataset = chart.data.datasets[0];
+    ctx.save();
+    ctx.fillStyle = '#2d4c65';
+    ctx.font = `600 ${fontSize}px Arial, sans-serif`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    for (const [index, bar] of chart.getDatasetMeta(0).data.entries()) {
+      ctx.fillText(String(dataset.data[index]), bar.x + 5, bar.y);
+    }
+    ctx.restore();
+  }
+};
+
 const barChart = new Chart(barCtx, {
   type: 'bar',
+  plugins: [listingValueLabels],
   data: {
-    labels: ['Residential', 'Commercial', 'Office', 'Industrial', 'Land'],
+    labels: listingCategories,
     datasets: [{
       label: 'Listings',
-      data: [120, 85, 70, 55, 40],
-      backgroundColor: '#69aee6',
-      hoverBackgroundColor: '#5aa2dc',
-      borderRadius: 999,
+      data: [],
+      backgroundColor: '#78a7c8',
+      hoverBackgroundColor: chartBlue,
+      borderRadius: 5,
       borderSkipped: false,
-      barThickness: 8,      // 比原来细
+      categoryPercentage: 0.82,
+      barPercentage: 0.78,
       maxBarThickness: 14
     }]
   },
   options: {
+    ...chartOptions,
     indexAxis: 'y',
-    responsive: true,
-    maintainAspectRatio: false,
-    animation: {
-      duration: 0
-    },
-    layout: {
-      padding: 0
-    },
+    layout: { padding: { right: 28 } },
     plugins: {
       legend: { display: false },
-      title: {
-        ...commonTitle,
-        text: 'Listings by Category'
-      },
+      listingValueLabels: { fontSize: 11 },
       tooltip: {
-        ...commonTooltip,
-        displayColors: false
+        ...tooltip,
+        displayColors: false,
+        callbacks: { label: ({ parsed }) => `${parsed.x} listings` }
       }
     },
     scales: {
       x: {
-        beginAtZero: true,
+        min: 0,
         max: 150,
-        grid: {
-          color: commonGridColor,
-          drawBorder: false
-        },
+        grid: { color: chartGrid, drawTicks: false },
         border: { display: false },
-        ticks: {
-          color: '#6c6c6c',
-          font: {
-            size: 11
-          },
-          stepSize: 50
-        }
+        ticks: { stepSize: 50, padding: 4, font: { size: 10 } }
       },
       y: {
-        grid: {
-          display: false,
-          drawBorder: false
-        },
+        grid: { display: false, drawTicks: false },
         border: { display: false },
-        ticks: {
-          color: '#666',
-          font: {
-            size: 11.5
-          }
-        }
+        ticks: { autoSkip: false, padding: 5, font: { size: 10 } }
       }
     }
   }
 });
 
-// Donut Chart
+function formatShare(value) {
+  return `${Number(value.toFixed(1))}%`;
+}
+
 const donutChart = new Chart(donutCtx, {
   type: 'doughnut',
   data: {
     labels: ['Residential', 'Commercial', 'Office', 'Other'],
     datasets: [{
-      data: [42, 23, 18, 17],
-      backgroundColor: [
-        '#5b9fda',
-        '#78b3e6',
-        '#99c7ee',
-        '#bddcf5'
-      ],
+      data: [],
+      backgroundColor: distributionPalette,
       borderWidth: 0,
       hoverOffset: 3,
-      spacing: 1
+      spacing: 2
     }]
   },
   options: {
-    responsive: true,
-    maintainAspectRatio: false,
-    cutout: '68%',
-    radius: '84%',
-    animation: {
-      duration: 0
-    },
-    layout: {
-      padding: 0
-    },
+    ...chartOptions,
+    cutout: '65%',
+    radius: '91%',
     plugins: {
-      title: {
-        ...commonTitle,
-        text: 'Property Type Distribution'
-      },
-      legend: {
-        position: 'right',
-        align: 'center',
-        labels: {
-          color: '#666',
-          boxWidth: 12,
-          boxHeight: 12,
-          padding: 10,       // 比原来紧
-          font: {
-            size: 11.5
-          }
-        }
-      },
+      legend: { display: false },
       tooltip: {
-        ...commonTooltip
+        ...tooltip,
+        callbacks: { label: ({ label, raw }) => `${label}: ${formatShare(raw)}` }
       }
     }
   }
 });
 
-// Chart thumbnail
-
-let dashboardThumbMode = false;
-
-function applyChartThumbMode(chart, mode, kind) {
-  const isThumb = !!mode;
-  const o = chart.options;
-
-  // 通用
-  if (o.plugins?.title) o.plugins.title.display = !isThumb;
-  if (o.plugins?.tooltip) o.plugins.tooltip.enabled = !isThumb;
-
-  if (kind === 'line') {
-    if (o.scales?.x) {
-      o.scales.x.display = !isThumb ? true : false;
-    }
-    if (o.scales?.y) {
-      o.scales.y.display = !isThumb ? true : false;
-    }
-
-    o.scales.x.offset = isThumb ? true : false;
-
-    const ds = chart.data.datasets[0];
-    ds.pointRadius = isThumb ? 0 : 3.5;
-    ds.pointHoverRadius = isThumb ? 0 : 4.5;
-    ds.borderWidth = isThumb ? 2 : 2.5;
-    ds.pointBorderWidth = 0;
-    ds.pointHoverBorderWidth = 0;
-
-    ds.tension = isThumb ? 0.25 : 0.35;
-  }
-
-  if (kind === 'bar') {
-    if (o.scales?.x) {
-      o.scales.x.display = !isThumb ? true : false;
-    }
-    if (o.scales?.y) {
-      o.scales.y.display = !isThumb ? true : false;
-    }
-
-    const ds = chart.data.datasets[0];
-    ds.barThickness = isThumb ? 6 : 14;
-    ds.maxBarThickness = isThumb ? 6 : 14;
-    ds.borderRadius = 999;
-  }
-
-  if (kind === 'donut') {
-    if (o.plugins?.legend) o.plugins.legend.display = !isThumb;
-
-    o.cutout = isThumb ? '72%' : '68%';
-    o.radius = isThumb ? '92%' : '84%';
-  }
-
-  chart.update();
-}
+const distributionLegend = document.createElement('ul');
+distributionLegend.className = 'dashboard-distribution-legend';
+distributionLegend.setAttribute('aria-hidden', 'true');
+donutCtx.parentElement.before(distributionLegend);
+chartMetrics.find(({ canvas }) => canvas === donutCtx).box.classList.add('dashboard-distribution');
+const distributionLegendValues = donutChart.data.labels.map((label, index) => {
+  const row = document.createElement('li');
+  const swatch = document.createElement('span');
+  swatch.className = 'dashboard-legend-swatch';
+  swatch.style.backgroundColor = distributionPalette[index];
+  const name = document.createElement('span');
+  name.className = 'dashboard-legend-label';
+  name.textContent = label;
+  const value = document.createElement('strong');
+  value.textContent = '—';
+  row.append(swatch, name, value);
+  distributionLegend.append(row);
+  return value;
+});
 
 function setDashboardThumbMode(mode) {
-  dashboardThumbMode = !!mode;
-
-  document.body.classList.toggle('dashboard-thumb-mode', dashboardThumbMode);
-
-  applyChartThumbMode(lineChart, dashboardThumbMode, 'line');
-  applyChartThumbMode(barChart, dashboardThumbMode, 'bar');
-  applyChartThumbMode(donutChart, dashboardThumbMode, 'donut');
+  document.body.classList.toggle('dashboard-thumb-mode', mode);
+  lineChart.options.scales.y.display = !mode;
+  lineChart.options.scales.x.ticks.font.size = mode ? 9 : 11;
+  lineChart.data.datasets[0].pointRadius = mode ? 2 : 3;
+  barChart.options.scales.x.display = !mode;
+  barChart.options.scales.y.ticks.font.size = mode ? 9 : 10;
+  barChart.options.plugins.listingValueLabels.fontSize = mode ? 9 : 11;
+  barChart.data.datasets[0].maxBarThickness = mode ? 8 : 14;
+  for (const chart of chartInstances) chart.update('none');
 }
 
-function toggleDashboardThumbMode() {
-  setDashboardThumbMode(!dashboardThumbMode);
-}
-
-const charts = document.querySelectorAll('.chart_box');
 const panelLeftBottom = document.querySelector('.panel_left_bottom');
 const panelRightTop = document.querySelector('.panel_right_top');
-const kpi_card = document.querySelectorAll('.kpi_card');
-const window_chat = document.querySelector(`#chat`);
-const log = document.querySelector(`#log2`);
+const kpiCards = Array.from(document.querySelectorAll('.kpi_card'));
+const window_chat = document.getElementById('chat');
+const chatFrame = window_chat.querySelector('iframe');
+const pendingChatItems = [];
 
-let movedToLeftBottom = false;
+function setChatOpen(open) {
+  if (window_chat.classList.contains('open') === open) return;
 
-document.getElementById('chatBtn').addEventListener('click', () => {
-
-  toggleDashboardThumbMode();
-  toggleOrbitMode();
-  let data
-  if (movedToLeftBottom) {
-    // Layout 1
-    panelLeftBottom.classList.remove('layout_2');
-    movedToLeftBottom = false;
-    requestAnimationFrame(() => {
-      for (let el of kpi_card) {
-        el.classList.remove('ban_animate');
-      }
-    })
-    for (let el of charts) {
-      panelRightTop.appendChild(el);
-      el.classList.remove('ban_animate');
-    }
-    data = buildDashboardDataFromZoom(zoom);
-    window_chat.classList.remove('open');
-    log.classList.remove(`layout_2`)
-  } else {
-    // Layout 2
-    panelLeftBottom.classList.add('layout_2');
-    movedToLeftBottom = true;
-    for (let el of kpi_card) {
-      el.classList.add('ban_animate');
-      // console.log(el.className); 
-    }
-    for (let el of charts) {
-      panelLeftBottom.appendChild(el);
-      el.classList.add('ban_animate');
-    }
-    window_chat.classList.add('open');
-    log.classList.add(`layout_2`)
+  const trigger = document.activeElement;
+  panelLeftBottom.classList.toggle('layout_2', open);
+  setDashboardThumbMode(open);
+  const chartPanel = open ? panelLeftBottom : panelRightTop;
+  for (const { box } of chartMetrics) {
+    chartPanel.append(box);
   }
-  updateKpiBackLabels(data ?? '');
+  window_chat.classList.toggle('open', open);
+  window.dispatchEvent(new CustomEvent('chat-visibility', { detail: { open, trigger } }));
+  window.setOrbitMode?.(open);
+  if (open) flushChatItems();
 
-  // 让 chart.js 重新计算尺寸
   requestAnimationFrame(() => {
     lineChart.resize();
     barChart.resize();
     donutChart.resize();
   });
+}
+
+document.getElementById('chatBtn').addEventListener('click', () => {
+  setChatOpen(!window_chat.classList.contains('open'));
 });
+
+function flushChatItems() {
+  const insertToken = chatFrame.contentWindow?.insertDashboardCardToken;
+  if (!window_chat.classList.contains('open') || typeof insertToken !== 'function') return;
+  if (pendingChatItems.length) {
+    for (const item of pendingChatItems.splice(0)) insertToken(item);
+    window.dispatchEvent(new Event('dashboard-attachment-result'));
+  }
+}
+
+function attachDashboardItem(item) {
+  if (!item) return;
+  pendingChatItems.push(item);
+  setChatOpen(true);
+  flushChatItems();
+}
+
+window.addEventListener('dashboard-token-ready', flushChatItems);
+chatFrame.addEventListener('load', flushChatItems);
 
 function clamp(v, min, max) {
   return Math.max(min, Math.min(max, v));
@@ -386,13 +310,12 @@ function buildDashboardDataFromZoom(zoom) {
 
   // ===== KPI：zoom 越大，数值越大 =====
   const base = Math.round(Math.PI * zoom * zoom);
-  // console.log(base)
-  const jitter = () => 1 + (Math.random() - 0.5) * 0.04;
+  const jitter = (metric) => 1 + (hash01(base + metric * 7.13) - 0.5) * 0.04;
   const kpi = {
-    totalPropertyValue: base * 1200 * jitter(),
-    averagePropertyPrice: (900000 - 250000 * Math.min(1, Math.max(0, (base - 7854) / (1170220467 - 7854)))) * jitter(),
-    totalRentalRevenue: base * 260 * jitter(),
-    maintenanceCost: base * 95 * jitter()
+    totalPropertyValue: base * 1200 * jitter(1),
+    averagePropertyPrice: (900000 - 250000 * clamp((base - 7854) / (1170220467 - 7854), 0, 1)) * jitter(2),
+    totalRentalRevenue: base * 260 * jitter(3),
+    maintenanceCost: base * 95 * jitter(4)
   };
 
   // ===== Line：平滑上升 + 少量假波动 =====
@@ -404,7 +327,6 @@ function buildDashboardDataFromZoom(zoom) {
   });
 
   // ===== Bar：zoom 越大总体越高，但每类增幅不同 =====
-  const barLabels = ['Residential', 'Commercial', 'Office', 'Industrial', 'Land'];
   const barData = [
     lerp(45, 130, t),
     lerp(30, 95, t),
@@ -431,7 +353,6 @@ function buildDashboardDataFromZoom(zoom) {
     t,
     kpi,
     lineData,
-    barLabels,
     barData,
     donutData: [residential, commercial, office, other]
   };
@@ -439,90 +360,28 @@ function buildDashboardDataFromZoom(zoom) {
 
 // Dashboard
 
-function padUnit(unit, width = 2) {
-  return String(unit).padEnd(width, " ");
-}
+const compactUnits = ['', 'K', 'M', 'B', 'T'];
 
-function formatCompactParts(value, options = {}) {
-  const {
-    decimals = 2,
-    minIntegerDigits = 3,
-    units = [
-      { value: 1e33, suffix: "Dc" },
-      { value: 1e30, suffix: "No" },
-      { value: 1e27, suffix: "Oc" },
-      { value: 1e24, suffix: "Sp" },
-      { value: 1e21, suffix: "Sx" },
-      { value: 1e18, suffix: "Qi" },
-      { value: 1e15, suffix: "Qa" },
-      { value: 1e12, suffix: "T" },
-      { value: 1e9, suffix: "B" },
-      { value: 1e6, suffix: "M" },
-      { value: 1e3, suffix: "K" },
-      { value: 1, suffix: "" }
-    ]
-  } = options;
-
-  const abs = Math.abs(value);
+function formatCompactParts(value) {
   let scaled = value;
-  let unit = "";
-
-  for (const item of units) {
-    if (abs >= item.value) {
-      scaled = value / item.value;
-      unit = item.suffix;
-      break;
-    }
+  let unitIndex = 0;
+  while (Math.abs(scaled) >= 999.995 && unitIndex < compactUnits.length - 1) {
+    scaled /= 1000;
+    unitIndex += 1;
   }
-
-  const fixed = scaled.toFixed(decimals);
-  let [intPart, decPart] = fixed.split(".");
-  intPart = intPart.padStart(minIntegerDigits, "0");
-
-  return {
-    numberText: `${intPart}.${decPart}`, // 例如 004.82
-    unitText: unit                       // 例如 M
-  };
-}
-
-// 为了让随机更容易打到不同单位，不再用一个超大范围随机
-function randomValueByBucket() {
-  const buckets = [
-    { min: 0, max: 999, label: "none" },
-    { min: 1e3, max: 1e6 - 1, label: "K" },
-    { min: 1e6, max: 1e9 - 1, label: "M" },
-    { min: 1e9, max: 1e12 - 1, label: "B" },
-    { min: 1e12, max: 1e15 - 1, label: "T" },
-    { min: 1e15, max: 1e18 - 1, label: "Qa" },
-    { min: 1e18, max: 1e21 - 1, label: "Qi" },
-    { min: 1e21, max: 1e24 - 1, label: "Sx" },
-    { min: 1e24, max: 1e27 - 1, label: "Sp" },
-    { min: 1e27, max: 1e30 - 1, label: "Oc" },
-    { min: 1e30, max: 1e33 - 1, label: "No" },
-    { min: 1e33, max: 9.999e35, label: "Dc" }
-  ];
-  const bucket = buckets[Math.floor(Math.random() * buckets.length)];
-  return Math.random() * (bucket.max - bucket.min) + bucket.min;
+  return { numberText: scaled.toFixed(2), unitText: compactUnits[unitIndex] };
 }
 
 class RollingKPI {
-  constructor(el, initialValue = "", options = {}) {
+  constructor(el) {
     this.el = el;
-    this.options = {
-      decimals: 2,
-      minIntegerDigits: 3,
-      unitWidth: 2,
-      ...options
-    };
-
     this.value = "";
     this.nodes = [];
     this.running = false;
     this.rafId = null;
     this.lastTs = 0;
 
-    // this.setValue(initialValue || formatCompactParts(0, this.options), false);
-    this.setValue(initialValue || "000.00", false);
+    this.setValue('—', false);
   }
 
   createStatic(char, extraClass = "") {
@@ -593,6 +452,7 @@ class RollingKPI {
 
   setValue(newValue, animate = true) {
     newValue = String(newValue);
+    if (newValue === this.value) return;
 
     if (!this.ensureSameStructure(newValue)) {
       this.value = newValue;
@@ -623,15 +483,7 @@ class RollingKPI {
     });
 
     this.value = newValue;
-    this.startLoop();
-  }
-
-  setNumber(num, animate = true, formatOptions = {}) {
-    const parts = formatCompactParts(num, {
-      ...this.options,
-      ...formatOptions
-    });
-    this.setValue(parts.numberText, animate);
+    if (animate) this.startLoop();
   }
 
   startLoop() {
@@ -750,96 +602,140 @@ class RollingKPI {
   }
 }
 
-const cards = [
-  new RollingKPI(document.getElementById("kpi1")),
-  new RollingKPI(document.getElementById("kpi2")),
-  new RollingKPI(document.getElementById("kpi3")),
-  new RollingKPI(document.getElementById("kpi4"))
-];
-
-const unitEls = [
-  document.getElementById("kpi1Unit"),
-  document.getElementById("kpi2Unit"),
-  document.getElementById("kpi3Unit"),
-  document.getElementById("kpi4Unit")
-];
-
-function initDashboardZero() {
-
-  // KPI 全部为 0
-  cards.forEach(card => {
-    card.setNumber(0, false);   // false = 不要滚动动画
-  });
-
-  unitEls.forEach(el => {
-    el.textContent = "";
-  });
-
-  // line
-  lineChart.data.datasets[0].data = [0, 0, 0, 0, 0, 0];
-  lineChart.update();
-
-  // bar
-  barChart.data.datasets[0].data = [0, 0, 0, 0, 0];
-  barChart.update();
-
-  // donut
-  donutChart.data.datasets[0].data = [25, 25, 25, 25];
-  donutChart.update();
-}
-
-initDashboardZero();
-
 function formatUSD(value) {
   return "USD " + Math.round(value).toLocaleString("en-US");
 }
 
-function updateKpiBackLabels(data) {
-  const isLayout2 = document.querySelector('.panel_left_bottom')?.classList.contains('layout_2');
+let dashboardSnapshot = null;
+let lastZoom = null;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const dashboardItems = new Map();
+const dashboardAskButtons = [];
 
-  if (isLayout2) {
-    document.getElementById("kpi1Real").textContent = "TPV";
-    document.getElementById("kpi2Real").textContent = "Avg Price";
-    document.getElementById("kpi3Real").textContent = "Rental Rev.";
-    document.getElementById("kpi4Real").textContent = "Maint. Cost";
-  } else {
-    document.getElementById("kpi1Real").textContent = formatUSD(data.kpi.totalPropertyValue);
-    document.getElementById("kpi2Real").textContent = formatUSD(data.kpi.averagePropertyPrice);
-    document.getElementById("kpi3Real").textContent = formatUSD(data.kpi.totalRentalRevenue);
-    document.getElementById("kpi4Real").textContent = formatUSD(data.kpi.maintenanceCost);
-  }
+function addDashboardHeader(container, title, label, shortLabel) {
+  const header = document.createElement('div');
+  header.className = 'dashboard-card-header';
+  const fullText = document.createElement('span');
+  fullText.className = 'dashboard-title-full';
+  fullText.textContent = label;
+  const shortText = document.createElement('span');
+  shortText.className = 'dashboard-title-short';
+  shortText.textContent = shortLabel;
+  title.replaceChildren(fullText, shortText);
+  title.title = label;
+
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'dashboard-ask';
+  button.textContent = 'Ask';
+  button.setAttribute('aria-label', `Ask AI about ${label}`);
+  button.disabled = true;
+  button.addEventListener('click', () => attachDashboardItem(getDashboardItem(container)));
+  dashboardAskButtons.push(button);
+  header.append(title, button);
+  container.prepend(header);
+  return button;
 }
 
-let lastZoom = null;
+const kpiDefinitions = [
+  { key: 'totalPropertyValue', shortLabel: 'Total value' },
+  { key: 'averagePropertyPrice', shortLabel: 'Avg. price' },
+  { key: 'totalRentalRevenue', shortLabel: 'Rental revenue' },
+  { key: 'maintenanceCost', shortLabel: 'Maintenance' }
+];
+
+const kpiMetrics = kpiCards.map((card, index) => {
+  const { key, shortLabel } = kpiDefinitions[index];
+  const title = card.querySelector('.kpi_title');
+  const label = title.textContent.trim();
+  const inner = card.querySelector('.kpi_inner');
+  inner.setAttribute('aria-hidden', 'true');
+  const value = document.createElement('span');
+  value.className = 'dashboard-value';
+  value.id = `dashboard-${key}-value`;
+  value.textContent = 'Waiting for map data';
+  card.setAttribute('role', 'group');
+  card.setAttribute('aria-label', label);
+  card.append(value);
+
+  const button = addDashboardHeader(card, title, label, shortLabel);
+  button.classList.add('dashboard-kpi-ask');
+  button.setAttribute('aria-describedby', value.id);
+  dashboardItems.set(card, () => ({
+    kind: 'kpi',
+    key,
+    title: label,
+    value: formatUSD(dashboardSnapshot.kpi[key]),
+    simulated: true
+  }));
+
+  return {
+    key,
+    value,
+    rolling: new RollingKPI(card.querySelector('.kpi_number')),
+    unit: card.querySelector('.kpi_unit'),
+    fullValue: card.querySelector('.kpi_back span')
+  };
+});
+
+const chartInstances = [lineChart, barChart, donutChart];
+chartMetrics.forEach((metric, index) => {
+  const { key, label, shortLabel, unit, canvas, box } = metric;
+  const title = document.createElement('span');
+  title.className = 'dashboard-chart-title';
+  addDashboardHeader(box, title, label, shortLabel);
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', `${label}. Waiting for map data.`);
+  const chart = chartInstances[index];
+  dashboardItems.set(box, () => ({
+    kind: 'chart',
+    key,
+    label,
+    labels: [...chart.data.labels],
+    values: [...chart.data.datasets[0].data],
+    unit,
+    simulated: true
+  }));
+});
+
+function getDashboardItem(container) {
+  if (!dashboardSnapshot) return null;
+  return dashboardItems.get(container)?.();
+}
 
 window.updateDashboardFromZoom = (zoom, force = false) => {
-  if (!force && lastZoom === zoom) return;
+  if (!Number.isFinite(zoom) || (!force && (!dashboardSnapshot || lastZoom === zoom))) return;
+  const firstSnapshot = !dashboardSnapshot;
   lastZoom = zoom;
+  dashboardSnapshot = buildDashboardDataFromZoom(zoom);
 
-  const data = buildDashboardDataFromZoom(zoom);
-
-  function setKPI(card, unitEl, value) {
+  for (const metric of kpiMetrics) {
+    const value = dashboardSnapshot.kpi[metric.key];
     const parts = formatCompactParts(value);
-    card.setValue(parts.numberText, true);
-    unitEl.textContent = parts.unitText;
+    metric.rolling.setValue(parts.numberText, !reducedMotion.matches);
+    metric.unit.textContent = parts.unitText;
+    const fullValue = formatUSD(value);
+    metric.fullValue.textContent = fullValue;
+    metric.value.textContent = fullValue;
   }
 
-  setKPI(cards[0], unitEls[0], data.kpi.totalPropertyValue);
-  setKPI(cards[1], unitEls[1], data.kpi.averagePropertyPrice);
-  setKPI(cards[2], unitEls[2], data.kpi.totalRentalRevenue);
-  setKPI(cards[3], unitEls[3], data.kpi.maintenanceCost);
+  lineChart.data.datasets[0].data = dashboardSnapshot.lineData;
+  barChart.data.datasets[0].data = dashboardSnapshot.barData;
+  donutChart.data.datasets[0].data = dashboardSnapshot.donutData;
+  dashboardSnapshot.donutData.forEach((value, index) => {
+    distributionLegendValues[index].textContent = formatShare(value);
+  });
 
-  updateKpiBackLabels(data);
-
-  lineChart.data.datasets[0].data = data.lineData;
-  lineChart.update();
-
-  barChart.data.labels = data.barLabels;
-  barChart.data.datasets[0].data = data.barData;
-  barChart.update();
-
-  donutChart.data.datasets[0].data = data.donutData;
-  donutChart.update();
+  if (firstSnapshot) {
+    document.body.classList.add('dashboard-ready');
+    for (const button of dashboardAskButtons) button.disabled = false;
+  }
+  for (const metric of chartMetrics) {
+    const { labels, values } = getDashboardItem(metric.box);
+    const points = labels.map((label, index) => `${label}: ${values[index]}`);
+    metric.canvas.setAttribute('aria-label', `${metric.label}. Simulated values in ${metric.unit}. ${points.join(', ')}.`);
+  }
+  for (const chart of chartInstances) chart.update('none');
 };
 
 function showDashboardAfterFirstBuilding(event) {
@@ -854,12 +750,6 @@ function showDashboardAfterFirstBuilding(event) {
   // true：强制从初始 0 数据切换到正常数据
   window.updateDashboardFromZoom(initialZoom, true);
 
-  console.log(
-    "Dashboard displayed after first building started rendering.",
-    {
-      zoom: initialZoom,
-    }
-  );
 }
 
 window.addEventListener(
@@ -876,7 +766,6 @@ if (window.__firstBuildingRendered) {
     },
   });
 }
-// updateDashboardFromZoom(DASHBOARD_ZOOM_RANGE.min, true);
 
 // interaction
 
@@ -969,6 +858,8 @@ function initFakeLiftGhost() {
   function createGhost(el) {
     const rect = el.getBoundingClientRect();
     const clone = el.cloneNode(true);
+    clone.inert = true;
+    for (const element of clone.querySelectorAll('[id]')) element.removeAttribute('id');
 
     clone.classList.add('drag-ghost', 'is-dragging');
     clone.style.width = `${rect.width}px`;
@@ -1027,8 +918,13 @@ function initFakeLiftGhost() {
     restoreIframesAfterDrag();
   }
 
-  function playDropAnimationAndCleanup() {
+  function playDropAnimationAndCleanup(clientX, clientY) {
     if (!ghost) {
+      cleanupNow();
+      return;
+    }
+    if (reducedMotion.matches) {
+      triggerDropIntoChatFrame(currentSource, clientX, clientY);
       cleanupNow();
       return;
     }
@@ -1050,8 +946,6 @@ function initFakeLiftGhost() {
     const gravity = 1800;     // px / s²
     const maxDrop = 72;       // px
     const durationSec = Math.sqrt((2 * maxDrop) / gravity);
-    const durationMs = durationSec * 1000;
-
     const startTime = performance.now();
 
     const step = (now) => {
@@ -1085,8 +979,7 @@ function initFakeLiftGhost() {
         dropRafId = requestAnimationFrame(step);
       } else {
         dropRafId = 0;
-        const ghostRect = ghost?.getBoundingClientRect();
-        triggerDropIntoChatFrame(currentSource, ghostRect);
+        triggerDropIntoChatFrame(currentSource, clientX, clientY, ghost.getBoundingClientRect());
         cleanupNow();
       }
     };
@@ -1095,9 +988,8 @@ function initFakeLiftGhost() {
   }
 
   document.addEventListener('pointerdown', (e) => {
-    if (!panelLeftBottom.classList.contains('layout_2')) return;
-    if (e.button !== 0) return;
-    if (ghost) return;
+    if (!dashboardSnapshot || !panelLeftBottom.classList.contains('layout_2')) return;
+    if (e.button !== 0 || e.pointerType === 'touch' || ghost || e.target.closest('button')) return;
 
     const el = e.target.closest('.kpi_card, .chart_box');
     if (!el || !panelLeftBottom.contains(el)) return;
@@ -1129,19 +1021,17 @@ function initFakeLiftGhost() {
 
     window.addEventListener(
       'pointerup',
-      () => {
+      (evt) => {
         stopDragListeners();
-        playDropAnimationAndCleanup();
+        moveGhost(evt.clientX, evt.clientY);
+        playDropAnimationAndCleanup(evt.clientX, evt.clientY);
       },
       { signal, once: true }
     );
 
     window.addEventListener(
       'pointercancel',
-      () => {
-        stopDragListeners();
-        playDropAnimationAndCleanup();
-      },
+      cleanupNow,
       { signal, once: true }
     );
   });
@@ -1149,135 +1039,24 @@ function initFakeLiftGhost() {
 
 initFakeLiftGhost();
 
-async function triggerDropIntoChatFrame(sourceEl, ghostRect) {
-  if (!ghostRect) return;
-
-  const chat = window_chat.querySelector('iframe');
-  if (!chat) return;
-
-  const splashFn = chat.contentWindow?.spawnSplashAt;
-  const insertTokenFn = chat.contentWindow?.insertDashboardCardToken;
-  const insertAttachmentFn = chat.contentWindow?.insertExternalAttachmentFile;
-
-  const frameRect = chat.getBoundingClientRect();
-
-  const impactX = ghostRect.left + ghostRect.width * 0.5;
-  const impactY = ghostRect.top + ghostRect.height * 2;
-
+function triggerDropIntoChatFrame(sourceEl, clientX, clientY, ghostRect) {
+  if (!window_chat.classList.contains('open')) return;
+  const rect = chatFrame.getBoundingClientRect();
   if (
-    impactX < frameRect.left ||
-    impactX > frameRect.right ||
-    impactY < frameRect.top ||
-    impactY > frameRect.bottom
+    clientX < rect.left || clientX > rect.right ||
+    clientY < rect.top || clientY > rect.bottom
   ) {
     return;
   }
 
-  const localX = impactX - frameRect.left;
-  const localY = impactY - frameRect.top;
-
-  let remPx = 16;
-  try {
-    remPx = parseFloat(
-      chat.contentWindow.getComputedStyle(
-        chat.contentDocument.documentElement
-      ).fontSize
-    ) || 16;
-  } catch (err) { }
-
-  const safeMargin = remPx * 4;
-
-  if (
-    localX < safeMargin ||
-    localX > frameRect.width - safeMargin ||
-    localY < safeMargin ||
-    localY > frameRect.height - safeMargin
-  ) {
-    return;
-  }
-
-  if (typeof splashFn === 'function') {
-    splashFn({
-      x: localX,
-      y: localY,
+  if (ghostRect && !reducedMotion.matches) {
+    const impactX = ghostRect.left + ghostRect.width / 2;
+    const impactY = ghostRect.bottom;
+    chatFrame.contentWindow?.spawnSplashAt?.({
+      x: clamp(impactX - rect.left, 0, rect.width),
+      y: clamp(impactY - rect.top, 0, rect.height),
       size: 640
     });
   }
-
-  // ===== KPI 卡片 =====
-  if (sourceEl?.classList.contains('kpi_card')) {
-    const payload = buildDraggedDashboardPayload(sourceEl);
-
-    if (payload && typeof insertTokenFn === 'function') {
-      setTimeout(() => {
-        insertTokenFn(payload);
-      }, 120);
-    }
-
-    return;
-  }
-
-  // ===== Chart 盒子：转 PNG，按图片附件塞进 chat =====
-  if (sourceEl?.classList.contains('chart_box')) {
-    const file = await buildDraggedChartFile(sourceEl);
-
-    if (file && typeof insertAttachmentFn === 'function') {
-      setTimeout(() => {
-        insertAttachmentFn(file);
-      }, 120);
-    }
-  }
-}
-
-function buildDraggedDashboardPayload(el) {
-  if (!el) return null;
-
-  if (el.classList.contains('kpi_card')) {
-    const allKpiCards = [...document.querySelectorAll('.kpi_card')];
-    const index = allKpiCards.indexOf(el);
-    if (index === -1) return null;
-
-    const title = el.querySelector('.kpi_title')?.textContent?.trim() || 'KPI';
-    const numberText = cards[index]?.value || '';
-    const unitText = unitEls[index]?.textContent?.trim() || '';
-    const value = `${numberText}${unitText ? ' ' + unitText : ''}`.trim();
-
-    return {
-      kind: 'kpi',
-      title,
-      value
-    };
-  }
-
-  return null;
-}
-
-function buildDraggedChartFile(el) {
-  return new Promise((resolve) => {
-    if (!el || !el.classList.contains('chart_box')) {
-      resolve(null);
-      return;
-    }
-
-    const canvas = el.querySelector('canvas');
-    if (!canvas) {
-      resolve(null);
-      return;
-    }
-
-    const filename = `${canvas.id || 'chart'}.png`;
-
-    canvas.toBlob((blob) => {
-      if (!blob) {
-        resolve(null);
-        return;
-      }
-
-      const file = new File([blob], filename, {
-        type: 'image/png'
-      });
-
-      resolve(file);
-    }, 'image/png');
-  });
+  attachDashboardItem(getDashboardItem(sourceEl));
 }

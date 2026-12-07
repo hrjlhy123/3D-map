@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { once } from "node:events";
 import express from "express";
 import cors from "cors";
 import OpenAI from "openai";
@@ -38,6 +39,13 @@ if (!VECTOR_STORE_ID) {
 app.use(cors());
 app.use(express.json({ limit: "200kb" }));
 
+const DASHBOARD_DATA_GUIDANCE = `
+Dashboard cards and charts supplied with this request are simulated. Chart
+labels and values are paired by index and each chart provides its unit.
+Use the supplied values for comparisons, describe them as simulated, and
+keep them separate from verified public or building-specific data.
+`.trim();
+
 function buildCommonInput({
     question,
     dashboardContext,
@@ -74,7 +82,7 @@ function describeSelectedBuilding(mapContext) {
 
     if (!building) {
         return [
-            "No building is currently selected.",
+            "This message has no attached building.",
             `Camera distance: ${mapContext?.camera?.distanceMeters ??
             "unknown"
             }`,
@@ -97,6 +105,7 @@ function describeSelectedBuilding(mapContext) {
 
         `Rendered height: ${building.heightMeters ?? "unknown"
         } meters`,
+        "The rendered height and procedural facade details are illustrative. Do not infer real floors, materials, entrances or occupancy from them.",
 
         `Application property type: ${building.propertyType ?? "unknown"
         }`,
@@ -142,6 +151,8 @@ Use when:
   asking a general conversational question.
 - The user asks something answerable directly from the live
   map or dashboard context supplied in the request.
+- The user asks to explain or compare values in an attached chart
+  and the supplied chart data is sufficient.
 - No uploaded documentation or current public information
   is required.
 
@@ -164,11 +175,13 @@ Use when:
   public web sources.
 
 Important distinctions:
-- "What is the selected building's rendered height?" can be
+- "What does the map show about the attached building?" is
+  DIRECT when the user asks only about the supplied map data.
+- "What is the attached building's rendered height?" can be
   DIRECT because the live map context may contain it.
 - "How does this application select a building?" is LOCAL
   because the project documentation is relevant.
-- "What is around this selected building?" is FULL because
+- "What is around this attached building?" is FULL because
   it requires real-world public information.
 - A greeting such as "hi" must be DIRECT.
 
@@ -178,6 +191,8 @@ For DIRECT mode:
 - Answer naturally and concisely.
 - You may use the supplied live map/dashboard context.
 - Do not mention routing, RAG, file search, or web search.
+
+${DASHBOARD_DATA_GUIDANCE}
 
 For LOCAL and FULL modes:
 - Set direct_answer to an empty string.
@@ -189,10 +204,10 @@ Return only the required structured result.
 User question:
 ${question}
 
-Has selected building:
+Has attached building:
 ${Boolean(mapContext?.selectedBuilding)}
 
-Selected building:
+Attached building:
 ${JSON.stringify(
                 mapContext?.selectedBuilding || null,
                 null,
@@ -334,6 +349,8 @@ Search the uploaded:
 - Seattle synthetic market demo dataset.
 
 Answer the user directly.
+
+${DASHBOARD_DATA_GUIDANCE}
 
 Rules:
 1. Use the supplied live map and dashboard context when
@@ -509,7 +526,9 @@ You receive three distinct information sources:
 3. WEB SEARCH FINDINGS
    Retrieved during this request from public web sources.
 
-Search using the selected building's available:
+${DASHBOARD_DATA_GUIDANCE}
+
+Search using the attached building's available:
 - coordinates,
 - OSM ID,
 - H3 cell,
@@ -835,12 +854,6 @@ treated as verified property or market records.
     }
 });
 
-app.listen(
-    PORT,
-    "127.0.0.1",
-    () => {
-        console.log(
-            `RAG API listening at http://127.0.0.1:${PORT}`
-        );
-    }
-);
+export const server = app.listen(PORT, "127.0.0.1");
+await once(server, "listening");
+console.log(`RAG API listening at http://127.0.0.1:${server.address().port}`);

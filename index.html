@@ -5,17 +5,30 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>GeoEstate AI | WebGPU 3D Real Estate Intelligence</title>
         <link rel="icon" type="image/png" href="./img/favicon.png">
-        <link rel="stylesheet" href="./css/style.css">
         <link rel="stylesheet" href="./css/dashboard.css">
+        <link rel="stylesheet" href="./css/style.css">
     </head>
     <body>
-        <div class="panel_left">
+        <header class="toolbar">
+            <strong>Seattle, WA</strong>
+            <button id="metricsToggle" aria-controls="dashboard" aria-expanded="false">Dashboard</button>
+            <button id="chatBtn" aria-controls="chat" aria-expanded="false" aria-label="Ask AI" title="Ask AI">
+                <img src="./img/icon_chat.svg" alt="">
+            </button>
+        </header>
+        <aside class="panel_left" id="dashboard" aria-label="Market dashboard">
             <div class="panel_left_top">
-                <p>Real Estate Dashboard</p>
-                <h4>For technical demonstration purposes only; data is for
-                    reference only.</h4>
+                <h1>Real Estate Dashboard</h1>
+                <p>Seattle, WA <span>Simulated data</span>
+                    <button id="graphicsButton" type="button" disabled aria-label="Graphics settings" title="Graphics settings"
+                            aria-haspopup="dialog" aria-controls="graphicsDialog">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M9.5 4.5 10 2h4l.5 2.5 2.7 1.6 2.5-.8 2 3.4-1.9 1.8v3l1.9 1.8-2 3.4-2.5-.8-2.7 1.6L14 22h-4l-.5-2.5-2.7-1.6-2.5.8-2-3.4 1.9-1.8v-3L2.3 8.7l2-3.4 2.5.8Z"/>
+                            <circle cx="12" cy="12" r="3.4"/>
+                        </svg>
+                    </button>
+                </p>
             </div>
-            <!-- <button id="updateBtn">Update</button> -->
             <div class="panel_left_bottom">
                 <div class="kpi_card">
                     <div class="kpi_title">Total Property Value</div>
@@ -93,8 +106,8 @@
                 </div>
             </div>
 
-        </div>
-        <div class="panel_right">
+        </aside>
+        <main class="panel_right">
             <div class="panel_right_top">
                 <div class="chart_box">
                     <canvas id="lineChart"></canvas>
@@ -108,39 +121,95 @@
                     <canvas id="donutChart"></canvas>
                 </div>
             </div>
-            <div id="map" class="ban_animate">
-                <canvas id="building"></canvas>
-                <div id="progress"></div>
-                <div class="button">
-                    <button id="startBtn">Start</button>
-                    <button id="stopBtn">Stop</button>
-                    <button id="resetBtn">Reset</button>
+            <section id="map" aria-label="Seattle building map">
+                <canvas id="building" aria-label="Seattle 3D map. Drag to pan, scroll or pinch to zoom, and select a building."></canvas>
+                <div id="progress" hidden></div>
+                <div id="mapStatus">
+                    <span id="mapStatusText" role="status">Preparing the map…</span>
+                    <a id="localMapLink" hidden></a>
+                    <button id="retryMap" hidden>Retry</button>
                 </div>
-                <pre id="log"></pre>
+                <div class="map-controls" role="group" aria-label="Map controls">
+                    <button id="zoomIn" aria-label="Zoom in" title="Zoom in">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
+                    </button>
+                    <button id="zoomOut" aria-label="Zoom out" title="Zoom out">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+                    </button>
+                    <button id="resetBtn" aria-label="Reset map view" title="Reset map view">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.2 8.2 0 1 1 1.8 7M4 4v6h6"/></svg>
+                    </button>
+                </div>
+                <section id="buildingCard" aria-label="Selected building" hidden>
+                    <button id="clearBuilding" aria-label="Clear selection">×</button>
+                    <strong id="buildingLabel" aria-live="polite"></strong>
+                    <p id="buildingDetails"></p>
+                    <button id="askBuilding">Ask about this building</button>
+                </section>
+                <details class="map-stats" open>
+                    <summary>Performance</summary>
+                    <dl id="log">
+                        <dt>FPS</dt><dd data-stat="fps">–</dd>
+                        <dt>Frame time</dt><dd data-stat="time">–</dd>
+                        <dt>Quality</dt><dd data-stat="quality">–</dd>
+                        <dt>Received</dt><dd data-stat="received">–</dd>
+                        <dt>Pending</dt><dd data-stat="pending">–</dd>
+                        <dt>Processed</dt><dd data-stat="processed">–</dd>
+                        <dt>Vertices</dt><dd data-stat="vertex">–</dd>
+                        <dt>Indices</dt><dd data-stat="index">–</dd>
+                    </dl>
+                    <p id="mapPerformanceContext" hidden></p>
+                </details>
+                <a class="attribution" href="https://www.openstreetmap.org/copyright"
+                    target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
                 <div id="bg">
-                    <video autoplay muted loop playsinline id="source_sky"
+                    <video muted loop playsinline id="source_sky"
                         src="./vid/sky.mp4"></video>
                     <canvas id="sky"></canvas>
                     <div id="blocker"></div>
                     <div id="ground"></div>
                 </div>
-            </div>
+            </section>
+        </main>
+        <div id="chat" inert>
+            <iframe src="./chat.html" title="AI market assistant"></iframe>
         </div>
-        <div id="chat">
-            <iframe src="./chat.html" frameborder="0"></iframe>
-        </div>
-        <button id="chatBtn" aria-label="Open AI chat">
-            <img src="./img/icon_chat.svg" alt />
-        </button>
-        <pre id="log2">
-            [⟲ Reset] [◫ Layers] [N Compass] [⛶ Full]
-            
-            AI Summary Ready
-            3 insights generated
-            Confidence: High
-        </pre>
+        <button id="drawerBackdrop" aria-label="Close dashboard" hidden></button>
+        <dialog id="graphicsDialog" aria-labelledby="graphicsTitle">
+            <form method="dialog">
+                <header>
+                    <h2 id="graphicsTitle">Graphics settings</h2>
+                    <button class="graphics-close" aria-label="Close graphics settings">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+                    </button>
+                </header>
+                <div class="graphics-mode" role="radiogroup" aria-label="Quality mode">
+                    <label><input type="radio" name="mode" value="auto"><span>Auto</span></label>
+                    <label><input type="radio" name="mode" value="manual"><span>Manual</span></label>
+                </div>
+                <section id="graphicsAuto">
+                    <p>The map favours detail and adjusts quality as you move, aiming for 25–30 FPS.</p>
+                    <div class="graphics-row">Current quality <output id="graphicsLevel"></output></div>
+                </section>
+                <section id="graphicsManual" hidden>
+                    <label class="graphics-row">Quality preset <select name="preset"></select></label>
+                    <div class="graphics-details">
+                        <label class="graphics-row">Resolution <select name="resolution"></select></label>
+                        <label class="graphics-row">Facades &amp; interiors <select name="facades"></select></label>
+                        <label class="graphics-row">Building shadows <select name="shadows"></select></label>
+                        <label class="graphics-row">Depth blur <select name="blur"></select></label>
+                        <label class="graphics-row">Sky animation <select name="sky"></select></label>
+                    </div>
+                </section>
+                <footer>
+                    <button id="graphicsReset" type="button" hidden>Use preset defaults</button>
+                    <button class="graphics-done">Done</button>
+                </footer>
+            </form>
+        </dialog>
         <script src="./node_modules/chart.js/dist/chart.umd.js"></script>
         <script type="module" src="./function/map.js"></script>
         <script type="module" src="./function/dashboard.js"></script>
+        <script type="module" src="./function/interface.js"></script>
     </body>
 </html>

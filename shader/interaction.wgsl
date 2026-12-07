@@ -13,7 +13,7 @@ struct VSIn {
 };
 
 struct VSOut {
-    @builtin(position) position: vec4<f32>,
+    @invariant @builtin(position) position: vec4<f32>,
     @location(0) nrm: vec3<f32>,
     @location(1) @interpolate(flat) id: u32,
 };

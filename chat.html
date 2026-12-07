@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Embedded Chat Panel</title>
+    <title>Market Assistant</title>
     <link rel="stylesheet" href="./css/chat.css" />
   </head>
   <body>
@@ -12,69 +12,60 @@
         <div class="blob-shape"></div>
 
         <div class="chat-shell">
-          <div class="topbar">
-            <div class="contact">
-              <div class="avatar">AI</div>
-              <div class="meta">
-                <div class="name">Market Assistant</div>
-                <div class="status">Live property insights</div>
+          <header class="topbar">
+            <div class="topbar-heading">
+              <div class="contact">
+                <div class="avatar" aria-hidden="true">AI</div>
+                <div class="meta">
+                  <h1 class="name">Market Assistant</h1>
+                  <p class="status">Dashboard data is simulated.</p>
+                </div>
               </div>
+              <button id="closeChat" class="close-chat" type="button"
+                aria-label="Close assistant" title="Close assistant" hidden>
+                <svg class="close-chat-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M5.8 5.9c4.1 3.6 8.3 7.6 12.4 12.1M18.3 5.7C14.4 9.5 9.9 13.9 6.1 18.3" />
+                </svg>
+              </button>
             </div>
-          </div>
+          </header>
 
           <div class="messages" id="messages">
-            <div class="day-divider">Today</div>
-
-            <div class="row incoming">
-              <div class="bubble">
-                Seattle inventory is trending slightly tighter this week.
-                <div class="time">10:18</div>
+            <div class="starter" id="starterPrompts">
+              <p>Use “Ask about this building” on the map or add a dashboard chart to your message.</p>
+              <div class="starter-actions">
+                <button class="prompt" type="button"
+                  data-prompt="What do the dashboard metrics show, and how are they simulated?">Explain the dashboard</button>
+                <button class="prompt" type="button"
+                  data-prompt="How do I explore the map and select a building?">Help me use the map</button>
               </div>
             </div>
-
-            <div class="row outgoing">
-              <div class="bubble">
-                Show me the most important takeaways from the current dashboard.
-                <div class="time">10:19 <span
-                    class="double-check">✓✓</span></div>
-              </div>
-            </div>
-
-            <div class="row incoming">
-              <div class="bubble">
-                The strongest signal is total property value.
-                <div class="time">10:20</div>
-              </div>
-            </div>
+            <div class="transcript" id="transcript" role="log" aria-label="Conversation"></div>
           </div>
 
           <div class="composer">
+            <div id="attachmentStatus" role="status"></div>
             <div class="composer-shell">
-              <button id="attachBtn" class="attach-btn" type="button">+</button>
-
-              <div
-                id="composerInput"
-                class="composer_input"
-                contenteditable="true"
-                role="textbox"
-                aria-multiline="true"
-                data-placeholder="Ask about pricing, rent, listings..."></div>
-
-              <input
-                id="fileInput"
-                type="file"
-                multiple
-                accept="image/png,image/jpeg,image/webp,image/gif,image/avif,video/mp4,video/webm,video/ogg"
-                hidden />
-
-              <button id="sendBtn" class="send" type="button">SEND</button>
+              <div class="composer-content">
+                <div id="buildingAttachment" class="composer-attachments"
+                  role="group" aria-label="Building attachment" hidden></div>
+                <div
+                  id="composerInput"
+                  class="composer_input"
+                  contenteditable="true"
+                  role="textbox"
+                  aria-label="Message to the Market Assistant"
+                  aria-multiline="true"
+                  data-placeholder="Ask about the map or dashboard…"></div>
+              </div>
+              <button id="sendBtn" class="send" type="button">Send</button>
             </div>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="ripple-stage">
+    <div class="ripple-stage" aria-hidden="true">
       <canvas id="rippleCanvas" class="ripple-canvas" width="640"
         height="360"></canvas>
     </div>

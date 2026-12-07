@@ -1,19 +1,8 @@
 import fs from "fs";
 import path from "path";
 import http from "http";
+import { once } from "node:events";
 import WebSocket, { WebSocketServer } from "ws";
-
-import streamChain from "stream-chain";
-const { chain } = streamChain
-
-import streamJson from "stream-json";
-const { parser } = streamJson
-
-import pickPkg from "stream-json/filters/Pick.js";
-const { pick } = pickPkg
-
-import streamArrayPkg from "stream-json/streamers/StreamArray.js";
-const { streamArray } = streamArrayPkg
 
 import { geojsonToIndices } from "./algorithm/earcut.js";
 
@@ -21,14 +10,17 @@ import * as h3 from "h3-js";
 
 import readline from "readline";
 
-async function readNdjsonTile(filePath, onFeature) {
+async function* readNdjsonTile(filePath) {
     const rs = fs.createReadStream(filePath, { encoding: "utf8" });
     const rl = readline.createInterface({ input: rs, crlfDelay: Infinity });
 
-    for await (const line of rl) {
-        if (!line) continue;
-        const feature = JSON.parse(line);
-        await onFeature(feature); // 这里面跑 earcut + ws.send
+    try {
+        for await (const line of rl) {
+            if (line) yield JSON.parse(line);
+        }
+    } finally {
+        rl.close();
+        rs.destroy();
     }
 }
 
@@ -69,215 +61,140 @@ function h3idsForBbox(bbox, res) {
 
 const server = http.createServer()
 const wss = new WebSocketServer({ server })
-// server.listen(8080, () => {
-//     console.log("WS server: ws://localhost: 8080")
-// })
-server.listen(PORT, "127.0.0.1", () => {
-  console.log(`WS server listening on ${PORT}`);
-});
 
-wss.on("connection", (ws) => {
-    console.log("client connected")
+// Await writes to preserve batch order through the final completion message.
+function sendBatch(ws, layer, features) {
+    const payload = JSON.stringify({ type: "batch", layer, features });
+    return new Promise((resolve, reject) => {
+        ws.send(payload, error => error ? reject(error) : resolve());
+    });
+}
 
-    let pipeline = null
-    let running = false
-    let abort = false
+function prepareBuilding(feature, tile) {
+    const properties = feature.properties ?? {};
+    const parts = geojsonToIndices(feature).filter(part =>
+        part.data.length >= 6 && part.indices.length >= 3
+    );
+    if (!parts.length) throw new Error("Empty building geometry");
+    const { building, type, height, levels, neighborhood, neighbourhood } = properties;
+    return {
+        id: { h3: tile, osm: properties.osm_id ?? null },
+        parts,
+        properties: {
+            building, type, height, levels, neighborhood, neighbourhood,
+            "building:levels": properties["building:levels"],
+            "building:height": properties["building:height"],
+            "building:use": properties["building:use"],
+        },
+    };
+}
 
-    const stopPipeline = () => {
-        abort = true
-        if (pipeline) pipeline.destroy()
-        pipeline = null
-        running = false
+async function streamTiles(ws, request, signal) {
+    const { bbox, res = 7, layer = "gis_osm_buildings_a_free_1" } = request;
+    const centerLon = (bbox.minLon + bbox.maxLon) / 2;
+    const centerLat = (bbox.minLat + bbox.maxLat) / 2;
+    const pad = 0.003;
+    const tiles = h3idsForBbox({
+        minLon: bbox.minLon - pad, maxLon: bbox.maxLon + pad,
+        minLat: bbox.minLat - pad, maxLat: bbox.maxLat + pad,
+    }, res).map(id => {
+        const [lat, lon] = h3.cellToLatLng(id);
+        return { id, distance: (lon - centerLon) ** 2 + (lat - centerLat) ** 2 };
+    }).sort((a, b) => a.distance - b.distance);
+
+    let sent = 0;
+    let errors = 0;
+    let tilesProcessed = 0;
+    function status(message) {
+        ws.send(JSON.stringify({
+            type: "status", message, tiles: tiles.length, tilesProcessed, sent, errors,
+        }));
     }
 
-    ws.on("message", async (raw) => {
-        let msg
-        try {
-            msg = JSON.parse(raw.toString())
-        } catch {
-            ws.send(JSON.stringify({ type: "error", message: "Invalid JSON" }))
-            return
-        }
+    status("started");
+    let lastFlush = Date.now();
+    let batch = [];
+    async function flush() {
+        if (!batch.length || signal.aborted) return;
+        await sendBatch(ws, layer, batch);
+        sent += batch.length;
+        batch = [];
+        lastFlush = Date.now();
+    }
 
-        if (msg.type === "start") {
-            if (running) return;
-
-            const bbox = msg.bbox ?? null;
-            const RES = msg.res ?? 7;
-            const layer = msg.layer ?? "gis_osm_buildings_a_free_1";
-
-            if (!bbox || bbox.minLon == null) {
-                ws.send(JSON.stringify({ type: "error", message: "bbox invalid" }));
-                running = false;
-                return;
-            }
-
-            abort = false;
-            running = true;
-
-            const state = { sent: 0, errors: 0 };
-
-            // bbox 中心
-            const centerLon = (bbox.minLon + bbox.maxLon) / 2;
-            const centerLat = (bbox.minLat + bbox.maxLat) / 2;
-
-            // ✅ 1) bbox 内所有 tiles（数组）
-            // const PAD = 0.003; // ≈ 330m buffer
-            const PAD = 0.003;
-
-            const paddedBbox = {
-                minLon: bbox.minLon - PAD,
-                maxLon: bbox.maxLon + PAD,
-                minLat: bbox.minLat - PAD,
-                maxLat: bbox.maxLat + PAD
-            };
-            const tiles = h3idsForBbox(paddedBbox, RES);
-
-            // ✅ 2) tiles 按“距离中心”由近到远排序
-            const tileDist2 = (id_h3) => {
-                const [lat, lon] = h3.cellToLatLng(id_h3); // 返回 [lat, lon]
-                const dx = lon - centerLon;
-                const dy = lat - centerLat;
-                return dx * dx + dy * dy;
-            };
-            tiles.sort((a, b) => tileDist2(a) - tileDist2(b));
-
-            ws.send(JSON.stringify({
-                type: "status",
-                message: "started",
-                tiles: tiles.length,
-            }));
-
-            // ===== batching state =====
-            let batch = [];
-            let batchBytes = 0;
-            let flushTimer = null;
-            let flushing = false;
-
-            // tune these
-            const MAX_ITEMS = 100_000_000;             // 你原来的 500 OK
-            const MAX_BYTES = 2_000_000;       // 1MB 左右一包（建议加）
-            const MAX_DELAY_MS = 1_000;           // 你原来的 50ms OK
-            const BACKPRESSURE_HIGH = 8_000_000; // 8MB：开始等
-            const BACKPRESSURE_LOW = 2_000_000; // 2MB：恢复发
-
-            function scheduleFlush() {
-                if (flushTimer) return;
-                flushTimer = setTimeout(() => {
-                    flushTimer = null;
-                    void flushBatch();
-                }, MAX_DELAY_MS);
-            }
-
-            async function waitBackpressure() {
-                // ws 没有 drain 事件，只能轮询 bufferedAmount
-                if (ws.bufferedAmount <= BACKPRESSURE_HIGH) return;
-                while (ws.bufferedAmount > BACKPRESSURE_LOW) {
-                    await new Promise(r => setTimeout(r, 5));
-                }
-            }
-
-            async function flushBatch() {
-                if (flushing) return;
-                if (batch.length === 0) return;
-
-                flushing = true;
+    for (const tile of tiles) {
+        if (signal.aborted) return;
+        const file = tileFile(layer, res, tile.id);
+        if (fs.existsSync(file)) {
+            for await (const feature of readNdjsonTile(file)) {
+                if (signal.aborted) return;
                 try {
-                    await waitBackpressure();
-
-                    const payload = {
-                        type: "batch",
-                        layer,
-                        // 可选：如果你想按 tile 分组，这里也可以带 h3id（前提：batch 里同 tile）
-                        features: batch,
-                    };
-
-                    ws.send(JSON.stringify(payload));
-
-                    batch = [];
-                    batchBytes = 0;
-                } finally {
-                    flushing = false;
+                    batch.push(prepareBuilding(feature, tile.id));
+                } catch {
+                    errors++;
+                    continue;
+                }
+                // Prioritize the first visible buildings, then amortize later writes.
+                if (batch.length >= (sent ? 512 : 64) || Date.now() - lastFlush >= 60) {
+                    await flush();
                 }
             }
+        }
+        await flush();
+        if (signal.aborted) return;
+        tilesProcessed++;
+        status("progress");
+    }
+    status("completed");
+}
 
-            function pushToBatch(featureObj) {
-                // 粗略估算 bytes：宁愿估大一点触发 flush，也别估小导致包太大
-                const approx = featureObj._bytes ?? 0; // 你也可以不传，用 JSON 长度估算
-                batch.push(featureObj);
-                batchBytes += approx;
+wss.on("connection", ws => {
+    let current = null;
 
-                if (batch.length >= MAX_ITEMS || batchBytes >= MAX_BYTES) {
-                    void flushBatch(); // 立刻 flush（不用等 timer）
-                } else {
-                    scheduleFlush();   // 走 timer flush
-                }
-            }
-
-            // ✅ 3) 一次只读 1 个 tile，读到就发（tile 内不排序）
-            for (const id_h3 of tiles) {
-                if (abort) break;
-
-                const filePath = tileFile(layer, RES, id_h3);
-                if (!fs.existsSync(filePath)) continue;
-
-                await readNdjsonTile(filePath, async (feature) => {
-                    if (abort) return;
-
-                    try {
-                        // const parts = geojsonToIndices(feature);
-
-                        // ws.send(JSON.stringify({ type: "feature", layer, id_h3, parts }));
-                        // state.sent++;
-                        const parts = geojsonToIndices(feature);
-
-                        // 估算大小：最简单就是 stringify 一下取 length（会多一点 CPU，但比每条 send 省太多）
-                        // 更省 CPU 的方式是根据数组长度粗估：例如 positions/indices 长度 * 4 bytes 等
-                        const id_osm = feature?.properties?.osm_id ?? null;
-                        const obj = {
-                            id: {
-                                h3: id_h3,
-                                osm: id_osm,
-                            }, parts
-                        };
-                        obj._bytes = JSON.stringify(obj).length;
-
-                        pushToBatch(obj);
-                        state.sent++;
-
-                        // ✅ 可选：简单背压，防止发太快撑爆内存（10MB 阈值你可调）
-                        if (ws.bufferedAmount > 10_000_000) {
-                            await new Promise(r => setTimeout(r, 5));
-                        }
-                    } catch (e) {
-                        state.errors++;
-                    }
-                });
-            }
-
-            await flushBatch();
-            ws.send(JSON.stringify({
-                type: "status",
-                message: abort ? "stopped" : "completed",
-                sent: state.sent,
-                errors: state.errors,
-            }));
-
-            running = false;
+    ws.on("message", async raw => {
+        let request;
+        try {
+            request = JSON.parse(raw.toString());
+        } catch {
+            ws.send(JSON.stringify({ type: "error", message: "Invalid JSON" }));
             return;
         }
-
-        if (msg.type == "stop") {
-            stopPipeline()
-            ws.send(JSON.stringify({ type: "status", message: "stopped" }))
-            return
+        if (request?.type === "stop") {
+            current?.abort();
+            current = null;
+            ws.send(JSON.stringify({ type: "status", message: "stopped" }));
+            return;
         }
+        if (request?.type !== "start") {
+            ws.send(JSON.stringify({ type: "error", message: "Unknown message type" }));
+            return;
+        }
+        if (current) return;
 
-        ws.send(JSON.stringify({ type: "error", message: "Unknown message type" }))
-    })
+        const bounds = request.bbox;
+        if (!bounds || ![bounds.minLon, bounds.maxLon, bounds.minLat, bounds.maxLat].every(Number.isFinite)) {
+            ws.send(JSON.stringify({ type: "error", message: "bbox invalid" }));
+            return;
+        }
+        const task = new AbortController();
+        current = task;
+        try {
+            await streamTiles(ws, request, task.signal);
+        } catch (error) {
+            if (!task.signal.aborted && ws.readyState === WebSocket.OPEN) {
+                console.error("Tile stream failed:", error);
+                ws.send(JSON.stringify({ type: "error", message: "Tile stream failed" }));
+            }
+        } finally {
+            if (current === task) current = null;
+        }
+    });
 
-    ws.on("close", () => {
-        console.log("client disconnected")
-        stopPipeline()
-    })
-})
+    ws.on("close", () => current?.abort());
+    ws.on("error", () => current?.abort());
+});
+
+const listening = once(wss, "listening");
+server.listen(PORT, "127.0.0.1");
+await listening;
+console.log(`WS server listening on ${server.address().port}`);

@@ -1,5 +1,19 @@
-// import { text } from "./stream/consumers";
+import { FacadeIndex, createFacadeRenderer } from "./facades.js";
+import { ShadowCasters, createShadowLayout, createBuildingShadows } from "./building-shadows.js";
+import { createAdaptiveQuality } from "./adaptive-quality.js";
+import { createGraphicsSettings } from "./graphics-settings.js";
+import { BuildingDrawRanges } from "./building-draw-ranges.js";
 import { mat4, vec3 } from "../node_modules/gl-matrix/esm/index.js";
+
+const QUALITY_NAMES = ["Performance", "Low", "Balanced", "High"];
+const RESOLUTION_DPR = [.64, .82, 1.1, 2];
+const PIXEL_BUDGETS = [450_000, 850_000, 1_450_000, 3_100_000];
+
+function graphicsProfile(preferences, autoLevel) {
+    const level = preferences.mode === "manual" ? preferences.preset : autoLevel;
+    const preset = { resolution: level, facades: level, shadows: level, blur: level >= 2, sky: level };
+    return preferences.mode === "manual" ? { ...preset, ...preferences.effects } : preset;
+}
 
 "use strict";
 let canvas, ready = {
@@ -12,50 +26,138 @@ window.currentMapBbox = null;
 window.currentCameraDistanceMeters = null;
 window.selectedBuilding = null;
 
-window.addEventListener(`DOMContentLoaded`, async () => {
-    /* == Initialization == */
-    let context, adapter, device, format_canvas, alphaMode
-    let fov, aspect, near, far
-    let resize, resizeCamera
-    format_canvas = navigator.gpu.getPreferredCanvasFormat()
-    alphaMode = `premultiplied`
-    {
-        {
-            navigator.gpu ?? (() => {
-                throw new Error(`WebGPU not supported`)
-            })()
+window.addEventListener("DOMContentLoaded", () => {
+    const status = document.getElementById("mapStatus");
+    const statusText = document.getElementById("mapStatusText");
+    const retry = document.getElementById("retryMap");
+    const progress = document.getElementById("progress");
 
-            canvas = document.querySelector(`canvas#building`) ?? (() => {
-                throw new Error(`Could not access canvas`)
-            })()
+    retry?.addEventListener("click", () => window.location.reload());
 
-            context = canvas.getContext(`webgpu`) ?? (() => {
-                throw new Error(`Could not obtain WebGPU context for canvas`)
-            })()
-
-            adapter = await navigator.gpu.requestAdapter() ?? (() => {
-                throw new Error(`Could not obtain GPU adapter`)
-            })()
-
-            device = await adapter.requestDevice({
-                requiredLimits: {
-                    maxBufferSize: 536870912, // 512MB
-                },
-            }) ?? (() => {
-                throw new Error(`Could not create GPU device`)
-            })()
+    function reportStatus(state, message, fraction = null) {
+        if (status) {
+            status.hidden = state === "ready";
+            status.dataset.state = state;
         }
-
-        console.log(`Supported features:`)
-        for (const feature of adapter.features) {
-            console.log(` ->`, feature)
+        if (statusText && statusText.textContent !== message) statusText.textContent = message;
+        if (retry) retry.hidden = state !== "failed";
+        if (progress) {
+            progress.hidden = fraction === null || state !== "loading";
+            progress.style.width = fraction === null ? "0%" : `${fraction * 100}%`;
         }
     }
+
+    if (!window.isSecureContext) {
+        const localLink = document.getElementById("localMapLink");
+        const onLan = /^(?:10\.\d+|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d+\.\d+$/.test(location.hostname);
+        if (localLink && location.protocol === "http:" && onLan) {
+            const local = new URL(location.href);
+            local.hostname = "127.0.0.1";
+            localLink.href = local.href;
+            localLink.textContent = local.origin + local.pathname;
+            localLink.hidden = false;
+            reportStatus("insecure", "WebGPU requires HTTPS on other devices. On the computer running the server, open the local address below.");
+        } else {
+            reportStatus("insecure", "WebGPU requires a secure connection. Use HTTPS or open the local server at 127.0.0.1.");
+        }
+        return;
+    }
+
+    if (!navigator.gpu) {
+        reportStatus("unsupported", "This device or browser does not support WebGPU. Open the map in a browser with WebGPU enabled.");
+        return;
+    }
+
+    reportStatus("loading", "Starting the 3D map…");
+    initializeMap(reportStatus).catch((error) => {
+        console.error("Map initialization failed:", error);
+        reportStatus("failed", "The 3D map could not start. Try loading it again.");
+    });
+});
+
+async function initializeMap(reportStatus) {
+    /* == Initialization == */
+    canvas = document.querySelector("canvas#building");
+    const context = canvas?.getContext("webgpu");
+    const adapter = await navigator.gpu.requestAdapter();
+    if (!context || !adapter) {
+        reportStatus("unsupported", "WebGPU is unavailable on this device. Open the map in a browser with WebGPU enabled.");
+        return;
+    }
+
+    const device = await adapter.requestDevice({
+        requiredLimits: { maxBufferSize: Math.min(512 * 1024 * 1024, adapter.limits.maxBufferSize) },
+    });
+    const format_canvas = navigator.gpu.getPreferredCanvasFormat();
+    const alphaMode = "premultiplied";
+    const adaptiveQuality = createAdaptiveQuality(3);
+    let graphics;
+    let graphicsChanged = false;
+    let resizeMap;
+    let syncSkyPlayback;
+    let timingEpoch = 0;
+    let measuredGPU = null;
+    let lastGPUProbe = -Infinity;
+    let gpuProbePending = false;
+    const settings = createGraphicsSettings(applyGraphics);
+
+    function clearGPUMeasurement() {
+        timingEpoch++;
+        measuredGPU = null;
+        lastGPUProbe = -Infinity;
+    }
+
+    function resetTiming() {
+        adaptiveQuality.reset();
+        clearGPUMeasurement();
+    }
+
+    function applyGraphics(preferences = settings.preferences) {
+        graphics = graphicsProfile(preferences, adaptiveQuality.level);
+        graphicsChanged = true;
+        canvas.parentElement.classList.toggle("map-simple-shadows", graphics.shadows === 0);
+        resetTiming();
+        resizeMap?.();
+        syncSkyPlayback?.();
+        settings.showLevel(preferences.mode === "auto" ? adaptiveQuality.level : preferences.preset);
+    }
+    applyGraphics();
+    document.addEventListener("visibilitychange", resetTiming);
+
+    function probeGPU(now) {
+        if (gpuProbePending || now - lastGPUProbe < 180) return;
+        lastGPUProbe = now;
+        gpuProbePending = true;
+        const epoch = timingEpoch;
+        const started = performance.now();
+        device.queue.onSubmittedWorkDone().then(() => {
+            if (epoch !== timingEpoch || document.hidden) return;
+            const ended = performance.now();
+            measuredGPU = { at: ended, ms: ended - started };
+        }).catch(handleGpuFailure).finally(() => { gpuProbePending = false; });
+    }
+    let fov, aspect, near, far
+    let resizeCamera;
+    let blurTarget;
+    function releaseBlurTarget() {
+        blurTarget?.color.destroy();
+        blurTarget = null;
+    }
+    let gpuFailed = false;
+    function handleGpuFailure(error) {
+        if (gpuFailed) return;
+        gpuFailed = true;
+        console.error("WebGPU rendering failed:", error.message || error);
+        reportStatus("failed", "The graphics device could not render the map. Try loading it again.");
+    }
+    device.lost.then(handleGpuFailure);
+    device.addEventListener("uncapturederror", (event) => handleGpuFailure(event.error));
 
     /* == Data Preprocessing == */
     let GPUResources = {
         data: {
             pending: [],
+            pendingHead: 0,
             rendering: {
                 vertex: [],
                 indices: [],
@@ -74,6 +176,37 @@ window.addEventListener(`DOMContentLoaded`, async () => {
         renderPipeline: {},
     }
 
+    const geometryUsage = {
+        vertex: GPUBufferUsage.VERTEX,
+        indices: GPUBufferUsage.INDEX,
+        vertexId: GPUBufferUsage.VERTEX,
+    };
+    function createGeometryBuffer(name, size) {
+        return device.createBuffer({
+            size,
+            usage: geometryUsage[name] | GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC,
+        });
+    }
+
+    function ensureGeometryCapacity(name, usedBytes, additionalBytes) {
+        const previous = GPUResources.buffer[name];
+        const required = usedBytes + additionalBytes;
+        if (required <= previous.size) return;
+        if (required > device.limits.maxBufferSize) {
+            throw new Error(`Map geometry exceeds the device's ${name} buffer limit`);
+        }
+
+        const size = Math.min(device.limits.maxBufferSize, Math.max(previous.size * 2, required));
+        const expanded = createGeometryBuffer(name, size);
+        if (usedBytes > 0) {
+            const encoder = device.createCommandEncoder();
+            encoder.copyBufferToBuffer(previous, 0, expanded, 0, usedBytes);
+            device.queue.submit([encoder.finish()]);
+        }
+        GPUResources.buffer[name] = expanded;
+        device.queue.onSubmittedWorkDone().then(() => previous.destroy(), handleGpuFailure);
+    }
+
     {
         // buffer
         {
@@ -89,50 +222,17 @@ window.addEventListener(`DOMContentLoaded`, async () => {
                 size: 64, // 1 x mat4x4 = 64 bytes
                 usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
             })
-            GPUResources.buffer.vertex = device.createBuffer({
-                size: 536870912, // 512MB x 1024 x 1024
-                usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
-            })
-            GPUResources.buffer.indices = device.createBuffer({
-                size: 134217728, // 128MB x 1024 x 1024
-                usage: GPUBufferUsage.INDEX | GPUBufferUsage.COPY_DST,
-            })
+            GPUResources.buffer.vertex = createGeometryBuffer("vertex", 8 * 1024 * 1024);
+            GPUResources.buffer.indices = createGeometryBuffer("indices", 2 * 1024 * 1024);
             GPUResources.buffer.interaction = device.createBuffer({
                 size: 16, // 4 * u32
                 usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
             })
-            GPUResources.buffer.vertexId = device.createBuffer({
-                size: 134217728, // 128MB x 1024 x 1024
-                usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
-            });
+            GPUResources.buffer.vertexId = createGeometryBuffer("vertexId", 2 * 1024 * 1024);
             GPUResources.buffer.hover = device.createBuffer({
                 size: 256, // ✅ 1x1 + bytesPerRow=256 的最小安全值
                 usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
             })
-        }
-
-        // debug
-        {
-            const d = 20.0; // 20 meters
-
-            const debugPos_and_debugNrm = new Float32Array([
-                -d, -d, 0.0, 0, 0, 1,
-                d, -d, 0.0, 0, 0, 1,
-                0, d, 0.0, 0, 0, 1,
-            ]);
-
-            GPUResources.buffer.debugPos_and_debugNrm = device.createBuffer({
-                size: debugPos_and_debugNrm.byteLength,
-                usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
-            });
-            device.queue.writeBuffer(GPUResources.buffer.debugPos_and_debugNrm, 0, debugPos_and_debugNrm);
-
-            const debugIds = new Uint32Array([0, 0, 0]);
-            GPUResources.buffer.debugId = device.createBuffer({
-                size: debugIds.byteLength,
-                usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
-            });
-            device.queue.writeBuffer(GPUResources.buffer.debugId, 0, debugIds);
         }
 
         // bindGroupLayout
@@ -246,68 +346,28 @@ window.addEventListener(`DOMContentLoaded`, async () => {
         }
 
         /* == Texture == */
-        var texture = {
-            MSAA: null,
-            colorAccumulated: null,
-            colorResolved: null,
-            depth: null,
-            alphaAccumulated: null,
-            alphaResolved: null,
-            hover: null,
-        }
-        {
-            texture.MSAA = device.createTexture({
-                size: [canvas.width, canvas.height],
-                format: format_canvas,
-                sampleCount: 4,
-                usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING,
-            })
-            texture.colorAccumulated = device.createTexture({
-                size: [canvas.width, canvas.height],
-                format: format_canvas,
-                sampleCount: 4,
-                usage: GPUTextureUsage.RENDER_ATTACHMENT,
-            })
-            texture.colorResolved = device.createTexture({
-                size: [canvas.width, canvas.height],
-                format: format_canvas,
-                sampleCount: 1,
-                usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING,
-            })
-            // texture.depth = device.createTexture({
-            //     size: [canvas.width, canvas.height],
-            //     format: `depth24plus`,
-            //     sampleCount: 1,
-            //     usage: GPUTextureUsage.RENDER_ATTACHMENT,
-            // })
-            texture.alphaAccumulated = device.createTexture({
-                size: [canvas.width, canvas.height],
-                format: `rgba16float`,
-                sampleCount: 4,
-                usage: GPUTextureUsage.RENDER_ATTACHMENT,
-            })
-            texture.alphaResolved = device.createTexture({
-                size: [canvas.width, canvas.height],
-                format: `rgba16float`,
-                sampleCount: 1,
-                usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING,
-            })
-            texture.hover = device.createTexture({
-                size: [canvas.width, canvas.height],
-                format: `r32uint`,
-                usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC
-            })
-        }
+        var texture = { depth: null, hover: null };
 
         /* == Window Resize == */
         {
-            resize = () => {
-                const dpr = Math.min(2, window.devicePixelRatio || 1);
-                const w = Math.max(2, Math.floor(canvas.clientWidth * dpr));
-                const h = Math.max(2, Math.floor(canvas.clientHeight * dpr));
+            resizeMap = () => {
+                if (gpuFailed) return;
+                // Smooth roof edges on standard-density displays. Limit extra
+                // sampling to small canvases and keep native high-DPI detail.
+                const area = Math.max(1, canvas.clientWidth * canvas.clientHeight);
+                const extraSampling = Math.min(1.5, Math.sqrt(1_600_000 / area));
+                const dpr = Math.min(
+                    RESOLUTION_DPR[graphics.resolution],
+                    Math.sqrt(PIXEL_BUDGETS[graphics.resolution] / area),
+                    Math.max(window.devicePixelRatio || 1, extraSampling)
+                );
+                const maxSize = device.limits.maxTextureDimension2D;
+                const w = Math.min(maxSize, Math.max(2, Math.floor(canvas.clientWidth * dpr)));
+                const h = Math.min(maxSize, Math.max(2, Math.floor(canvas.clientHeight * dpr)));
 
-                if (canvas.width === w && canvas.height === h) return;
+                if (texture.depth && canvas.width === w && canvas.height === h) return;
 
+                resetTiming();
                 canvas.width = w;
                 canvas.height = h;
 
@@ -315,39 +375,21 @@ window.addEventListener(`DOMContentLoaded`, async () => {
                     device: device,
                     format: format_canvas,
                     alphaMode: alphaMode,
-                    size: [canvas.width, canvas.height],
                 });
-                console.log(`Canvas size:`, canvas.width, `x`, canvas.height)
-
-                function createDepthTexture(device, canvas) {
-                    return device.createTexture({
-                        size: [canvas.width, canvas.height, 1],
-                        format: 'depth24plus',
-                        usage: GPUTextureUsage.RENDER_ATTACHMENT,
-                    });
-                }
-
-                // 初始化时
-                texture.depth = createDepthTexture(device, canvas);
-
-                // 如果你有 resize() / configure() 逻辑：每次更新 canvas.width/height 后都要：
-                texture.depth?.destroy?.();
-                texture.depth = createDepthTexture(device, canvas);
 
                 if (fov && aspect && near && far) {
-                    console.log(`fov: ${fov}, aspect: ${aspect}, near: ${near}, far: ${far}`)
-                    resizeCamera(fov, aspect, near, far)
+                    resizeCamera(fov, w / h, near, far);
                 }
 
                 const w2 = canvas.width;
                 const h2 = canvas.height;
 
-                // depth
+                releaseBlurTarget();
                 if (texture.depth) texture.depth.destroy();
                 texture.depth = device.createTexture({
                     size: [w2, h2],
                     format: "depth24plus",
-                    usage: GPUTextureUsage.RENDER_ATTACHMENT,
+                    usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING,
                 });
 
                 // pick r32uint
@@ -358,15 +400,16 @@ window.addEventListener(`DOMContentLoaded`, async () => {
                     usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC,
                 });
             }
-            addEventListener('resize', resize)
-            resize()
+            addEventListener("resize", resizeMap);
+            new ResizeObserver(resizeMap).observe(canvas);
+            resizeMap();
         }
     }
 
 
 
     /* == Data Writing == */
-    let matrix = {}, data_deploy, stats = {
+    let matrix = {}, stats = {
         received: 0,
         processed: 0,
         lastIndex: -1,
@@ -379,6 +422,10 @@ window.addEventListener(`DOMContentLoaded`, async () => {
     }
 
     const buildingContextByGpuId = new Map();
+    const facadeIndex = new FacadeIndex();
+    const shadowCasters = new ShadowCasters();
+    const buildingDrawRanges = new BuildingDrawRanges();
+    const viewProjection = mat4.create();
 
     // const ws = new WebSocket("ws://localhost:8080")
     // const wsProtocol = window.location.protocol === "https:" ? "wss:" : "ws:";
@@ -402,64 +449,108 @@ window.addEventListener(`DOMContentLoaded`, async () => {
         ? "ws://127.0.0.1:8080"
         : `${wsProtocol}//${window.location.host}${appBasePath}/ws`;
 
-    console.log("[WS] Connecting to:", wsUrl);
-
+    const log = Object.fromEntries(Array.from(document.querySelectorAll("#log [data-stat]"),
+        cell => [cell.dataset.stat, cell]));
+    function reportGraphicsLevel() {
+        if (!log.quality) return;
+        const preferences = settings.preferences;
+        const level = preferences.mode === "auto" ? adaptiveQuality.level : preferences.preset;
+        log.quality.textContent = preferences.mode === "auto" ? `Auto · ${QUALITY_NAMES[level]}`
+            : Object.keys(preferences.effects).length ? "Custom" : QUALITY_NAMES[level];
+    }
     const ws = new WebSocket(wsUrl);
+    let streamCompleted = false;
+    let streamFailed = false;
+    let streamTimer;
+    let streamFraction = null;
+    let mapReady = false;
+
+    function failStream(message, error) {
+        if (streamFailed || gpuFailed) return;
+        streamFailed = true;
+        clearTimeout(streamTimer);
+        if (error) console.error("Building stream failed:", error);
+        reportStatus("failed", message);
+    }
+
+    function monitorStream() {
+        clearTimeout(streamTimer);
+        streamTimer = setTimeout(() => {
+            failStream("The building server took too long to respond. Try loading the map again.");
+            ws.close();
+        }, 30000);
+    }
+
     {
         /* === Model Data === */
-        // fetch data (websocket)
-
-        ws.onopen = () => log.textContent += "connected\n"
-
         ws.onmessage = (e) => {
-            const msg = JSON.parse(e.data);
+            if (streamFailed || streamCompleted || gpuFailed) return;
+            let msg;
+            try {
+                msg = JSON.parse(e.data);
+                if (!msg || typeof msg !== "object") throw new Error("Invalid building stream message");
+            } catch (error) {
+                failStream("The building server returned an unreadable response. Try loading the map again.", error);
+                ws.close();
+                return;
+            }
+            monitorStream();
 
             if (msg.type === "feature") {
-                // 兼容旧协议（如果你还会混发）
                 handleFeature(msg);
-                flushPoolToPending(false);
+                flushPoolToPending();
                 return;
             }
 
             if (msg.type === "batch") {
-                const features = msg.features || [];
-                // 可选：你原本有 layer，这里也能用 msg.layer 做分层过滤/分桶
-                for (let i = 0; i < features.length; i++) {
-                    handleFeature(features[i]);
+                if (Array.isArray(msg.features)) {
+                    for (const feature of msg.features) handleFeature(feature);
                 }
-
-                // ✅ 关键：batch 只 flush 一次（别每条 flush）
-                flushPoolToPending(false);
+                flushPoolToPending();
                 ready.stream = true;
                 return;
             }
 
-            if (msg.type === "done" || msg.type === "file_end") {
-                // 结束前最后 flush 一次，避免池子里还有剩余
-                flushPoolToPending(true);
-                console.log("Stream done", { received: stats.received, lastIndex: stats.lastIndex });
+            if (msg.type === "error") {
+                failStream("The building server could not load this area. Try loading the map again.", msg.message);
+                ws.close();
                 return;
+            }
+
+            if (msg.type === "status" && (msg.message === "started" || msg.message === "progress")) {
+                if (Number.isFinite(msg.tiles) && msg.tiles > 0 && Number.isFinite(msg.tilesProcessed)) {
+                    streamFraction = Math.min(1, Math.max(0, msg.tilesProcessed / msg.tiles));
+                }
+                reportStatus("loading", "Loading Seattle buildings…", streamFraction);
+                return;
+            }
+
+            if (msg.type === "status" && msg.message === "stopped") {
+                failStream("Building loading stopped. Try loading the map again.");
+                return;
+            }
+
+            if (msg.type === "done" ||
+                (msg.type === "status" && msg.message === "completed")) {
+                clearTimeout(streamTimer);
+                streamCompleted = true;
+                reportStatus("loading", "Drawing buildings…");
             }
         };
 
         function handleFeature(f) {
-            // console.log("feature osm =", f?.id?.osm, "parts =", f?.parts?.length);
+            if (!f || !Array.isArray(f.parts) || !f.parts.length) return;
             f._d2 = buildingDist2(f);
             pool.push(f);
-
             stats.received++;
             stats.lastIndex = f.index ?? stats.lastIndex;
+            if (pool.length >= POOL_TARGET) flushPoolToPending();
         }
         // Preprocess data
         //// Pool sort (center-first rendering)
         let centerLon, centerLat
-        console.log(`centerLon: ${centerLon}, centerLat: ${centerLat}`)
-
-        const POOL_TARGET = 10_000_000;     // 池子凑到多少个 building 就 flush 一次（你可调 300~3000）
-        const POOL_MAX_HOLD_MS = 4_000;  // 最多憋多久就必须 flush（避免“憋很久一坨”）
-
+        const POOL_TARGET = 256;
         let pool = [];
-        let poolLastFlush = performance.now();
 
         function buildingDist2(msg) {
             const p0 = msg?.parts?.[0];
@@ -472,34 +563,26 @@ window.addEventListener(`DOMContentLoaded`, async () => {
             const lat = data[1];
 
             const latRad = centerLat * Math.PI / 180;
-
-            // 度 -> 米
-            const latRef = centerLat ?? lat0;
-            const metersPerDegLon = 111412.84 * Math.cos(latRef * Math.PI / 180)
-                - 93.5 * Math.cos(3 * latRef * Math.PI / 180);
+            const metersPerDegLon = 111412.84 * Math.cos(latRad) - 93.5 * Math.cos(3 * latRad);
             const metersPerDegLat = 111132.92
-                - 559.82 * Math.cos(2 * latRef * Math.PI / 180)
-                + 1.175 * Math.cos(4 * latRef * Math.PI / 180);
+                - 559.82 * Math.cos(2 * latRad) + 1.175 * Math.cos(4 * latRad);
 
-            const dxMeters = (lon - centerLon) * metersPerDegLon * Math.cos(latRad);
+            const dxMeters = (lon - centerLon) * metersPerDegLon;
             const dyMeters = (lat - centerLat) * metersPerDegLat;
 
             return dxMeters * dxMeters + dyMeters * dyMeters;
         }
 
-        function flushPoolToPending(force = false) {
-            const now = performance.now();
-            const tooLong = (now - poolLastFlush) > POOL_MAX_HOLD_MS;
-
-            if (!force && pool.length < POOL_TARGET && !tooLong) return;
+        function flushPoolToPending() {
+            if (pool.length === 0) return;
 
             // sort: near -> far
             pool.sort((a, b) => a._d2 - b._d2);
 
-            GPUResources.data.pending.push(...pool);
+            for (const building of pool) GPUResources.data.pending.push(building);
 
             pool = [];
-            poolLastFlush = now;
+            scheduleUpload();
         }
         //// 2D building
         //// only one layer (z = z0), no walls, no ground, no normals.
@@ -560,17 +643,6 @@ window.addEventListener(`DOMContentLoaded`, async () => {
             if (len < 1e-12) return [0, 0, 1]
             return [x / len, y / len, z / len]
         }
-        const norm2 = (x, y) => {
-            const len = Math.hypot(x, y)
-            if (len < 1e-12) return [0, 0]
-            return [x / len, y / len]
-        }
-        const lerp3 = (a, b, t) => [
-            lerp(a[0], b[0], t),
-            lerp(a[1], b[1], t),
-            lerp(a[2], b[2], t),
-        ]
-
         const hashString32 = (str) => {
             let h = 2166136261 >>> 0
             for (let i = 0; i < str.length; i++) {
@@ -594,17 +666,10 @@ window.addEventListener(`DOMContentLoaded`, async () => {
             return (h >>> 0) / 4294967295
         }
 
-        // random point in quad interior, kept away from boundary
-        function safePointInQuad(a, b, c, d, seedA, seedB, margin = 0.30) {
-            const u = lerp(margin, 1 - margin, seeded01(seedA, 11))
-            const v = lerp(margin, 1 - margin, seeded01(seedB, 12))
-            const ab = lerp3(a, b, u)
-            const dc = lerp3(d, c, u)
-            return lerp3(ab, dc, v)
-        }
-
-        function createBuildingStyle(building, fallbackHeight = 15) {
-            const key = (building?.id?.osm ?? building?.id?.h3 ?? `gpu_${Math.random()}`).toString()
+        function createBuildingStyle(building) {
+            // Some tiles contain multiple unnumbered buildings. Include the
+            // footprint in the fallback so they do not all share one style.
+            const key = String(building.id?.osm || building.parts[0].data.slice(0, 4).join(","));
             const seed = hashString32(key)
 
             const rawHeight =
@@ -626,29 +691,13 @@ window.addEventListener(`DOMContentLoaded`, async () => {
 
             height = clamp(height * lerp(0.9, 1.2, seeded01(seed, 2)), 6, 60)
 
-            return {
-                seed,
-                height,
-                wallDepth: lerp(0.2, 0.4, seeded01(seed, 3)),
-            }
+            return { seed, height };
         }
 
-        function part_extrude(part, styleOrHeight = 15) {
-            if (!Array.isArray(part.data) || part.data.length < 6) {
-                throw new Error(`part.data must contain at least 3 points (>= 6 numbers).`)
+        function part_extrude(part, STYLE, buildingId) {
+            if (!part.data || part.data.length < 6 || !part.indices || part.indices.length < 3) {
+                throw new Error("Missing building polygon or triangulation.");
             }
-            if (!Array.isArray(part.indices) || part.indices.length < 3) {
-                throw new Error(`part.indices must contain at least 1 triangle (>= 3 numbers).`)
-            }
-
-            const STYLE = (typeof styleOrHeight === "number")
-                ? {
-                    seed: 1,
-                    height: styleOrHeight,
-                    wallDepth: 0.45,
-                }
-                : styleOrHeight
-
             const height = STYLE.height
             const vertexCount = Math.floor(part.data.length / 2)
 
@@ -681,12 +730,17 @@ window.addEventListener(`DOMContentLoaded`, async () => {
             }
 
             const ringENU = []
+            const shadowBounds = [Infinity, Infinity, -Infinity, -Infinity];
             for (let i = 0; i < vertexCount; i++) {
                 const lon = part.data[i * 2 + 0]
                 const lat = part.data[i * 2 + 1]
                 const ecef = lonLatHeightToECEF(lon, lat, 0)
                 const [x, y, z] = ecefToENU(ecef, enuFrame)
                 ringENU.push([x, y, z])
+                shadowBounds[0] = Math.min(shadowBounds[0], x);
+                shadowBounds[1] = Math.min(shadowBounds[1], y);
+                shadowBounds[2] = Math.max(shadowBounds[2], x);
+                shadowBounds[3] = Math.max(shadowBounds[3], y);
             }
 
             // =========================
@@ -720,7 +774,7 @@ window.addEventListener(`DOMContentLoaded`, async () => {
             }
 
             // =========================
-            // WALLS: one safe random point per quad
+            // Planar walls provide a consistent mounting surface for facade components.
             // =========================
             const holeStarts = Array.isArray(part.holes) ? part.holes : []
             const ringStarts = [0, ...holeStarts]
@@ -737,37 +791,16 @@ window.addEventListener(`DOMContentLoaded`, async () => {
                     const p0 = ringENU[i]
                     const p1 = ringENU[j]
 
-                    const a = [p0[0], p0[1], 0]
-                    const b = [p1[0], p1[1], 0]
-                    const c = [p1[0], p1[1], height]
-                    const d = [p0[0], p0[1], height]
-
-                    const dx = p1[0] - p0[0]
-                    const dy = p1[1] - p0[1]
-                    const edgeLen = Math.hypot(dx, dy)
-                    if (edgeLen < 1e-6) continue
-
-                    const [nx, ny] = norm2(dy, -dx)
-
-                    const p = safePointInQuad(
-                        a, b, c, d,
-                        STYLE.seed + 4000 + i * 17 + r * 131,
-                        STYLE.seed + 5000 + i * 19 + r * 137,
-                        0.30
-                    )
-
-                    const depth = Math.min(STYLE.wallDepth, edgeLen * 0.28)
-                    const bump = depth * lerp(0.85, 1.10, seeded01(STYLE.seed, 6000 + i * 23 + r * 149))
-                    const sign = seeded01(STYLE.seed, 7000 + i * 29 + r * 151) > 0.5 ? 1 : -1
-
-                    p[0] += nx * bump * sign
-                    p[1] += ny * bump * sign
-
-                    // one point per wall quad -> 4 triangles
-                    triangle_push_flat(a, b, p)
-                    triangle_push_flat(b, c, p)
-                    triangle_push_flat(c, d, p)
-                    triangle_push_flat(d, a, p)
+                    const dx = p1[0] - p0[0], dy = p1[1] - p0[1];
+                    const edgeLen = Math.hypot(dx, dy);
+                    if (edgeLen < 1e-6) continue;
+                    const nx = dy / edgeLen, ny = -dx / edgeLen;
+                    const a = vertex_push(p0[0], p0[1], 0, nx, ny, 0);
+                    const b = vertex_push(p1[0], p1[1], 0, nx, ny, 0);
+                    const c = vertex_push(p1[0], p1[1], height, nx, ny, 0);
+                    const d = vertex_push(p0[0], p0[1], height, nx, ny, 0);
+                    indices.push(a, b, c, a, c, d);
+                    if (r === 0) facadeIndex.add(p0, p1, height, buildingId, STYLE.seed);
                 }
             }
 
@@ -778,8 +811,9 @@ window.addEventListener(`DOMContentLoaded`, async () => {
                     vertexCount: positions_and_normals.length / 6,
                     triangleCount: indices.length / 3,
                     height,
-                    mode: "extrude_faceted_walls_only",
+                    mode: "extrude",
                     seed: STYLE.seed,
+                    shadowBounds,
                 }
             }
         }
@@ -805,17 +839,18 @@ window.addEventListener(`DOMContentLoaded`, async () => {
         }
         // Deploy data
         let BUILDING_MODE = "extrude";
-        data_deploy = (device) => {
-            flushPoolToPending(false);
-            const BUDGET_MS = 16.0 // ?ms / frame to avoid lag
-            const t0 = performance.now()
+        function uploadGeometry() {
+            const BUDGET_MS = 5;
+            const t0 = performance.now();
+            const data = GPUResources.data;
 
-            while (GPUResources.data.pending.length) {
+            while (data.pendingHead < data.pending.length) {
                 if (performance.now() - t0 > BUDGET_MS) {
                     break;
                 }
 
-                const building = GPUResources.data.pending.shift()
+                const building = data.pending[data.pendingHead];
+                data.pending[data.pendingHead++] = undefined;
 
                 const rawCoordinates =
                     building?.parts?.[0]?.data ?? [];
@@ -837,19 +872,14 @@ window.addEventListener(`DOMContentLoaded`, async () => {
                     buildingLatitude = latSum / pointCount;
                 }
 
-                // flat/extrude
+                const key_building = key_building_get(building?.id?.osm);
+                const id_building = id_building_get_create(key_building);
                 if (BUILDING_MODE === "flat") {
-                    building.parts = building.parts.map(p => part_flat(p, 0))
-                } else if (BUILDING_MODE === "extrude") {
-                    // building.parts = building.parts.map(p => part_extrude(p, 15))
-                    const style = createBuildingStyle(building, 15)
-                    building.parts = building.parts.map(p => part_extrude(p, style))
+                    building.parts = building.parts.map(p => part_flat(p, 0));
+                } else {
+                    const style = createBuildingStyle(building);
+                    building.parts = building.parts.map(p => part_extrude(p, style, id_building));
                 }
-
-                const key_building = key_building_get(building?.id?.osm)
-                // console.log(`building:`, building)
-                // console.log("building.id =", building?.id);
-                const id_building = id_building_get_create(key_building)
 
                 buildingContextByGpuId.set(id_building, {
                     buildingId: key_building,
@@ -889,6 +919,10 @@ window.addEventListener(`DOMContentLoaded`, async () => {
                         indexArray[i] = part.indices[i] + (GPUResources.data.rendering.vertexByteOffset / 24) | 0
                     }
 
+                    ensureGeometryCapacity("vertex", data.rendering.vertexByteOffset, part.positions_and_normals.byteLength);
+                    ensureGeometryCapacity("vertexId", data.rendering.vertexIdByteOffset, idArray.byteLength);
+                    ensureGeometryCapacity("indices", data.rendering.indexByteOffset, indexArray.byteLength);
+
                     device.queue.writeBuffer(
                         GPUResources.buffer.vertex,
                         GPUResources.data.rendering.vertexByteOffset,
@@ -909,12 +943,24 @@ window.addEventListener(`DOMContentLoaded`, async () => {
                         indexArray
                     )
 
+                    if (part.meta.shadowBounds) {
+                        shadowCasters.add(part.meta.shadowBounds, part.meta.height);
+                    }
+                    buildingDrawRanges.add(part.meta.shadowBounds, part.meta.height, indexArray.length);
                     GPUResources.data.rendering.vertexByteOffset += part.positions_and_normals.byteLength
                     GPUResources.data.rendering.vertexIdByteOffset += idArray.byteLength
                     GPUResources.data.rendering.indexByteOffset += indexArray.byteLength
                 }
 
                 stats.processed++;
+            }
+
+            if (data.pendingHead === data.pending.length) {
+                data.pending.length = 0;
+                data.pendingHead = 0;
+            } else if (data.pendingHead >= 1024 && data.pendingHead * 2 >= data.pending.length) {
+                data.pending = data.pending.slice(data.pendingHead);
+                data.pendingHead = 0;
             }
 
             if (
@@ -945,12 +991,31 @@ window.addEventListener(`DOMContentLoaded`, async () => {
             }
         }
 
+        // Geometry can keep advancing even when the browser throttles animation frames.
+        // Each upload yields to pointer events and rendering after a short slice.
+        let uploadScheduled = false;
+        function scheduleUpload() {
+            if (uploadScheduled || gpuFailed) return;
+            uploadScheduled = true;
+            setTimeout(() => {
+                uploadScheduled = false;
+                if (gpuFailed) return;
+                try {
+                    uploadGeometry();
+                    if (GPUResources.data.pending.length) scheduleUpload();
+                } catch (error) {
+                    handleGpuFailure(error);
+                }
+            }, 0);
+        }
+
         /* === Camera/Transform Data === */
         {
             {
                 fov = 30 * Math.PI / 180
                 aspect = canvas.width / canvas.height
-                near = 0.1;
+                // Retain centimetre-scale depth separation at street-view distances.
+                near = 0.5;
                 far = 60000.0;
                 matrix.projection = mat4.create()
                 mat4.perspectiveZO(matrix.projection, fov, aspect, near, far)
@@ -1078,35 +1143,33 @@ window.addEventListener(`DOMContentLoaded`, async () => {
     }
 
     /* == Shader == */
-    let shader = {
-        path: {
-            vertex: `./shader/vertex.wgsl`,
-            fragment: `./shader/fragment.wgsl`,
-            interaction: `./shader/interaction.wgsl`,
-        },
-        module: {}
+    async function loadShader(name, ...parts) {
+        const sources = await Promise.all([name, ...parts].map(async part => {
+            const response = await fetch(`./shader/${part}.wgsl`);
+            if (!response.ok) throw new Error(`Could not load the ${part} shader (HTTP ${response.status})`);
+            return response.text();
+        }));
+        return device.createShaderModule({ label: `${name} shader`, code: sources.join("\n") });
     }
-    {
-        shader.module.vertex = device.createShaderModule({
-            label: `Vertex Shader Module`,
-            code: await fetch(shader.path.vertex)
-                .then(res => res.ok ? res.text() : ``)
-                .catch(() => ``),
-        })
-        shader.module.fragment = device.createShaderModule({
-            label: `Fragment Shader Module`,
-            code: await fetch(shader.path.fragment)
-                .then(res => res.ok ? res.text() : ``)
-                .catch(() => ``),
-        })
+    const [vertexShader, fragmentShader, interactionShader, facadeShader, compositeShader, shadowShader] = await Promise.all([
+        loadShader("vertex"),
+        loadShader("fragment", "shadow-light"),
+        loadShader("interaction"),
+        loadShader("facade", "interiors", "furniture", "shadow-light"),
+        loadShader("composite"),
+        loadShader("shadow", "shadow-light"),
+    ]);
 
-        shader.module.interaction = device.createShaderModule({
-            label: `Interaction Shader Module`,
-            code: await fetch(shader.path.interaction)
-                .then(res => res.ok ? res.text() : ``)
-                .catch(() => ``),
-        })
-    }
+    const compositePipeline = device.createRenderPipeline({
+        label: "Building depth blur",
+        layout: "auto",
+        vertex: { module: compositeShader, entryPoint: "compositeVertex" },
+        fragment: {
+            module: compositeShader, entryPoint: "compositeMain",
+            targets: [{ format: format_canvas }]
+        },
+    });
+    const compositeSampler = device.createSampler({ magFilter: "linear", minFilter: "linear" });
 
     {
         GPUResources.pipelineLayout = device.createPipelineLayout({
@@ -1116,11 +1179,17 @@ window.addEventListener(`DOMContentLoaded`, async () => {
         })
     }
 
+    const shadowLayout = createShadowLayout(device);
+    const colorLayout = device.createPipelineLayout({
+        bindGroupLayouts: [GPUResources.bindGroupLayout.global, shadowLayout],
+    });
+    const shadows = createBuildingShadows(device, shadowShader, colorLayout, shadowLayout, format_canvas, shadowCasters);
+
     {
         GPUResources.renderPipeline.model = device.createRenderPipeline({
-            layout: GPUResources.pipelineLayout,
+            layout: colorLayout,
             vertex: {
-                module: shader.module.vertex,
+                module: vertexShader,
                 entryPoint: `vertexMain`,
                 buffers: [
                     GPUResources.bufferLayout.vertex.position,
@@ -1128,7 +1197,7 @@ window.addEventListener(`DOMContentLoaded`, async () => {
                 ]
             },
             fragment: {
-                module: shader.module.fragment,
+                module: fragmentShader,
                 entryPoint: `fragmentMain`,
                 targets: [{ format: format_canvas }]
             },
@@ -1149,7 +1218,7 @@ window.addEventListener(`DOMContentLoaded`, async () => {
         GPUResources.renderPipeline.interaction = device.createRenderPipeline({
             layout: GPUResources.pipelineLayout,
             vertex: {
-                module: shader.module.interaction,
+                module: interactionShader,
                 entryPoint: `vertexMain`,
                 buffers: [
                     GPUResources.bufferLayout.vertex.position,
@@ -1157,7 +1226,7 @@ window.addEventListener(`DOMContentLoaded`, async () => {
                 ]
             },
             fragment: {
-                module: shader.module.interaction,
+                module: interactionShader,
                 entryPoint: `fragmentMain`,
                 targets: [{
                     format: `r32uint`
@@ -1170,12 +1239,14 @@ window.addEventListener(`DOMContentLoaded`, async () => {
             },
             depthStencil: {
                 format: `depth24plus`,
-                depthWriteEnabled: true,
-                depthCompare: `less`,
+                depthWriteEnabled: false,
+                depthCompare: "less-equal",
             }
         })
     }
 
+    const facades = createFacadeRenderer(device, GPUResources.pipelineLayout, format_canvas, facadeShader, facadeIndex, colorLayout);
+    let cameraEye;
     {
         ready.GPU = true
     }
@@ -1184,13 +1255,12 @@ window.addEventListener(`DOMContentLoaded`, async () => {
 
     /* == Environmental Rendering (fast optical-flow-like version) == */
     {
-        const video = document.getElementById('source_sky');
+        const video = document.getElementById("source_sky");
         const canvas = document.getElementById('sky');
         const ctx = canvas.getContext('2d');
 
         // ===== 参数 =====
         const VIDEO_RATE = 0.1;
-        const OUTPUT_FPS = 30;
 
         // 用很小的图做流场估计（几千像素级）
         const EST_W = 96;
@@ -1233,14 +1303,13 @@ window.addEventListener(`DOMContentLoaded`, async () => {
 
         let ready = false;
         let lastRenderNow = 0;
-
-        let skyEl = null;
-        let blockerEl = null;
-        let buildingEl = null;
+        let skyPainted = false;
+        let playPending = false;
+        const skyVisible = () => canvas.style.display === "block" && !document.hidden;
 
         function resize2() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
+            canvas.width = Math.max(2, Math.round(canvas.parentElement.clientWidth * .7));
+            canvas.height = Math.max(2, Math.round(canvas.parentElement.clientHeight * .65));
 
             smallCanvas.width = EST_W;
             smallCanvas.height = EST_H;
@@ -1260,29 +1329,7 @@ window.addEventListener(`DOMContentLoaded`, async () => {
         resize2();
         window.addEventListener('resize', resize2);
 
-        skyEl = document.querySelector('#sky');
-        blockerEl = document.querySelector('#blocker');
-        window.groundEl = document.querySelector('#ground');
-        buildingEl = document.querySelector('#building');
-
-        let pitch_old = window.pitch;
-        let zoom_old = window.zoom;
-        let _pitch = window.pitch ?? 0;
         let _zoom = window.zoom ?? 0;
-
-        Object.defineProperty(window, "pitch", {
-            get() {
-                return _pitch;
-            },
-            set(v) {
-                _pitch = v;
-                if (v !== pitch_old) {
-                    adjust_clarity(v);
-                    adjust_horizon(v);
-                    pitch_old = v;
-                }
-            }
-        });
 
         Object.defineProperty(window, "zoom", {
             get() {
@@ -1292,101 +1339,8 @@ window.addEventListener(`DOMContentLoaded`, async () => {
                 _zoom = v;
 
                 window.currentCameraDistanceMeters = Number(v);
-
-                if (v !== zoom_old) {
-                    adjust_opacity(v);
-                    zoom_old = v;
-                }
             }
         });
-
-        function adjust_clarity(pitch) {
-            const MAX_BLUR = 0.2;
-            const MIN_BLUR = 0.5;
-            let blur;
-
-            if (pitch >= -0.38) {
-                if (pitch <= 0) {
-                    blur = MAX_BLUR - (pitch + 0.38) / 0.38 * MAX_BLUR;
-                } else {
-                    blur = (pitch / 0.06) * (MIN_BLUR * 0.5);
-                }
-                blur = Math.max(0, Math.min(MAX_BLUR, blur));
-            } else {
-                blur = MAX_BLUR;
-            }
-
-            buildingEl.style.filter = `blur(${blur}px)`;
-        }
-
-
-        function adjust_horizon(pitch) {
-            const PITCH_MIN1 = -1.15;
-            const PITCH_MIN2 = -0.38;
-            const PITCH_MAX = 0.06;
-
-            if (pitch == PITCH_MIN1) {
-                // groundEl.style.transform = `rotateX(${24.1}deg) scale(${1.8})`;
-                groundEl.style.setProperty('--rx', `${24.1}deg`);
-                groundEl.style.setProperty('--s', `${1.8}`);
-                skyEl.style.display = 'none';
-                blockerEl.style.display = 'none';
-                return;
-            }
-
-            // ===== pitch 太低时隐藏 sky =====
-            if (pitch < PITCH_MIN2) {
-                skyEl.style.display = 'none';
-                blockerEl.style.display = 'none';
-                groundEl.style.top = `${-100}%`;
-                // return;
-            } else {
-                skyEl.style.display = 'initial';
-                blockerEl.style.display = 'initial';
-                // ===== horizon =====
-                let horizon;
-                if (pitch <= 0) {
-                    horizon = (pitch + 0.38) / 0.38 * 0.47;
-                } else {
-                    horizon = Math.pow(pitch / 0.06, 2) * 0.35 + 0.47;
-                }
-                skyEl.style.height = `${horizon * 100}%`;
-                blockerEl.style.height = `${horizon * 100}%`;
-                groundEl.style.top = `${horizon * 100 - 100}%`;
-            }
-
-
-            // ===== ground transform 随 pitch 变化 =====
-            const t = Math.max(0, Math.min(1, (pitch - PITCH_MIN1) / (PITCH_MAX - PITCH_MIN1)));
-
-            const rotateX = 24.1 + t * 45;
-            const scale = 3 + t * .5;
-            // const scale = 1;
-
-            // groundEl.style.transformOrigin = 'bottom center';
-            // groundEl.style.transform = `rotateX(${rotateX}deg) scale(${scale})`;
-            groundEl.style.setProperty('--rx', `${rotateX}deg`);
-            groundEl.style.setProperty('--s', `${scale}`);
-        }
-
-        function adjust_opacity(zoom) {
-            const ZOOM_FADE_START = 150;
-            const ZOOM_FADE_END = 50; // 你可以改这个值，决定多久从 0 渐变到 1
-
-            // ===== ground opacity 随 zoom 变化 =====
-            let groundOpacity;
-
-            if (zoom >= ZOOM_FADE_START) {
-                groundOpacity = 0;
-            } else if (zoom <= ZOOM_FADE_END) {
-                groundOpacity = 1;
-            } else {
-                groundOpacity =
-                    (ZOOM_FADE_START - zoom) / (ZOOM_FADE_START - ZOOM_FADE_END);
-            }
-
-            groundEl.style.opacity = groundOpacity;
-        }
 
         function captureInterpFrame() {
             interpCtx.clearRect(0, 0, INTERP_W, INTERP_H);
@@ -1598,6 +1552,7 @@ window.addEventListener(`DOMContentLoaded`, async () => {
 
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             ctx.drawImage(outCanvas, 0, 0, canvas.width, canvas.height);
+            skyPainted = true;
         }
 
         function resetWithCurrentFrame() {
@@ -1619,11 +1574,18 @@ window.addEventListener(`DOMContentLoaded`, async () => {
 
         function onVideoFrame(now, metadata) {
             const mediaTime = metadata.mediaTime;
+            video.requestVideoFrameCallback(onVideoFrame);
+            if (!skyVisible() || graphics.sky === 0) return;
+            if (graphics.sky === 1) {
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                skyPainted = true;
+                ready = false;
+                return;
+            }
 
             if (lastMediaTime >= 0 && mediaTime < lastMediaTime) {
                 resetWithCurrentFrame();
                 lastMediaTime = mediaTime;
-                video.requestVideoFrameCallback(onVideoFrame);
                 return;
             }
 
@@ -1667,17 +1629,19 @@ window.addEventListener(`DOMContentLoaded`, async () => {
             }
 
             lastMediaTime = mediaTime;
-            video.requestVideoFrameCallback(onVideoFrame);
         }
 
         function renderLoop(now) {
             if (!lastRenderNow) lastRenderNow = now;
 
             const dt = now - lastRenderNow;
-            if (dt >= 1000 / OUTPUT_FPS) {
+            const rate = graphics.sky === 3 ? 30 : 12;
+            if (dt >= 1000 / rate && skyVisible() && graphics.sky > 0) {
                 lastRenderNow = now;
-
-                if (ready) {
+                if (!video.requestVideoFrameCallback && video.readyState >= 2) {
+                    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                    skyPainted = true;
+                } else if (graphics.sky >= 2 && ready) {
                     const frame = buildInterpolatedFrame(now);
                     drawFrame(frame);
                 }
@@ -1686,31 +1650,38 @@ window.addEventListener(`DOMContentLoaded`, async () => {
             requestAnimationFrame(renderLoop);
         }
 
-        async function start() {
-            try {
-                video.muted = true;
-                video.loop = true;
-                video.playsInline = true;
-                video.preload = 'auto';
-                video.playbackRate = VIDEO_RATE;
-
-                await video.play();
-
-                resetWithCurrentFrame();
-                video.requestVideoFrameCallback(onVideoFrame);
-                requestAnimationFrame(renderLoop);
-            } catch (err) {
-                console.error('start failed:', err);
+        syncSkyPlayback = () => {
+            if (!skyVisible() || graphics.sky === 0) {
+                if (!video.paused) video.pause();
+                ready = false;
+                lastMediaTime = -1;
+                if (graphics.sky === 0 && skyPainted) {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    skyPainted = false;
+                }
+            } else if (video.paused && !playPending) {
+                playPending = true;
+                video.play().catch(error => {
+                    if (error.name !== "AbortError" && error.name !== "NotAllowedError") {
+                        console.warn("Sky video could not play:", error);
+                    }
+                }).finally(() => {
+                    playPending = false;
+                    if ((!skyVisible() || graphics.sky === 0) && !video.paused) video.pause();
+                });
             }
-        }
+        };
 
-        start();
+        video.playbackRate = VIDEO_RATE;
+        video.requestVideoFrameCallback?.(onVideoFrame);
+        document.addEventListener("visibilitychange", syncSkyPlayback);
+        requestAnimationFrame(renderLoop);
     }
 
+    let selectBuildingAt;
     /* == Camera Controller == */
     (() => {
         // -------- State --------
-        let yaw = 0;
         window.pitch = -1.15;
         window.zoom = 1400;
         let panX = 0, panY = 0;
@@ -1729,6 +1700,10 @@ window.addEventListener(`DOMContentLoaded`, async () => {
 
         const PAN_SENS = 1.0;
         const WHEEL_ZOOM_K = 0.0005;
+        const BUTTON_ZOOM_STEP = 450;
+        const BUTTON_ZOOM_DURATION_MS = 240;
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        let buttonZoom = null;
 
         const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
         const lerp = (a, b, t) => a + (b - a) * t;
@@ -1748,14 +1723,14 @@ window.addEventListener(`DOMContentLoaded`, async () => {
 
         function fovFromPitch(pitchValue) {
             const BASE_FOV = 30 * Math.PI / 180;
-            const TELE_FOV = 9 * Math.PI / 180;
+            const STREET_FOV = 26 * Math.PI / 180;
 
             if (pitchValue < 0) return BASE_FOV;
 
             const t = clamp(pitchValue / MAX_PITCH, 0, 1);
             const k = easeInOut(t);
 
-            return lerp(BASE_FOV, TELE_FOV, k);
+            return lerp(BASE_FOV, STREET_FOV, k);
         }
 
         function panScale() {
@@ -1793,7 +1768,7 @@ window.addEventListener(`DOMContentLoaded`, async () => {
                 const kHead = easeInOut(tHead);
 
                 const FIXED_EYE_HEIGHT = 2.0;
-                const eyeBackHead = lerp(20.0, 70.0, kHead);
+                const eyeBackHead = lerp(20.0, 75.0, kHead);
 
                 eye = [
                     anchor[0],
@@ -1867,27 +1842,44 @@ window.addEventListener(`DOMContentLoaded`, async () => {
             ];
         }
 
-        function zoomAtMouse(deltaY) {
+        function getZoomTarget(distance, delta) {
+            return clamp(distance / Math.exp(delta * WHEEL_ZOOM_K), MIN_ZOOM, MAX_ZOOM);
+        }
+
+        function applyZoom(newZoom, px, py) {
             const oldZoom = zoom;
-            let newZoom = oldZoom / Math.exp(deltaY * WHEEL_ZOOM_K);
-            newZoom = clamp(newZoom, MIN_ZOOM, MAX_ZOOM);
+            if (oldZoom === newZoom) return;
 
             // 只有“纯俯视阶段”才按鼠标位置缩放
             // 一旦开始视角变化（zoom <= 150），就原地变焦
             if (oldZoom > VIEW_CHANGE_ZOOM && newZoom > VIEW_CHANGE_ZOOM) {
-                const before = screenToGround(lastMousePx, lastMousePy, oldZoom, panX, panY);
-
-                zoom = newZoom;
-
-                const after = screenToGround(lastMousePx, lastMousePy, zoom, panX, panY);
+                const before = screenToGround(px, py, oldZoom, panX, panY);
+                const after = screenToGround(px, py, newZoom, panX, panY);
 
                 if (before && after) {
                     panX += before[0] - after[0];
                     panY += before[1] - after[1];
                 }
-            } else {
-                zoom = newZoom;
             }
+            zoom = newZoom;
+        }
+
+        function cancelButtonZoom() {
+            if (!buttonZoom) return;
+            buttonZoom = null;
+            window.updateDashboardFromZoom?.(zoom);
+        }
+
+        function advanceButtonZoom(now) {
+            if (!buttonZoom) return;
+            const { from, to, startedAt } = buttonZoom;
+            const progress = reducedMotion.matches
+                ? 1
+                : clamp((now - startedAt) / BUTTON_ZOOM_DURATION_MS, 0, 1);
+            const eased = 1 - (1 - progress) ** 3;
+            const distance = progress === 1 ? to : from * (to / from) ** eased;
+            applyZoom(distance, canvas.width / 2, canvas.height / 2);
+            if (progress === 1) cancelButtonZoom();
         }
 
         // ===== Orbit / cinematic mode =====
@@ -1899,6 +1891,7 @@ window.addEventListener(`DOMContentLoaded`, async () => {
         const ORBIT_TRANSITION_MS = 2000;
 
         let orbitMode = false;
+        let orbitRequested = false;
         let orbitSavedState = null;
 
         let orbitCenter = [0, 0, 0];
@@ -1930,58 +1923,42 @@ window.addEventListener(`DOMContentLoaded`, async () => {
             ];
         }
 
+        const skyEl = document.querySelector('#sky');
+        const blockerEl = document.querySelector('#blocker');
+        const groundEl = document.querySelector('#ground');
+        const groundVP = mat4.create();
+
+        function updateBackdrop(eye, view, projection) {
+            // Project the horizontal vanishing line using the actual camera tilt.
+            const horizon = clamp(.5 - view[10] * projection[5] / (2 * Math.max(.001, view[9])), 0, 1);
+            skyEl.style.display = blockerEl.style.display = horizon > 0 ? 'block' : 'none';
+            skyEl.style.height = blockerEl.style.height = (100 * horizon) + '%';
+            syncSkyPlayback?.();
+            groundEl.style.opacity = clamp(Math.min((150 - zoom) / 100, (145 - eye[2]) / 90), 0, 1);
+            groundEl.style.setProperty('--paving-opacity', clamp((32 - eye[2]) / 20, 0, 1));
+            if (eye[2] >= 32) return;
+
+            // Map the CSS plane onto z=0. Recenter by whole 8 m texture repeats
+            // so the joints stay on the same world coordinates during a pan.
+            const pxPerMeter = 32;
+            const x0 = Math.round(eye[0] / 8) * 8 - 48;
+            const y0 = Math.floor(eye[1] / 8) * 8 + 48;
+            const hw = canvas.clientWidth / 2, hh = canvas.clientHeight / 2;
+            const vp = mat4.multiply(groundVP, projection, view);
+            const origin = i => vp[i] * x0 + vp[i + 4] * y0 + vp[i + 12];
+            const screen = (x, y, w) => [hw * (w + x), hh * (w - y), 0, w];
+            const css = [
+                ...screen(vp[0] / pxPerMeter, vp[1] / pxPerMeter, vp[3] / pxPerMeter),
+                ...screen(-vp[4] / pxPerMeter, -vp[5] / pxPerMeter, -vp[7] / pxPerMeter),
+                0, 0, 1, 0,
+                ...screen(origin(0), origin(1), origin(3))
+            ];
+            groundEl.style.setProperty('--paving', 'matrix3d(' + css.join(',') + ')');
+        }
+
         function getNormalCameraState(zoomValue, panXValue, panYValue) {
-            const pitchValue = pitchFromZoom(zoomValue);
-            const fovValue = fovFromPitch(pitchValue);
-
-            const up = [0, 0, 1];
-            const anchor = [panXValue, panYValue, 0];
-            const lookAhead = 60.0;
-
-            let eye, target;
-
-            if (pitchValue < 0) {
-                const eyeHeight = Math.max(2.0, Math.sin(-pitchValue) * zoomValue);
-                const eyeBack = Math.max(0.0, Math.cos(-pitchValue) * zoomValue);
-
-                eye = [
-                    anchor[0],
-                    anchor[1] - eyeBack,
-                    anchor[2] + eyeHeight
-                ];
-
-                target = [
-                    anchor[0],
-                    anchor[1] + lookAhead,
-                    anchor[2] + lookAhead * Math.tan(pitchValue * 0.35)
-                ];
-            } else {
-                const tHead = clamp(pitchValue / MAX_PITCH, 0, 1);
-                const kHead = easeInOut(tHead);
-
-                const FIXED_EYE_HEIGHT = 2.0;
-                const eyeBackHead = lerp(20.0, 75.0, kHead);
-
-                eye = [
-                    anchor[0],
-                    anchor[1] - eyeBackHead,
-                    anchor[2] + FIXED_EYE_HEIGHT
-                ];
-
-                target = [
-                    eye[0],
-                    eye[1] + lookAhead,
-                    eye[2] + lookAhead * Math.tan(pitchValue)
-                ];
-            }
-
-            return {
-                eye,
-                target,
-                up,
-                fov: fovValue,
-                pitch: pitchValue
-            };
+            const { eye, target, up, fovValue, pitchValue } = solveCameraState(zoomValue, panXValue, panYValue);
+            return { eye, target, up, fov: fovValue, pitch: pitchValue };
         }
 
         function getOrbitState(angleValue) {
@@ -2047,188 +2024,174 @@ window.addEventListener(`DOMContentLoaded`, async () => {
         const map = document.querySelector(`#map`)
 
         function enterOrbitMode() {
-            if (orbitMode || orbitTransition) return;
+            cancelButtonZoom();
+            const fromState = sampleCameraState(performance.now());
+            map.classList.add("layout_2");
+            orbitSavedState = { zoom, panX, panY };
 
-            map.classList.add(`layout_2`)
-
-            if (zoom < 200) zoom = 200;
-
-            // 保存恢复用状态
-            orbitSavedState = {
-                zoom,
-                panX,
-                panY,
-                yawCss
-            };
-
-            // 以屏幕中心打地面的点作为旋转中心
-            const groundHit = screenToGround(
-                canvas.width * 0.5,
-                canvas.height * 0.5,
-                zoom,
-                panX,
-                panY
-            );
-
-            orbitCenter = groundHit ?? [panX, panY, 0];
-
-            // 用当前 normal camera 估算进入姿态
-            const fromState = getNormalCameraState(zoom, panX, panY);
-
-            // 让 orbit 起始角度和当前视角有一点连续性
-            orbitAngle = Math.atan2(
-                fromState.eye[1] - orbitCenter[1],
-                fromState.eye[0] - orbitCenter[0]
-            );
-
-            orbitRadius = Math.max(40, zoom * ORBIT_RADIUS_FACTOR);
-            orbitHeight = Math.max(20, zoom * ORBIT_HEIGHT_FACTOR);
-
-            const toState = getOrbitState(orbitAngle);
-
-            startCameraTransition(fromState, toState, () => {
+            orbitCenter = screenToGround(canvas.width / 2, canvas.height / 2, zoom, panX, panY)
+                ?? [panX, panY, 0];
+            orbitAngle = Math.atan2(fromState.eye[1] - orbitCenter[1], fromState.eye[0] - orbitCenter[0]);
+            const orbitZoom = Math.max(zoom, 200);
+            orbitRadius = orbitZoom * ORBIT_RADIUS_FACTOR;
+            orbitHeight = orbitZoom * ORBIT_HEIGHT_FACTOR;
+            startCameraTransition(fromState, getOrbitState(orbitAngle), () => {
                 orbitMode = true;
             });
         }
 
         function exitOrbitMode() {
-
-            map.classList.remove(`layout_2`)
-            if ((!orbitMode && !orbitTransition) || !orbitSavedState) return;
-
-            // 如果已经在 orbit，就从当前 orbit 姿态退回
-            const fromState = orbitTransition?.active
-                ? sampleCameraState(performance.now())
-                : getOrbitState(orbitAngle);
-
+            map.classList.remove("layout_2");
+            if (!orbitSavedState) return;
             const restore = orbitSavedState;
-
-            // 先恢复逻辑状态，但视觉上仍通过 transition 平滑过去
+            const fromState = sampleCameraState(performance.now());
             zoom = restore.zoom;
             panX = restore.panX;
             panY = restore.panY;
-            yawCss = restore.yawCss ?? 0;
-            updateGroundTransform(pitch, yawCss);
-
             const toState = getNormalCameraState(zoom, panX, panY);
-
             orbitMode = false;
-
             startCameraTransition(fromState, toState, () => {
                 orbitSavedState = null;
             });
         }
 
-        window.toggleOrbitMode = () => {
-            // console.log(`orbitMode:`, orbitMode)
-            if (orbitMode) {
-                exitOrbitMode();
-            } else {
-                enterOrbitMode();
-            }
+        window.setOrbitMode = (enabled) => {
+            const requested = Boolean(enabled);
+            if (orbitRequested === requested) return;
+            orbitRequested = requested;
+            if (requested) enterOrbitMode();
+            else exitOrbitMode();
+        };
+        window.toggleOrbitMode = () => window.setOrbitMode(!orbitRequested);
+
+        canvas.addEventListener("contextmenu", (event) => event.preventDefault());
+
+        let gestureMoved = false;
+        const pointers = new Map();
+
+        function setZoomOrigin(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            lastMousePx = (clientX - rect.left) * canvas.width / rect.width;
+            lastMousePy = (clientY - rect.top) * canvas.height / rect.height;
         }
 
-        // -------- Event --------
-        canvas.addEventListener("contextmenu", (e) => e.preventDefault());
-
-        function updateGroundTransform(pitch, yawCss) {
-            groundEl.style.setProperty('--rz', `${yawCss}deg`);
+        function panBy(dx, dy) {
+            const scale = panScale() * PAN_SENS;
+            panX -= dx * scale;
+            panY += dy * scale;
         }
 
-        let yawCss = 0;
-        let isDraggingYaw = false;
-        let dragStartX = 0;
-        let yawStart = 0;
+        function changeZoom(delta) {
+            buttonZoom = null;
+            applyZoom(getZoomTarget(zoom, delta), lastMousePx, lastMousePy);
+            window.updateDashboardFromZoom?.(zoom);
+        }
 
-        canvas.addEventListener("mousedown", (e) => {
-            // 左键或中键开始拖动
-            if (e.button === 0 || e.button === 1) {
-                isDraggingYaw = true;
-                dragStartX = e.clientX;
-                yawStart = yawCss;
-            }
+        canvas.addEventListener("pointerdown", (event) => {
+            if (event.button !== 0 && event.button !== 1) return;
+            cancelButtonZoom();
+            const point = {
+                x: event.clientX,
+                y: event.clientY,
+                startX: event.clientX,
+                startY: event.clientY,
+                button: event.button,
+                type: event.pointerType,
+            };
+            gestureMoved = pointers.size > 0;
+            pointers.set(event.pointerId, point);
+            canvas.setPointerCapture(event.pointerId);
         });
 
-        window.addEventListener("mouseup", () => {
-            isDraggingYaw = false;
+        canvas.addEventListener("pointermove", (event) => {
+            const point = pointers.get(event.pointerId);
+            if (!point) return;
+
+            const dx = event.clientX - point.x;
+            const dy = event.clientY - point.y;
+            if (Math.hypot(event.clientX - point.startX, event.clientY - point.startY) > 4) gestureMoved = true;
+
+            const other = point.type === "touch"
+                ? [...pointers.values()].find((candidate) => candidate !== point && candidate.type === "touch")
+                : null;
+            const oldDistance = other && Math.hypot(point.x - other.x, point.y - other.y);
+            point.x = event.clientX;
+            point.y = event.clientY;
+            if (orbitRequested || orbitTransition || !gestureMoved) return;
+
+            if (other) {
+                const distance = Math.hypot(point.x - other.x, point.y - other.y);
+                panBy(dx / 2, dy / 2);
+                if (oldDistance > 0 && distance > 0) {
+                    setZoomOrigin((point.x + other.x) / 2, (point.y + other.y) / 2);
+                    changeZoom(Math.log(distance / oldDistance) / WHEEL_ZOOM_K);
+                }
+                return;
+            }
+            cancelButtonZoom();
+            panBy(dx, dy);
         });
 
-        canvas.addEventListener("mousemove", (e) => {
-            const r = canvas.getBoundingClientRect();
-            const sx = (e.clientX - r.left) / r.width;
-            const sy = (e.clientY - r.top) / r.height;
-
-            lastMousePx = sx * canvas.width;
-            lastMousePy = sy * canvas.height;
-
-            // 左键 / 中键拖动平移
-            if (e.buttons === 1 || e.buttons === 4 && !orbitMode) {
-                const s = panScale();
-                panX -= e.movementX * PAN_SENS * s;
-                panY += e.movementY * PAN_SENS * s;
-            }
-
-            // 左键 / 中键按下后，根据相对水平位移旋转 ground
-            if (isDraggingYaw && (e.buttons === 1 || e.buttons === 4) && !orbitMode) {
-                const dx = e.clientX - dragStartX;
-
-                // 向右拖 = 逆时针；向左拖 = 顺时针
-                yawCss = yawStart - dx * 0.1;
-
-                updateGroundTransform(pitch, yawCss);
+        canvas.addEventListener("pointerup", (event) => {
+            const point = pointers.get(event.pointerId);
+            pointers.delete(event.pointerId);
+            if (point?.button === 0 && !gestureMoved &&
+                Math.hypot(event.clientX - point.startX, event.clientY - point.startY) <= 4) {
+                selectBuildingAt?.(event.clientX, event.clientY);
             }
         });
+        canvas.addEventListener("pointercancel", (event) => pointers.delete(event.pointerId));
+        canvas.addEventListener("lostpointercapture", (event) => pointers.delete(event.pointerId));
 
-        canvas.addEventListener("wheel", (e) => {
-            e.preventDefault();
-
-            if (orbitMode) return;
-
-            const r = canvas.getBoundingClientRect();
-            const sx = (e.clientX - r.left) / r.width;
-            const sy = (e.clientY - r.top) / r.height;
-
-            lastMousePx = sx * canvas.width;
-            lastMousePy = sy * canvas.height;
-
-            zoomAtMouse(e.deltaY);
-
-            console.log(
-                "zoom:", zoom,
-                "pitch:", pitchFromZoom(zoom),
-                "panX:", panX,
-                "panY:", panY
-            );
-
-            // Control KPI/chart variables
-            updateDashboardFromZoom(zoom);
+        canvas.addEventListener("wheel", (event) => {
+            event.preventDefault();
+            if (orbitRequested || orbitTransition) return;
+            setZoomOrigin(event.clientX, event.clientY);
+            const scale = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? canvas.clientHeight : 1;
+            changeZoom(event.deltaY * scale);
         }, { passive: false });
 
-        // -------- Reset --------
-        const resetBtn = document.getElementById("resetBtn");
-        if (resetBtn) {
-            resetBtn.addEventListener("click", () => {
-                orbitMode = false;
-                orbitTransition = null;
-                orbitSavedState = null;
-
-                yaw = 0;
-                yawCss = 0;
-                updateGroundTransform(MIN_PITCH, yawCss);
-
-                pitch = MIN_PITCH;
-                zoom = 1400;
-                panX = 0;
-                panY = 0;
-                lastMousePx = canvas.width * 0.5;
-                lastMousePy = canvas.height * 0.5;
-                adjust_horizon(-1.15);
-            });
+        function zoomFromCenter(direction) {
+            if (orbitRequested || orbitTransition) return;
+            const base = buttonZoom?.direction === direction ? buttonZoom.to : zoom;
+            const to = getZoomTarget(base, direction * BUTTON_ZOOM_STEP);
+            if (reducedMotion.matches) {
+                buttonZoom = null;
+                applyZoom(to, canvas.width / 2, canvas.height / 2);
+                window.updateDashboardFromZoom?.(zoom);
+                return;
+            }
+            if (to === buttonZoom?.to) return;
+            if (to === zoom) {
+                cancelButtonZoom();
+                return;
+            }
+            buttonZoom = { from: zoom, to, direction, startedAt: performance.now() };
         }
 
+        document.getElementById("zoomIn")?.addEventListener("click", () => zoomFromCenter(1));
+        document.getElementById("zoomOut")?.addEventListener("click", () => zoomFromCenter(-1));
+        document.getElementById("resetBtn")?.addEventListener("click", () => {
+            buttonZoom = null;
+            orbitMode = false;
+            orbitTransition = null;
+            orbitSavedState = null;
+            pitch = MIN_PITCH;
+            zoom = 1400;
+            panX = 0;
+            panY = 0;
+            lastMousePx = canvas.width / 2;
+            lastMousePy = canvas.height / 2;
+            window.updateDashboardFromZoom?.(zoom);
+            if (orbitRequested) enterOrbitMode();
+        });
+        window.setOrbitMode(document.getElementById("chat")?.classList.contains("open"));
+
         // -------- Apply to GPU --------
+        let previousCamera;
         window.camera = (mat4, GPUResources, device, matrix) => {
             const now = performance.now();
+            advanceButtonZoom(now);
 
             // orbit 模式下自动旋转
             if (orbitMode && !orbitTransition) {
@@ -2240,167 +2203,223 @@ window.addEventListener(`DOMContentLoaded`, async () => {
             pitch = cam.pitch;
 
             const currentAspect = canvas.width / canvas.height;
+            const cameraState = [cam.fov, canvas.width, canvas.height, ...cam.eye, ...cam.target, ...cam.up];
+            if (previousCamera && cameraState.every((value, index) => value === previousCamera[index])) return false;
+            previousCamera = cameraState;
+            cameraEye = cam.eye;
             mat4.perspectiveZO(matrix.projection, cam.fov, currentAspect, near, far);
             device.queue.writeBuffer(GPUResources.buffer.camera, 0, matrix.projection);
 
             matrix.view = mat4.create();
             mat4.lookAt(matrix.view, cam.eye, cam.target, cam.up);
+            updateBackdrop(cam.eye, matrix.view, matrix.projection);
             device.queue.writeBuffer(GPUResources.buffer.camera, 64, matrix.view);
 
             matrix.world = mat4.create();
             mat4.multiply(matrix.world, matrix.world, matrix.transform);
             device.queue.writeBuffer(GPUResources.buffer.transform, 0, matrix.world);
+            return true;
         };
     })();
 
     /* == Interaction == */
-    let mouseX = 0, mouseY = 0, id_last_hover = 0
-    {
-        canvas.addEventListener("mousemove", (e) => {
-            const r = canvas.getBoundingClientRect();
-            mouseX = (e.clientX - r.left) / r.width;
-            mouseY = (e.clientY - r.top) / r.height;
-            // console.log(`mouseX: ${mouseX}, mouseY: ${mouseY}`)
-        })
+    const interactionU32 = new Uint32Array(4);
+    const buildingCard = document.getElementById("buildingCard");
+    const buildingLabel = document.getElementById("buildingLabel");
+    const buildingDetails = document.getElementById("buildingDetails");
+    let hoverPoint = null;
+    let hoverDirty = false;
+    let lastHoverAt = -Infinity;
+    let selectionVersion = 0;
+    let pendingSelection = null;
+    let pickBusy = false;
+    let needsRender = false;
 
-        let id_hover = 0;
-        let id_clicked = 0;
+    function writeInteraction(index, id) {
+        if (interactionU32[index] === id) return;
+        interactionU32[index] = id;
+        device.queue.writeBuffer(GPUResources.buffer.interaction, 0, interactionU32);
+        needsRender = true;
+    }
 
-        const interactionU32 = new Uint32Array(4);
-        const hover = async (px, py) => {
-            if (GPUResources.data.rendering.indexByteOffset <= 0) {
-                id_hover = 0;
-                interactionU32[0] = 0;
+    function pointOnMap(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const x = (clientX - rect.left) / rect.width;
+        const y = (clientY - rect.top) / rect.height;
+        return x >= 0 && x < 1 && y >= 0 && y < 1 ? { x, y } : null;
+    }
 
-                device.queue.writeBuffer(
-                    GPUResources.buffer.interaction,
-                    0,
-                    interactionU32
-                );
-            }
+    function setHover(point) {
+        if (!point && !hoverPoint) return;
+        if (point && hoverPoint?.x === point.x && hoverPoint.y === point.y) return;
+        hoverPoint = point;
+        hoverDirty = Boolean(point);
+        if (!point) writeInteraction(0, 0);
+    }
 
-            const encoder = device.createCommandEncoder()
+    function setSelection(id) {
+        const building = buildingContextByGpuId.get(id) ?? null;
+        writeInteraction(1, building ? id : 0);
+        window.selectedBuilding = building;
 
-            const renderPass = encoder.beginRenderPass({
-                colorAttachments: [{
-                    view: texture.hover.createView(),
-                    loadOp: `clear`,
-                    clearValue: { r: 0, g: 0, b: 0, a: 0 },
-                    storeOp: `store`,
-                }],
-                depthStencilAttachment: {
-                    view: texture.depth.createView(),
-                    depthLoadOp: `clear`,
-                    depthClearValue: 1.0,
-                    depthStoreOp: `store`,
-                }
-            })
-
-            renderPass.setPipeline(GPUResources.renderPipeline.interaction)
-            renderPass.setBindGroup(0, GPUResources.bindGroup.global)
-            renderPass.setVertexBuffer(0, GPUResources.buffer.vertex)
-            renderPass.setVertexBuffer(1, GPUResources.buffer.vertexId)
-            renderPass.setIndexBuffer(GPUResources.buffer.indices, `uint32`)
-            renderPass.drawIndexed(GPUResources.data.rendering.indexByteOffset / 4, 1, 0, 0, 0);
-            renderPass.end()
-
-            encoder.copyTextureToBuffer(
-                {
-                    texture: texture.hover,
-                    origin: { x: px, y: py }
-                },
-                {
-                    buffer: GPUResources.buffer.hover,
-                    bytesPerRow: 256
-                },
-                {
-                    width: 1,
-                    height: 1,
-                    depthOrArrayLayers: 1
-                }
-            )
-
-            device.queue.submit([encoder.finish()])
-            await GPUResources.buffer.hover.mapAsync(GPUMapMode.READ)
-            const copy = GPUResources.buffer.hover.getMappedRange(0, 4)
-            id_hover = new Uint32Array(copy)[0] >>> 0;
-            GPUResources.buffer.hover.unmap();
-
-            // 第一个 u32：hover ID
-            interactionU32[0] = id_hover;
-
-            device.queue.writeBuffer(
-                GPUResources.buffer.interaction,
-                0,
-                interactionU32
-            );
-
-            id_last_hover = id_hover;
-            return id_hover;
+        if (buildingCard) buildingCard.hidden = !building;
+        if (buildingLabel) {
+            buildingLabel.textContent = building?.osmId ? `Building · OSM ${building.osmId}` : "Selected building";
         }
+        if (buildingDetails) {
+            const details = [];
+            if (building?.propertyType && building.propertyType !== "yes") {
+                details.push(String(building.propertyType).replaceAll("_", " "));
+            }
+            if (Number.isFinite(building?.heightMeters)) {
+                details.push(`${Math.round(building.heightMeters)} m rendered height`);
+            }
+            if (!details.length && Number.isFinite(building?.latitude) && Number.isFinite(building?.longitude)) {
+                details.push(`${building.latitude.toFixed(5)}, ${building.longitude.toFixed(5)}`);
+            }
+            buildingDetails.textContent = details.join(" · ");
+        }
+        window.dispatchEvent(new CustomEvent("building-selection", { detail: building }));
+    }
 
-        canvas.addEventListener("click", () => {
-            id_clicked = id_last_hover;
+    selectBuildingAt = (clientX, clientY) => {
+        const point = pointOnMap(clientX, clientY);
+        if (point && ready.buildings && !gpuFailed) {
+            pendingSelection = { point, version: ++selectionVersion };
+        }
+    };
 
-            // 第二个 u32：selected ID
-            interactionU32[1] = id_clicked;
+    canvas.addEventListener("pointermove", (event) => {
+        const point = event.pointerType !== "touch" && event.buttons === 0
+            ? pointOnMap(event.clientX, event.clientY)
+            : null;
+        setHover(point);
+    });
+    canvas.addEventListener("pointerleave", () => setHover(null));
+    document.getElementById("clearBuilding")?.addEventListener("click", () => {
+        selectionVersion++;
+        pendingSelection = null;
+        setSelection(0);
+    });
 
-            device.queue.writeBuffer(
-                GPUResources.buffer.interaction,
-                0,
-                interactionU32
-            );
-
-            window.selectedBuilding =
-                buildingContextByGpuId.get(id_clicked) ?? null;
-
-            console.log(
-                "Selected building:",
-                window.selectedBuilding
-            );
+    async function pickBuilding(point) {
+        const px = Math.floor(point.x * canvas.width);
+        const py = Math.floor(point.y * canvas.height);
+        const encoder = device.createCommandEncoder();
+        const renderPass = encoder.beginRenderPass({
+            colorAttachments: [{
+                view: texture.hover.createView(),
+                loadOp: "clear",
+                clearValue: { r: 0, g: 0, b: 0, a: 0 },
+                storeOp: "store",
+            }],
+            depthStencilAttachment: {
+                view: texture.depth.createView(),
+                depthReadOnly: true,
+            },
         });
 
-        window.interaction = async (time) => {
+        renderPass.setPipeline(GPUResources.renderPipeline.interaction);
+        renderPass.setBindGroup(0, GPUResources.bindGroup.global);
+        renderPass.setVertexBuffer(0, GPUResources.buffer.vertex);
+        renderPass.setVertexBuffer(1, GPUResources.buffer.vertexId);
+        renderPass.setIndexBuffer(GPUResources.buffer.indices, "uint32");
+        renderPass.setScissorRect(px, py, 1, 1);
+        buildingDrawRanges.draw(renderPass);
+        facades.draw(renderPass, true);
+        renderPass.end();
 
-            if (mouseX < 0 || mouseX > 1 || mouseY < 0 || mouseY > 1) {
-                interactionU32[0] = 0;
-                device.queue.writeBuffer(GPUResources.buffer.interaction, 0, interactionU32);
-                return;
-            }
-
-            const px = Math.floor(mouseX * canvas.width)
-            const py = Math.floor(mouseY * canvas.height)
-
-            const id = await hover(px, py)
-
-            interactionU32[0] = id;
-
-            // 不修改 interactionU32[1]，保留点击选择
-            device.queue.writeBuffer(
-                GPUResources.buffer.interaction,
-                0,
-                interactionU32
-            );
+        const readback = GPUResources.buffer.hover;
+        encoder.copyTextureToBuffer(
+            { texture: texture.hover, origin: { x: px, y: py } },
+            { buffer: readback, bytesPerRow: 256 },
+            { width: 1, height: 1, depthOrArrayLayers: 1 }
+        );
+        device.queue.submit([encoder.finish()]);
+        await readback.mapAsync(GPUMapMode.READ);
+        try {
+            return new Uint32Array(readback.getMappedRange(0, 4))[0];
+        } finally {
+            readback.unmap();
         }
     }
 
+    function updatePicking(now, sceneChanged, cameraChanged) {
+        if (sceneChanged && hoverPoint) hoverDirty = true;
+        if (!ready.buildings || pickBusy) return;
+        const selection = pendingSelection;
+        const hoverInterval = graphics.facades < 2 ? 160 : 100;
+        if (!selection && (cameraChanged || !hoverDirty || now - lastHoverAt < hoverInterval)) return;
+
+        const point = selection?.point ?? hoverPoint;
+        if (selection) {
+            pendingSelection = null;
+        } else {
+            hoverDirty = false;
+            lastHoverAt = now;
+        }
+
+        pickBusy = true;
+        pickBuilding(point).then((id) => {
+            if (gpuFailed) return;
+            if (selection && selection.version === selectionVersion) setSelection(id);
+            if (!selection && point === hoverPoint) writeInteraction(0, id);
+        }).catch(handleGpuFailure).finally(() => {
+            pickBusy = false;
+        });
+    }
+
+    // Use the existing model depth and one color attachment at street level.
+    // The shader's height fade reaches zero at this same cutoff.
+    const STREET_BLUR_HEIGHT = 62;
+    function getBlurTarget() {
+        if (!graphics.blur || cameraEye[2] >= STREET_BLUR_HEIGHT) {
+            if (blurTarget) releaseBlurTarget();
+            return null;
+        }
+        if (!blurTarget) {
+            const color = device.createTexture({
+                label: "Street scene color",
+                size: [canvas.width, canvas.height],
+                format: format_canvas,
+                usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING,
+            });
+            const colorView = color.createView();
+            const depthView = texture.depth.createView();
+            const bindGroup = device.createBindGroup({
+                layout: compositePipeline.getBindGroupLayout(0),
+                entries: [
+                    { binding: 0, resource: colorView },
+                    { binding: 1, resource: depthView },
+                    { binding: 2, resource: { buffer: GPUResources.buffer.camera } },
+                    { binding: 3, resource: compositeSampler },
+                ],
+            });
+            blurTarget = { color, colorView, depthView, bindGroup };
+        }
+        return blurTarget;
+    }
+
     /* == Render Loop == */
-    const render = () => {
+    const render = (now, streamDone) => {
         if (!ready.GPU || !ready.buildings) return
         let encoder, renderPass
         encoder = device.createCommandEncoder()
+        const target = getBlurTarget();
+        const displayView = context.getCurrentTexture().createView();
+        shadows.prepare(encoder, cameraEye, matrix.view, now, streamDone);
 
         renderPass = encoder.beginRenderPass({
             colorAttachments: [
                 {
-                    view: context.getCurrentTexture().createView(),
+                    view: target?.colorView ?? displayView,
                     loadOp: "clear",
                     clearValue: { r: 0, g: 0, b: 0, a: 0 },
                     storeOp: "store",
                 }
             ],
             depthStencilAttachment: {
-                view: texture.depth.createView(),
+                view: target?.depthView ?? texture.depth.createView(),
                 depthLoadOp: `clear`,
                 depthClearValue: 1.0,
                 depthStoreOp: `store`,
@@ -2409,146 +2428,190 @@ window.addEventListener(`DOMContentLoaded`, async () => {
 
         renderPass.setPipeline(GPUResources.renderPipeline.model)
         renderPass.setBindGroup(0, GPUResources.bindGroup.global)
+        renderPass.setBindGroup(1, shadows.bindGroup);
 
-        // debug triangle
-        renderPass.setVertexBuffer(0, GPUResources.buffer.debugPos_and_debugNrm)
-        renderPass.setVertexBuffer(1, GPUResources.buffer.debugId);
-
-        renderPass.draw(3, 1, 0, 0)
-
-        if (PAUSE_RENDER == false && GPUResources.data.rendering.indexByteOffset > 0) {
+        if (GPUResources.data.rendering.indexByteOffset > 0) {
             renderPass.setVertexBuffer(0, GPUResources.buffer.vertex)
             renderPass.setVertexBuffer(1, GPUResources.buffer.vertexId)
             renderPass.setIndexBuffer(GPUResources.buffer.indices, `uint32`)
-            if (!window.__once) {
-                window.__once = true;
-                console.log("indexByteOffset=", GPUResources.data.rendering.indexByteOffset);
-                console.log("indexCount=", (GPUResources.data.rendering.indexByteOffset / 4) | 0);
-                console.log("vertexByteOffset=", GPUResources.data.rendering.vertexByteOffset);
-                console.log("vertexIdByteOffset=", GPUResources.data.rendering.vertexIdByteOffset);
-            }
-            renderPass.drawIndexed(GPUResources.data.rendering.indexByteOffset / 4, 1, 0, 0, 0)
+            buildingDrawRanges.draw(renderPass);
         }
 
+        facades.draw(renderPass);
+        shadows.drawGround(renderPass);
         renderPass.end()
 
+        if (target) {
+            const composite = encoder.beginRenderPass({
+                colorAttachments: [{
+                    view: displayView,
+                    loadOp: "clear",
+                    clearValue: { r: 0, g: 0, b: 0, a: 0 },
+                    storeOp: "store",
+                }],
+            });
+            composite.setPipeline(compositePipeline);
+            composite.setBindGroup(0, target.bindGroup);
+            composite.draw(3);
+            composite.end();
+        }
         device.queue.submit([encoder.finish()])
     }
 
 
     /* == FPS statistics == */
-    let fps = 0
-    let frameCount = 0
-    let fpsTime = performance.now()
-    let FPS = (now) => {
-        frameCount++
-        if (now - fpsTime > 1000) {
-            fps = frameCount
-            frameCount = 0
-            fpsTime = now
+    let activeFrames = 0;
+    let activeDuration = 0;
+    let cadenceFrames = 0;
+    let cadenceDuration = 0;
+    let lastNavigationTime = null;
+    let lastStatsAt = performance.now();
+    const performanceContext = document.getElementById("mapPerformanceContext");
+    function updatePerformance(now, active, consecutive) {
+        if (!log.fps) return;
+        if (!document.hidden && frameDuration > 0 && frameDuration < 1500) {
+            if (lastNavigationTime === null) {
+                cadenceFrames++;
+                cadenceDuration += frameDuration;
+            }
+            if (active && consecutive) {
+                activeFrames++;
+                activeDuration += frameDuration;
+            }
         }
+        if (now - lastStatsAt < 750) return;
         const vertexMB = (GPUResources.data.rendering.vertexByteOffset / 1048576).toFixed(1)
         const indexMB = (GPUResources.data.rendering.indexByteOffset / 1048576).toFixed(1)
-        log.textContent =
-            `FPS: ${fps}
-Delta: ${(deltaTime * 1000).toFixed(2)} ms
-Received: ${stats.received}
-Pending: ${GPUResources.data.pending.length}
-Processed: ${stats.processed}
-VertexMB: ${vertexMB} MB
-IndexMB: ${indexMB} MB`
+        const measuredNavigation = activeFrames > 0;
+        if (measuredNavigation) lastNavigationTime = activeDuration / activeFrames;
+        const displayedTime = lastNavigationTime ?? (cadenceFrames ? cadenceDuration / cadenceFrames : null);
+        if (displayedTime !== null) {
+            log.fps.textContent = Math.round(1000 / displayedTime);
+            log.time.textContent = displayedTime.toFixed(1) + " ms";
+            performanceContext.textContent = lastNavigationTime === null ? "Browser cadence"
+                : active && measuredNavigation ? "Live · moving the map" : "Last map movement";
+            performanceContext.hidden = false;
+        }
+        activeFrames = 0;
+        activeDuration = 0;
+        cadenceFrames = 0;
+        cadenceDuration = 0;
+        lastStatsAt = now;
+        log.received.textContent = stats.received.toLocaleString("en-US");
+        log.pending.textContent = (GPUResources.data.pending.length - GPUResources.data.pendingHead).toLocaleString("en-US");
+        log.processed.textContent = stats.processed.toLocaleString("en-US");
+        log.vertex.textContent = vertexMB + " MB";
+        log.index.textContent = indexMB + " MB";
     }
 
 
-    // === Render ===
-    let frame, lastTime, deltaTime, PAUSE_RENDER = false, STARTED = false
-    let interactionBusy = false
-    let lastInteractionAt = 0
-    lastTime = performance.now()
-    frame = async (now) => {
-        deltaTime = (now - lastTime) / 1000
-        lastTime = now
-        // if (!PAUSE_RENDER) {
-        //     data_deploy(device)
-        //     camera(mat4, GPUResources, device, matrix)
-        //     interaction(deltaTime)
-        //     render(deltaTime)
-        //     FPS(now)
-        // }
-        if (!PAUSE_RENDER) {
-            data_deploy(device)
-            camera(mat4, GPUResources, device, matrix)
+    let lastTime = performance.now();
+    let deltaTime = 0;
+    let frameDuration = 0;
+    let drawnCount = 0;
+    let drawPercent = -1;
+    let wasActive = false;
+    let wasSampling = false;
+    let lastActivityAt = -Infinity;
+    reportGraphicsLevel();
 
-            if (!interactionBusy && now - lastInteractionAt > 80) {
-                interactionBusy = true
-                lastInteractionAt = now
-                interaction(deltaTime).finally(() => {
-                    interactionBusy = false
-                })
+    function frame(now) {
+        if (gpuFailed) return;
+        frameDuration = Math.max(0, now - lastTime);
+        deltaTime = Math.min(0.1, frameDuration / 1000);
+        lastTime = now;
+        try {
+            const started = performance.now();
+            const cameraChanged = window.camera(mat4, GPUResources, device, matrix);
+            const sceneChanged = cameraChanged || stats.processed !== drawnCount;
+            if (sceneChanged) {
+                mat4.multiply(viewProjection, matrix.projection, matrix.view);
+                buildingDrawRanges.update(viewProjection);
             }
+            if (sceneChanged || graphicsChanged) {
+                facades.update(cameraEye, matrix.view, matrix.projection, graphics.facades);
+            }
+            if (graphicsChanged) {
+                shadows.setQuality(graphics.shadows);
+                reportGraphicsLevel();
+                needsRender = true;
+                graphicsChanged = false;
+            }
+            const streamDone = streamCompleted && stats.processed >= stats.received;
+            const redraw = ready.buildings && (sceneChanged || needsRender || shadows.needsRefresh(now, streamDone));
+            if (redraw) {
+                render(now, streamDone);
+                drawnCount = stats.processed;
+                needsRender = false;
+            }
+            const active = redraw && cameraChanged && !document.hidden && streamDone;
+            if (active) lastActivityAt = now;
+            const auto = settings.preferences.mode === "auto";
+            const sampling = auto && streamDone && !document.hidden && now - lastActivityAt < 100;
+            let changeTier = false;
+            if (sampling) {
+                if (active) probeGPU(now);
+                const gpuMs = measuredGPU && performance.now() - measuredGPU.at < 380 ? measuredGPU.ms : 0;
+                const renderMs = Math.min(190, Math.max(performance.now() - started, gpuMs));
+                const next = adaptiveQuality.sample(now, frameDuration, renderMs);
+                changeTier = next !== graphics.resolution;
+            } else if (wasSampling) {
+                adaptiveQuality.pause(now);
+                clearGPUMeasurement();
+            }
+            wasSampling = sampling;
+            updatePerformance(now, active, wasActive);
+            wasActive = active;
+            updatePicking(now, sceneChanged, cameraChanged);
+            if (changeTier) applyGraphics();
 
-            render(deltaTime)
-            FPS(now)
+            if (streamCompleted && !mapReady && !streamFailed) {
+                if (drawnCount === stats.received) {
+                    mapReady = true;
+                    if (ready.buildings) reportStatus("ready", "Map ready.");
+                    else failStream("No building data was available. Try loading the map again.");
+                } else {
+                    const percent = Math.floor(100 * drawnCount / stats.received);
+                    if (percent !== drawPercent) {
+                        drawPercent = percent;
+                        reportStatus("loading", "Drawing buildings…", percent / 100);
+                    }
+                }
+            }
+        } catch (error) {
+            handleGpuFailure(error);
+            return;
         }
-        requestAnimationFrame(frame)
+        requestAnimationFrame(frame);
     }
-    // frame()
 
-
-    // Page
-    const btn = document.querySelector('#startBtn');
-    const bar = document.querySelector('#progress');
-    console.log(btn, bar);
-    btn.addEventListener("click", () => {
-        const start = performance.now();
-        const duration = 1000;
-
-        const progressbar = (now) => {
-
-            const t = (now - start) / duration;
-            const progress = Math.min(t, 1);
-
-            bar.style.width = (progress * 100) + "%";
-
-            if (progress < 1) {
-                requestAnimationFrame(progressbar);
-            }
-        }
-
-        requestAnimationFrame(progressbar);
-
-        // 真正开始流和渲染
+    function startStream() {
+        if (gpuFailed || streamFailed) return;
+        reportStatus("loading", "Loading Seattle buildings…");
+        monitorStream();
         ws.send(JSON.stringify({
             type: "start",
-            bbox: bbox,
+            bbox,
             layer: "gis_osm_buildings_a_free_1",
-            res: 7
-        }))
-        console.log("bbox:", bbox)
+            res: 7,
+        }));
+        requestAnimationFrame(frame);
+    }
 
-        PAUSE_RENDER = false
-
-        // 只在第一次点击时启动 RAF 循环
-        if (!STARTED) {
-            STARTED = true
-            lastTime = performance.now()
-            requestAnimationFrame(frame)
-        }
-    })
-
-    // 页面进入后，模拟点击 Start 按钮
+    ws.addEventListener("error", () => {
+        if (!streamCompleted) failStream("The building server could not be reached. Try loading the map again.");
+    });
+    ws.addEventListener("close", () => {
+        if (!streamCompleted) failStream("The building connection closed. Try loading the map again.");
+    });
+    if (gpuFailed) return;
     if (ws.readyState === WebSocket.OPEN) {
-        btn.click();
+        startStream();
+    } else if (ws.readyState === WebSocket.CONNECTING) {
+        reportStatus("loading", "Connecting to the building server…");
+        monitorStream();
+        ws.addEventListener("open", startStream, { once: true });
     } else {
-        ws.addEventListener("open", () => {
-            btn.click();
-        }, { once: true });
+        failStream("The building server could not be reached. Try loading the map again.");
     }
-
-    document.getElementById("stopBtn").onclick = () => {
-        ws.send(JSON.stringify({ type: "stop" }))
-        PAUSE_RENDER = true
-    }
-
-
-})
+}

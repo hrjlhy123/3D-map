@@ -213,194 +213,27 @@ video.addEventListener("ended", () => {
 });
 
 window.spawnSplashAt = ({ x, y, size }) => {
-    playSplashAt({ x, y, size });
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        playSplashAt({ x, y, size });
+    }
 };
 
-// ===== 聊天输入 =====
+// ===== Chat composer =====
 const composerInput = document.getElementById("composerInput");
 const sendBtn = document.getElementById("sendBtn");
-const attachBtn = document.getElementById("attachBtn");
-const fileInput = document.getElementById("fileInput");
+const transcript = document.getElementById("transcript");
+const starterPrompts = document.getElementById("starterPrompts");
+const buildingAttachment = document.getElementById("buildingAttachment");
+const closeChat = document.getElementById("closeChat");
 
-const MAX_ATTACHMENTS = 4;
-const MAX_FILE_SIZE = 20 * 1024 * 1024;
-
-const SAFE_MIME_TYPES = new Set([
-    "image/png",
-    "image/jpeg",
-    "image/webp",
-    "image/gif",
-    "image/avif",
-    "video/mp4",
-    "video/webm",
-    "video/ogg",
-]);
-
-const SAFE_EXTENSIONS = new Set([
-    ".png",
-    ".jpg",
-    ".jpeg",
-    ".webp",
-    ".gif",
-    ".avif",
-    ".mp4",
-    ".webm",
-    ".ogg",
-]);
-
-let pendingAttachments = [];
-let attachmentIdSeed = 1;
-
-let pendingDashboardCards = [];
-let dashboardCardIdSeed = 1;
-
-function createInlineDashboardTokenNode(item) {
-    const wrapper = document.createElement("span");
-    wrapper.className = "inline-dashboard-token";
-    wrapper.contentEditable = "false";
-    wrapper.dataset.dashboardCardId = String(item.id);
-
-    const titleEl = document.createElement("span");
-    titleEl.className = "inline-dashboard-token-title";
-    titleEl.textContent = item.card.title || "KPI";
-
-    const valueEl = document.createElement("span");
-    valueEl.className = "inline-dashboard-token-value";
-    valueEl.textContent = item.card.value || "";
-
-    const removeBtn = document.createElement("button");
-    removeBtn.type = "button";
-    removeBtn.textContent = "×";
-    removeBtn.setAttribute("aria-label", `Remove ${item.card.title || "card"}`);
-
-    removeBtn.addEventListener("click", (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-
-        const idx = pendingDashboardCards.findIndex(
-            (entry) => String(entry.id) === String(item.id)
-        );
-
-        if (idx !== -1) {
-            pendingDashboardCards.splice(idx, 1);
-        }
-
-        wrapper.remove();
-        composerInput.focus();
-    });
-
-    wrapper.appendChild(titleEl);
-
-    if (item.card.value) {
-        wrapper.appendChild(valueEl);
-    }
-
-    wrapper.appendChild(removeBtn);
-    return wrapper;
-}
-
-function sanitizeDashboardCardData(raw) {
-    if (!raw || typeof raw !== "object") return null;
-
-    const kind = String(raw.kind || "").trim();
-    if (kind !== "kpi") return null;
-
-    const title = safePlainText(raw.title || "").slice(0, 80);
-    const value = safePlainText(raw.value || "").slice(0, 80);
-
-    if (!title && !value) return null;
-
-    return {
-        kind: "kpi",
-        title,
-        value
-    };
-}
-
-function insertDashboardTokenAtCaret(rawCard) {
-    const card = sanitizeDashboardCardData(rawCard);
-    if (!card) return false;
-
-    if (pendingAttachments.length + pendingDashboardCards.length >= MAX_ATTACHMENTS) {
-        alert(`You can attach up to ${MAX_ATTACHMENTS} items.`);
-        return false;
-    }
-
-    const item = {
-        id: dashboardCardIdSeed++,
-        card
-    };
-
-    pendingDashboardCards.push(item);
-
-    const node = createInlineDashboardTokenNode(item);
-
-    if (!isSelectionInsideComposer()) {
-        placeCaretAtEnd(composerInput);
-    }
-
-    const sel = window.getSelection();
-    if (!sel || !sel.rangeCount) {
-        composerInput.appendChild(node);
-        composerInput.appendChild(document.createTextNode(" "));
-        moveCaretAfter(node);
-        return true;
-    }
-
-    const range = sel.getRangeAt(0);
-    range.deleteContents();
-    range.insertNode(node);
-
-    const space = document.createTextNode(" ");
-    node.after(space);
-
-    const newRange = document.createRange();
-    newRange.setStartAfter(space);
-    newRange.collapse(true);
-
-    sel.removeAllRanges();
-    sel.addRange(newRange);
-    composerInput.focus();
-
-    return true;
-}
-
-function createDashboardCardBubbleNode(card) {
-    const wrap = document.createElement("div");
-    wrap.className = "dashboard-card-chip";
-
-    const titleEl = document.createElement("div");
-    titleEl.className = "dashboard-card-chip-title";
-    titleEl.textContent = card.title || "KPI";
-
-    wrap.appendChild(titleEl);
-
-    if (card.value) {
-        const valueEl = document.createElement("div");
-        valueEl.className = "dashboard-card-chip-value";
-        valueEl.textContent = card.value;
-        wrap.appendChild(valueEl);
-    }
-
-    return wrap;
-}
-
-function getNowTimeLabel() {
-    return new Date().toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false,
-    });
-}
-
-function getFileExtension(name) {
-    const match = /\.[^.]+$/.exec(name || "");
-    return match ? match[0].toLowerCase() : "";
-}
-
-function isSafeAttachment(file) {
-    return SAFE_MIME_TYPES.has(file.type) && SAFE_EXTENSIONS.has(getFileExtension(file.name));
-}
+const mapWindow = window.parent;
+const isEmbedded = mapWindow !== window;
+const maxDashboardItems = 4;
+const attachmentStatus = document.getElementById("attachmentStatus");
+const pendingDashboardItems = new Map();
+let dashboardItemId = 0;
+let attachedBuilding = null;
+let ragRequestPending = false;
 
 function safePlainText(raw) {
     return String(raw ?? "")
@@ -409,709 +242,362 @@ function safePlainText(raw) {
 }
 
 function renderMarkdownInto(element, markdownText) {
-    const rawMarkdown = String(markdownText ?? "");
-
-    const unsafeHtml = marked.parse(rawMarkdown);
-
-    const safeHtml = DOMPurify.sanitize(unsafeHtml, {
-        USE_PROFILES: {
-            html: true,
-        },
+    element.innerHTML = DOMPurify.sanitize(marked.parse(markdownText), {
+        USE_PROFILES: { html: true },
     });
-
-    element.innerHTML = safeHtml;
     element.classList.add("markdown-body");
 
-    // 外部链接在新窗口打开
-    element
-        .querySelectorAll("a[href]")
-        .forEach((link) => {
-            link.target = "_blank";
-            link.rel = "noopener noreferrer";
-        });
+    element.querySelectorAll("a[href]").forEach((link) => {
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+    });
 }
 
-function isSelectionInsideComposer() {
-    const sel = window.getSelection();
-    if (!sel || !sel.rangeCount) return false;
-    const range = sel.getRangeAt(0);
-    return composerInput.contains(range.commonAncestorContainer);
-}
-
-function placeCaretAtEnd(el) {
-    el.focus();
-    const range = document.createRange();
-    range.selectNodeContents(el);
-    range.collapse(false);
-
-    const sel = window.getSelection();
-    sel.removeAllRanges();
-    sel.addRange(range);
-}
-
-function insertTextAtCaret(text) {
-    const safeText = String(text || "");
-    if (!safeText) return;
-
-    if (!isSelectionInsideComposer()) {
-        placeCaretAtEnd(composerInput);
-    }
-
-    const sel = window.getSelection();
-    if (!sel || !sel.rangeCount) {
-        composerInput.appendChild(document.createTextNode(safeText));
+function closeAssistant() {
+    if (!isEmbedded || !mapWindow.document.getElementById("chat")?.classList.contains("open")) {
         return;
     }
-
-    const range = sel.getRangeAt(0);
-    range.deleteContents();
-
-    const node = document.createTextNode(safeText);
-    range.insertNode(node);
-
-    range.setStartAfter(node);
-    range.collapse(true);
-
-    sel.removeAllRanges();
-    sel.addRange(range);
-    composerInput.focus();
+    mapWindow.document.getElementById("chatBtn")?.click();
 }
 
-function moveCaretAfter(node) {
+if (isEmbedded) {
+    closeChat.hidden = false;
+}
+
+closeChat.addEventListener("click", closeAssistant);
+document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !event.isComposing) closeAssistant();
+});
+
+function focusComposer() {
+    composerInput.focus({ preventScroll: true });
     const range = document.createRange();
+    range.selectNodeContents(composerInput);
+    range.collapse(false);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+}
+
+function insertAtCaret(node) {
+    const selection = window.getSelection();
+    if (!selection.rangeCount || !composerInput.contains(selection.getRangeAt(0).commonAncestorContainer)) {
+        focusComposer();
+    }
+
+    const range = selection.getRangeAt(0);
+    range.deleteContents();
+    range.insertNode(node);
     range.setStartAfter(node);
     range.collapse(true);
-
-    const sel = window.getSelection();
-    sel.removeAllRanges();
-    sel.addRange(range);
+    selection.removeAllRanges();
+    selection.addRange(range);
     composerInput.focus();
 }
 
-function getComposerPlainText() {
+function getComposerText() {
     const clone = composerInput.cloneNode(true);
-    clone.querySelectorAll(".inline-attachment, .inline-dashboard-token").forEach((node) => node.remove());
-    return safePlainText(clone.innerText || clone.textContent || "");
+    clone.querySelectorAll(".inline-dashboard-token").forEach((token) => token.remove());
+    clone.querySelectorAll("div, br").forEach((lineBreak) => {
+        lineBreak.before(document.createTextNode("\n"));
+    });
+    return safePlainText(clone.textContent);
 }
+
+document.querySelectorAll("[data-prompt]").forEach((button) => {
+    button.addEventListener("click", () => {
+        const prompt = button.dataset.prompt;
+        const draft = getComposerText();
+        if (!draft.endsWith(prompt)) {
+            composerInput.append(document.createTextNode(draft ? "\n" + prompt : prompt));
+        }
+        focusComposer();
+    });
+});
 
 composerInput.addEventListener("paste", (event) => {
     event.preventDefault();
-    const text = (event.clipboardData || window.clipboardData).getData("text/plain");
-    insertTextAtCaret(text);
+    const text = event.clipboardData?.getData("text/plain");
+    if (text) insertAtCaret(document.createTextNode(text));
 });
 
-composerInput.addEventListener("drop", (event) => {
-    event.preventDefault();
-});
+composerInput.addEventListener("drop", (event) => event.preventDefault());
 
-function createInlineAttachmentNode(item) {
-    const wrapper = document.createElement("span");
-    wrapper.className = "inline-attachment";
-    wrapper.contentEditable = "false";
-    wrapper.dataset.attachmentId = String(item.id);
+function sanitizeDashboardItem(raw) {
+    if (!raw || typeof raw !== "object") return null;
 
-    let media;
-    if (item.file.type.startsWith("image/")) {
-        media = document.createElement("img");
-        media.src = item.url;
-        media.alt = item.file.name;
-        media.loading = "lazy";
-    } else {
-        media = document.createElement("video");
-        media.src = item.url;
-        media.muted = true;
-        media.playsInline = true;
-        media.preload = "metadata";
+    const key = safePlainText(raw.key).slice(0, 80);
+    if (raw.kind === "kpi") {
+        const title = safePlainText(raw.title).slice(0, 80);
+        const value = safePlainText(raw.value).slice(0, 80);
+        return title && value ? { kind: "kpi", key, title, value, simulated: true } : null;
     }
 
-    const removeBtn = document.createElement("button");
-    removeBtn.type = "button";
-    removeBtn.textContent = "×";
-    removeBtn.setAttribute("aria-label", `Remove ${item.file.name}`);
+    if (raw.kind !== "chart" || !Array.isArray(raw.labels) || !Array.isArray(raw.values) ||
+        raw.labels.length !== raw.values.length || raw.labels.length === 0) {
+        return null;
+    }
 
-    removeBtn.addEventListener("click", (event) => {
-        event.preventDefault();
-        event.stopPropagation();
+    const label = safePlainText(raw.label).slice(0, 80);
+    if (!label) return null;
 
-        const idx = pendingAttachments.findIndex(
-            (entry) => String(entry.id) === String(item.id)
-        );
+    return {
+        kind: "chart",
+        key,
+        label,
+        labels: raw.labels.map((entry) => safePlainText(entry).slice(0, 80)),
+        values: raw.values.map((value) => Number.isFinite(value) ? value : null),
+        unit: safePlainText(raw.unit).slice(0, 40),
+        simulated: true,
+    };
+}
 
-        if (idx !== -1) {
-            URL.revokeObjectURL(pendingAttachments[idx].url);
-            pendingAttachments.splice(idx, 1);
-        }
+function readDashboardItems() {
+    return Array.from(composerInput.querySelectorAll(".inline-dashboard-token"))
+        .map((token) => pendingDashboardItems.get(token.dataset.dashboardItemId))
+        .filter(Boolean);
+}
 
-        wrapper.remove();
-        composerInput.focus();
-    });
+function clearRemovedDashboardItems() {
+    const activeIds = new Set(Array.from(composerInput.querySelectorAll(".inline-dashboard-token"),
+        (token) => token.dataset.dashboardItemId));
+    for (const id of pendingDashboardItems.keys()) {
+        if (!activeIds.has(id)) pendingDashboardItems.delete(id);
+    }
+    if (activeIds.size < maxDashboardItems) attachmentStatus.textContent = "";
+}
 
-    wrapper.appendChild(media);
-    wrapper.appendChild(removeBtn);
+function dashboardItemTitle(item) {
+    return item.kind === "chart" ? item.label : item.title;
+}
 
+function dashboardItemSummary(item) {
+    return item.kind === "chart" ? item.labels.length + " data points" : item.value;
+}
+
+function createComposerToken(tokenTitle, summary, removeToken) {
+    const wrapper = document.createElement("span");
+    wrapper.className = "inline-dashboard-token";
+    wrapper.contentEditable = "false";
+
+    const title = document.createElement("span");
+    title.className = "inline-dashboard-token-title";
+    title.textContent = tokenTitle;
+    wrapper.append(title);
+
+    if (summary) {
+        const value = document.createElement("span");
+        value.className = "inline-dashboard-token-value";
+        value.textContent = summary;
+        wrapper.append(value);
+    }
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "×";
+    remove.setAttribute("aria-label", "Remove " + tokenTitle);
+    remove.addEventListener("click", removeToken);
+    wrapper.append(remove);
     return wrapper;
 }
 
-function insertAttachmentAtCaret(file) {
-    const item = {
-        id: attachmentIdSeed++,
-        file,
-        url: URL.createObjectURL(file),
-    };
-
-    pendingAttachments.push(item);
-
-    const node = createInlineAttachmentNode(item);
-
-    if (!isSelectionInsideComposer()) {
-        placeCaretAtEnd(composerInput);
+function insertDashboardTokenAtCaret(raw) {
+    const item = sanitizeDashboardItem(raw);
+    if (!item) return false;
+    if (readDashboardItems().length >= maxDashboardItems) {
+        attachmentStatus.textContent = "Four dashboard items attached. Remove one to add another.";
+        return false;
     }
 
-    const sel = window.getSelection();
-    if (!sel || !sel.rangeCount) {
-        composerInput.appendChild(node);
-        composerInput.appendChild(document.createTextNode(" "));
-        moveCaretAfter(node);
-        return;
-    }
+    const id = String(++dashboardItemId);
+    const wrapper = createComposerToken(dashboardItemTitle(item), dashboardItemSummary(item), () => {
+        wrapper.remove();
+        clearRemovedDashboardItems();
+        focusComposer();
+    });
 
-    const range = sel.getRangeAt(0);
-    range.deleteContents();
-    range.insertNode(node);
-
-    const space = document.createTextNode(" ");
-    node.after(space);
-
-    const newRange = document.createRange();
-    newRange.setStartAfter(space);
-    newRange.collapse(true);
-
-    sel.removeAllRanges();
-    sel.addRange(newRange);
-    composerInput.focus();
+    wrapper.dataset.dashboardItemId = id;
+    pendingDashboardItems.set(id, item);
+    insertAtCaret(wrapper);
+    insertAtCaret(document.createTextNode(" "));
+    clearRemovedDashboardItems();
+    return true;
 }
 
-function queueAttachments(fileList) {
-    const files = Array.from(fileList || []);
+composerInput.addEventListener("input", clearRemovedDashboardItems);
 
-    for (const file of files) {
-        if (pendingAttachments.length >= MAX_ATTACHMENTS) {
-            alert(`You can attach up to ${MAX_ATTACHMENTS} files.`);
-            break;
-        }
-
-        if (!isSafeAttachment(file)) {
-            alert(`Blocked file type: ${file.name}`);
-            continue;
-        }
-
-        if (file.size > MAX_FILE_SIZE) {
-            alert(`File is too large: ${file.name}`);
-            continue;
-        }
-
-        insertAttachmentAtCaret(file);
-    }
-
-    fileInput.value = "";
+function buildingKey(building) {
+    return safePlainText(building?.buildingId ?? building?.osmId ?? building?.gpuId);
 }
 
-function createMediaNode(file) {
-    const url = URL.createObjectURL(file);
-
-    if (file.type.startsWith("image/")) {
-        const img = document.createElement("img");
-        img.className = "bubble-media";
-        img.alt = file.name;
-        img.loading = "lazy";
-        img.addEventListener("load", () => {
-            URL.revokeObjectURL(url);
-        }, { once: true });
-        img.src = url;
-        return img;
-    }
-
-    const media = document.createElement("video");
-    media.className = "bubble-media";
-    media.controls = true;
-    media.preload = "metadata";
-    media.playsInline = true;
-    media.addEventListener("loadeddata", () => {
-        URL.revokeObjectURL(url);
-    }, { once: true });
-    media.src = url;
-    return media;
+function buildingTitle(building) {
+    const osmId = safePlainText(building.osmId);
+    return osmId ? "Building · OSM " + osmId : "Building · " + buildingKey(building);
 }
 
-// function appendMessage({ direction = "outgoing", text = "", files = [], dashboardCards = [] }) {
-//     const row = document.createElement("div");
-//     row.className = `row ${direction}`;
+function clearBuildingAttachment() {
+    attachedBuilding = null;
+    buildingAttachment.hidden = true;
+    buildingAttachment.replaceChildren();
+}
 
-//     const bubble = document.createElement("div");
-//     bubble.className = "bubble";
+function insertBuildingAttachment(building) {
+    if (!building || typeof building !== "object" || !buildingKey(building)) return false;
+    if (buildingKey(building) === buildingKey(attachedBuilding)) return true;
 
-//     if (text) {
-//         const textEl = document.createElement("div");
-//         textEl.className = "message-text";
-//         textEl.textContent = text;
-//         bubble.appendChild(textEl);
-//     }
+    attachedBuilding = { ...building };
+    const token = createComposerToken(buildingTitle(attachedBuilding), "", () => {
+        clearBuildingAttachment();
+        focusComposer();
+    });
+    token.classList.add("inline-building-token");
+    buildingAttachment.replaceChildren(token);
+    buildingAttachment.hidden = false;
+    return true;
+}
 
-//     dashboardCards.forEach((card) => {
-//         bubble.appendChild(createDashboardCardBubbleNode(card));
-//     });
+function createAttachmentBubble(attachmentTitle, summary = "") {
+    const chip = document.createElement("div");
+    chip.className = "dashboard-card-chip";
 
-//     files.forEach((file) => {
-//         bubble.appendChild(createMediaNode(file));
-//     });
+    const title = document.createElement("div");
+    title.className = "dashboard-card-chip-title";
+    title.textContent = attachmentTitle;
+    chip.append(title);
 
-//     const timeEl = document.createElement("div");
-//     timeEl.className = "time";
+    if (summary) {
+        const value = document.createElement("div");
+        value.className = "dashboard-card-chip-value";
+        value.textContent = summary;
+        chip.append(value);
+    }
+    return chip;
+}
 
-//     if (direction === "outgoing") {
-//         timeEl.textContent = `${getNowTimeLabel()} ✓✓`;
-//     } else {
-//         timeEl.textContent = getNowTimeLabel();
-//     }
-
-//     bubble.appendChild(timeEl);
-//     row.appendChild(bubble);
-//     messages.appendChild(row);
-//     messages.scrollTop = messages.scrollHeight;
-// }
-
-function appendMessage({
-    direction = "outgoing",
-    text = "",
-    files = [],
-    dashboardCards = [],
-    markdown = false,
-}) {
+function appendMessage({ direction = "outgoing", text = "", items = [], building = null, markdown = false }) {
     const row = document.createElement("div");
-    row.className = `row ${direction}`;
+    row.className = "row " + direction;
 
     const bubble = document.createElement("div");
     bubble.className = "bubble";
 
-    let textEl = null;
-
     if (text) {
-        textEl = document.createElement("div");
-        textEl.className = "message-text";
-
-        if (markdown) {
-            renderMarkdownInto(textEl, text);
-        } else {
-            textEl.textContent = text;
-        }
-
-        bubble.appendChild(textEl);
+        const content = document.createElement("div");
+        content.className = "message-text";
+        if (markdown) renderMarkdownInto(content, text);
+        else content.textContent = text;
+        bubble.appendChild(content);
     }
 
-    dashboardCards.forEach((card) => {
-        bubble.appendChild(
-            createDashboardCardBubbleNode(card)
-        );
-    });
+    if (building) bubble.appendChild(createAttachmentBubble(buildingTitle(building)));
+    items.forEach((item) => bubble.appendChild(createAttachmentBubble(
+        dashboardItemTitle(item),
+        dashboardItemSummary(item) + " · Simulated data"
+    )));
 
-    files.forEach((file) => {
-        bubble.appendChild(
-            createMediaNode(file)
-        );
-    });
-
-    const timeEl = document.createElement("div");
-    timeEl.className = "time";
-
-    if (direction === "outgoing") {
-        timeEl.textContent =
-            `${getNowTimeLabel()} `;
-
-        const doubleCheck =
-            document.createElement("span");
-
-        doubleCheck.className =
-            "double-check";
-
-        doubleCheck.textContent = "✓✓";
-
-        timeEl.appendChild(doubleCheck);
-    } else {
-        timeEl.textContent =
-            getNowTimeLabel();
-    }
-
-    bubble.appendChild(timeEl);
+    const time = document.createElement("div");
+    time.className = "time";
+    time.textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    bubble.appendChild(time);
     row.appendChild(bubble);
-    messages.appendChild(row);
+    transcript.appendChild(row);
+    messages.scrollTop = messages.scrollHeight;
 
-    messages.scrollTop =
-        messages.scrollHeight;
-
-    return {
-        row,
-        bubble,
-        textEl,
-        timeEl,
-    };
+    return row;
 }
 
-function clearComposer() {
-    pendingAttachments.forEach((item) => {
-        URL.revokeObjectURL(item.url);
-    });
+const isLocalDevelopment = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+const ragApiUrl = isLocalDevelopment ? "http://127.0.0.1:3007/api/rag" : "/3D-map/api/rag";
 
-    pendingAttachments = [];
-    pendingDashboardCards = [];
-    composerInput.replaceChildren();
-    composerInput.focus();
+function numericContext(value) {
+    return Number.isFinite(value) ? value : null;
 }
 
-// // ===== 最简单的拟人自动回复 =====
-// function getFakeReply() {
-//     const replies = [
-//         "Payment first.",
-//         "I’d need payment first.",
-//         "Pay first, then I can help.",
-//         "Need payment before that.",
-//         "I can help after payment.",
-//         "Payment comes first.",
-//         "That would need payment first.",
-//         "Not before payment."
-//     ];
+async function requestRagReply(question, items, building) {
+    ragRequestPending = true;
+    sendBtn.disabled = true;
+    sendBtn.setAttribute("aria-busy", "true");
 
-//     return replies[Math.floor(Math.random() * replies.length)];
-// }
-
-// function scheduleFakeReply() {
-//     const delay = 500 + Math.random() * 600;
-
-//     setTimeout(() => {
-//         appendMessage({
-//             direction: "incoming",
-//             text: getFakeReply(),
-//             files: [],
-//         });
-//     }, delay);
-// }
-
-// function sendCurrentMessage() {
-//     const text = getComposerPlainText();
-//     const files = pendingAttachments.map((item) => item.file);
-//     const dashboardCards = pendingDashboardCards.map((item) => item.card);
-
-//     if (!text && files.length === 0 && dashboardCards.length === 0) {
-//         return;
-//     }
-
-//     appendMessage({
-//         direction: "outgoing",
-//         text,
-//         files,
-//         dashboardCards
-//     });
-
-//     clearComposer();
-//     scheduleFakeReply();
-// }
-
-// ===== RAG 自动回复 =====
-const isLocalDevelopment =
-    window.location.hostname === "localhost" ||
-    window.location.hostname === "127.0.0.1";
-
-const RAG_API_URL = isLocalDevelopment
-    ? "http://127.0.0.1:3007/api/rag"
-    : "/3D-map/api/rag";
-
-console.log("[RAG] API URL:", RAG_API_URL);
-
-const mapWindow =
-    window.parent !== window
-        ? window.parent
-        : window;
-
-let ragRequestPending = false;
-
-function setRagRequestPending(isPending) {
-    ragRequestPending = isPending;
-    sendBtn.disabled = isPending;
-    sendBtn.setAttribute("aria-busy", String(isPending));
-}
-
-function toJsonSafeValue(value) {
-    if (value == null) return null;
+    const pending = appendMessage({ direction: "incoming", text: "Working on your request…" });
+    pending.classList.add("thinking-row");
 
     try {
-        return JSON.parse(JSON.stringify(value));
-    } catch (error) {
-        console.warn("Map context could not be serialized:", error);
-        return null;
-    }
-}
-
-async function requestRagReply(text, dashboardCards = [], files = []) {
-    const question =
-        safePlainText(text) ||
-        (dashboardCards.length > 0
-            ? "Please analyze the attached dashboard KPI data."
-            : "Please respond to the user's attached media.");
-
-    setRagRequestPending(true);
-
-    const thinkingMessage = appendMessage({
-        direction: "incoming",
-        text: [
-            "REQUEST ANALYSIS",
-            "Reading your question and live map context..."
-        ].join("\n"),
-        files: [],
-    });
-
-    thinkingMessage.row.classList.add("thinking-row");
-
-    const thinkingTimers = [];
-
-    function updateThinkingMessage(lines) {
-        if (
-            !thinkingMessage.textEl ||
-            !thinkingMessage.textEl.isConnected
-        ) {
-            return;
-        }
-
-        thinkingMessage.textEl.textContent =
-            lines.join("\n");
-
-        messages.scrollTop =
-            messages.scrollHeight;
-    }
-
-    // 第一阶段：后端正在让 OpenAI 判断请求类型
-    thinkingTimers.push(
-        setTimeout(() => {
-            updateThinkingMessage([
-                "CONTEXT EVALUATION",
-                "Checking the selected building, camera, and dashboard context...",
-                "",
-                "Determining whether additional data sources are needed..."
-            ]);
-        }, 1200)
-    );
-
-    // 第二阶段：不声称一定进行了搜索，只说明正在选择来源
-    thinkingTimers.push(
-        setTimeout(() => {
-            updateThinkingMessage([
-                "SOURCE SELECTION",
-                "Choosing the appropriate response path...",
-                "",
-                "Available paths:",
-                "• Direct AI response",
-                "• Local knowledge-base retrieval",
-                "• Local and public web research"
-            ]);
-        }, 3000)
-    );
-
-    // 第三阶段：请求较久时显示安全的通用信息
-    thinkingTimers.push(
-        setTimeout(() => {
-            updateThinkingMessage([
-                "INFORMATION PROCESSING",
-                "Processing the relevant application context and supporting information...",
-                "",
-                "Distinguishing live map data, synthetic demo data, and verified public information."
-            ]);
-        }, 6000)
-    );
-
-    // 第四阶段：表示模型正在形成最终回答
-    thinkingTimers.push(
-        setTimeout(() => {
-            updateThinkingMessage([
-                "RESPONSE SYNTHESIS",
-                "Comparing the available information...",
-                "",
-                "Preparing a clear and source-aware response."
-            ]);
-        }, 10000)
-    );
-
-    // 请求特别久时
-    thinkingTimers.push(
-        setTimeout(() => {
-            updateThinkingMessage([
-                "FINALIZING RESPONSE",
-                "The request requires additional processing time...",
-                "",
-                "Checking the answer for unsupported or conflicting information."
-            ]);
-        }, 18000)
-    );
-
-    function removeThinkingMessage() {
-        thinkingTimers.forEach((timerId) => {
-            clearTimeout(timerId);
-        });
-
-        thinkingTimers.length = 0;
-
-        if (thinkingMessage.row.isConnected) {
-            thinkingMessage.row.remove();
-        }
-    }
-
-    try {
-        console.log(
-            "Sending selected building:",
-            mapWindow.selectedBuilding
-        );
-        const response = await fetch(RAG_API_URL, {
+        const response = await fetch(ragApiUrl, {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 question,
-
                 dashboardContext: {
-                    cards: dashboardCards,
+                    simulated: true,
+                    cards: items.filter((item) => item.kind === "kpi"),
+                    charts: items.filter((item) => item.kind === "chart"),
                 },
-
                 mapContext: {
-                    bbox: toJsonSafeValue(
-                        mapWindow.currentMapBbox
-                    ),
-
+                    bbox: mapWindow.currentMapBbox ?? null,
+                    bboxMeaning: "Initial data coverage requested from the building server.",
                     camera: {
-                        distanceMeters: Number.isFinite(
-                            Number(mapWindow.currentCameraDistanceMeters)
-                        )
-                            ? Number(mapWindow.currentCameraDistanceMeters)
-                            : null,
-
-                        pitchRadians: Number.isFinite(
-                            Number(mapWindow.pitch)
-                        )
-                            ? Number(mapWindow.pitch)
-                            : null,
-
+                        distanceMeters: numericContext(mapWindow.currentCameraDistanceMeters),
+                        pitchRadians: numericContext(mapWindow.pitch),
                         zoomType: "camera-distance",
-                        distanceMeaning:
-                            "Larger values mean farther from the map; smaller values mean closer."
+                        distanceMeaning: "Larger values mean farther from the map; smaller values mean closer.",
                     },
-
-                    selectedBuilding: toJsonSafeValue(
-                        mapWindow.selectedBuilding
-                    ),
+                    selectedBuilding: building,
                 },
-
-                // 目前只发送附件信息，不发送图片或视频本身
-                attachments: files.map((file) => ({
-                    name: file.name,
-                    type: file.type,
-                    size: file.size,
-                })),
             }),
         });
 
-        let result;
+        if (!response.ok) throw new Error("Assistant request returned HTTP " + response.status);
 
-        try {
-            result = await response.json();
-        } catch {
-            throw new Error(
-                `RAG server returned HTTP ${response.status}.`
-            );
-        }
-
-        if (!response.ok) {
-            throw new Error(
-                result.error ||
-                `RAG request failed (${response.status}).`
-            );
-        }
-
-        // const answer = safePlainText(result.answer);
-
-        // appendMessage({
-        //     direction: "incoming",
-        //     text: answer || "The GIS assistant returned an empty response.",
-        //     files: [],
-        // });
-
-        const answer = safePlainText(result.answer);
-
-        removeThinkingMessage();
-
+        const result = await response.json();
+        pending.remove();
         appendMessage({
             direction: "incoming",
-
-            text:
-                answer ||
-                "The GIS assistant returned an empty response.",
-
-            files: [],
-
+            text: safePlainText(result.answer) || "No answer was returned. You can try asking again.",
             markdown: true,
         });
     } catch (error) {
-        console.error("RAG request failed:", error);
-
-        removeThinkingMessage();
-
+        console.error("Assistant request failed:", error);
+        pending.remove();
         appendMessage({
             direction: "incoming",
-            text:
-                `The request failed: ${error.message}`,
-            files: [],
+            text: "The assistant couldn’t respond. Please try sending your question again.",
         });
     } finally {
-        removeThinkingMessage();
-
-        setRagRequestPending(false);
-        composerInput.focus();
+        ragRequestPending = false;
+        sendBtn.disabled = false;
+        sendBtn.removeAttribute("aria-busy");
     }
 }
 
 function sendCurrentMessage() {
-    // AI 还在回复时，避免用户重复提交
-    if (ragRequestPending) {
-        return;
+    if (ragRequestPending) return;
+
+    const text = getComposerText();
+    const items = readDashboardItems();
+    const building = attachedBuilding;
+    if (!text && items.length === 0 && !building) return;
+
+    let question = text;
+    if (!question) {
+        if (building && items.length > 0) {
+            question = "What does the map show about the attached building? Summarize the attached simulated dashboard data separately.";
+        } else if (building) {
+            question = "What does the map show about the attached building?";
+        } else {
+            question = "Please explain the attached simulated dashboard data.";
+        }
     }
 
-    const text = getComposerPlainText();
-    const files = pendingAttachments.map((item) => item.file);
-    const dashboardCards = pendingDashboardCards.map(
-        (item) => item.card
-    );
-
-    if (
-        !text &&
-        files.length === 0 &&
-        dashboardCards.length === 0
-    ) {
-        return;
-    }
-
-    // 先显示用户发送的消息
-    appendMessage({
-        direction: "outgoing",
-        text,
-        files,
-        dashboardCards
-    });
-
-    // 再清空输入框
-    clearComposer();
-
-    // 将刚才保存的 text、dashboardCards 发送给 RAG
-    void requestRagReply(text, dashboardCards, files);
+    starterPrompts.hidden = true;
+    appendMessage({ text, items, building });
+    composerInput.replaceChildren();
+    pendingDashboardItems.clear();
+    clearBuildingAttachment();
+    attachmentStatus.textContent = "";
+    void requestRagReply(question, items, building);
 }
 
 sendBtn.addEventListener("click", sendCurrentMessage);
-
 composerInput.addEventListener("keydown", (event) => {
     if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
         event.preventDefault();
@@ -1119,38 +605,11 @@ composerInput.addEventListener("keydown", (event) => {
     }
 });
 
-attachBtn.addEventListener("click", () => fileInput.click());
-
-fileInput.addEventListener("change", (event) => {
-    queueAttachments(event.target.files);
-});
-
-// 预留外部调用
-window.appendIncomingMessage = ({ text = "", files = [] }) => {
-    appendMessage({
-        direction: "incoming",
-        text: safePlainText(text),
-        files: Array.isArray(files) ? files.filter(isSafeAttachment) : [],
-    });
+window.focusComposer = focusComposer;
+window.insertDashboardCardToken = insertDashboardTokenAtCaret;
+window.insertBuildingAttachment = insertBuildingAttachment;
+window.appendIncomingMessage = ({ text = "" }) => {
+    appendMessage({ direction: "incoming", text: safePlainText(text) });
 };
 
-window.insertDashboardCardToken = (rawCard) => {
-    return insertDashboardTokenAtCaret(rawCard);
-};
-
-window.insertExternalAttachmentFile = (file) => {
-    if (!file || !isSafeAttachment(file)) return false;
-
-    const extraCount =
-        typeof pendingDashboardCards !== "undefined" && Array.isArray(pendingDashboardCards)
-            ? pendingDashboardCards.length
-            : 0;
-
-    if (pendingAttachments.length + extraCount >= MAX_ATTACHMENTS) {
-        alert(`You can attach up to ${MAX_ATTACHMENTS} items.`);
-        return false;
-    }
-
-    insertAttachmentAtCaret(file);
-    return true;
-};
+if (isEmbedded) mapWindow.dispatchEvent(new Event("dashboard-token-ready"));
