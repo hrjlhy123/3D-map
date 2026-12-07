@@ -194,19 +194,6 @@ fn facadeColor(input: Facade) -> @location(0) vec4<f32> {
         case 2u: { color = select(vec3f(.19,.32,.45), vec3f(.13,.22,.3), style == 3.) * light; }
         case 3u: { color = select(vec3f(.54,.69,.83), vec3f(.77,.86,.92), style == 4.) * light; }
         case 4u: { color = vec3f(.93,.73,.43) * (.85 + .25 * daylight); }
-        case 6u: {
-            // Contact shadow at the wall, a rounded outer lip and recessed joints.
-            let tile = fract(uv.x * tone);
-            let seam = min(tile, 1. - tile);
-            let aa = max(.001, pixel.x * tone);
-            let groove = (1. - smoothstep(.004-aa, .009+aa, seam)) * (1. - smoothstep(.025,.08,aa));
-            let contact = .61 + .36 * smoothstep(.04,.68,uv.y);
-            let lip = smoothstep(.85,.94,uv.y) - 1.9 * smoothstep(.96,1.,uv.y);
-            color = vec3f(.74,.8,.86) * (contact + .09 * lip - .22 * groove);
-            if (input.face != 4u) {
-                color = mix(vec3f(.23,.3,.37), vec3f(.55,.62,.69), smoothstep(.03,.99,uv.y));
-            }
-        }
         case 7u: {
             let grain = .025 * sin(uv.x * 128. + sin(uv.y * 5.));
             color = vec3f(.53,.35,.24) * (light + grain + .2 * tone);
@@ -228,7 +215,7 @@ fn facadeColor(input: Facade) -> @location(0) vec4<f32> {
         let accent = select(vec3f(1,.65,.29), vec3f(.11,.82,.66), selected);
         color = mix(color, accent * (.52 + .58 * color.g), select(.64, .28, material == 0u));
     }
-    let occlusion = buildingShadow(input.worldPoint + input.normal * 1.5) * smoothstep(-.15, .42, daylight);
+    let occlusion = facadeShadow(input.worldPoint, input.normal, daylight, input.position.w);
     let emitsLight = material == 4u || material == 9u || (material == 0u && tone < 0.);
     color *= 1. - select(.24, .09, emitsLight) * occlusion;
     return vec4f(color, 1);

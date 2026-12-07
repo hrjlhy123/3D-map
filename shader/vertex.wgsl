@@ -21,7 +21,7 @@ struct VSOut {
     @invariant @builtin(position) clipPos : vec4<f32>,
     @location(0) normal : vec3<f32>,
     @location(1) @interpolate(flat) id: u32,
-    @location(2) elevation: f32,
+    @location(2) wallU: f32,
     @location(3) worldPoint: vec3f,
 };
 
@@ -37,10 +37,11 @@ fn vertexMain(input: VSIn) -> VSOut {
         world.m[1].xyz,
         world.m[2].xyz
     );
-    out.normal = normalize(normalMat * input.normal);
-    // out.normal = normalize((world.m * vec4<f32>(input.normal, 0.0)).xyz);
+    let wall = input.normal.z >= 2.;
+    let normal = vec3f(input.normal.xy, select(input.normal.z, 0., wall));
+    out.normal = normalize(normalMat * normal);
     out.id = input.id;
-    out.elevation = input.position.z;
+    out.wallU = select(0., input.normal.z - 2., wall);
     out.worldPoint = wp.xyz;
 
     return out;

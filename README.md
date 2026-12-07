@@ -713,7 +713,23 @@ Upper floors share a fixed window pitch per building. Ground floors can follow t
 
 At street level, a depth-based blur gently softens distant buildings between 30 and 105 metres. It reuses the building depth texture and uses one temporary color texture at the canvas render resolution. The blur fades out as the camera rises and the color texture is released at 62 metres of elevation.
 
-Run `npm test` to check geometric uniqueness, room layouts, spacing, sizing, deterministic generation, picking and overhead rendering.
+### Asphalt, pavement and wall relief
+
+The asphalt remains a CSS projection under the transparent WebGPU canvas. A worker uses [relaxed cone stepping](https://developer.nvidia.com/gpugems/gpugems3/part-iii-rendering/chapter-18-relaxed-cone-stepping-relief-mapping) and binary refinement to bake directional self-shading for the asphalt aggregate. A world-coordinate hash varies the position of the aggregate and blends adjacent patches with a common mask across all three depth layers. Two scales of weathering break up the colour. Returning to a location at the same quality reproduces the same surface.
+
+CSS projects the asphalt at 0, 3 and 6 mm using the map camera. The renderer keeps a moving grid of 30 eight-metre squares, reuses overlapping squares on a pan and regenerates only new or resized squares. Building shadows fall on the road through a WebGPU overlay.
+
+WebGPU draws raised concrete paving in the same depth pass as the buildings. A worker merges 2.8 m bands around nearby exterior walls and estimates street directions from whole blocks and the gaps between them. It fits straight curbs along each frontage, preserves deep access lanes and joins the straight sections with tangent arcs up to 3.6 m in radius. Earcut triangulates the resulting pavement. The 144 m square patch follows the camera in 16 m increments and considers another 56 m on each side when fitting streets. Its 8.5 cm thick slab has an 18 cm curb with a 2.5 cm bevel. The layout is approximate, especially around isolated buildings and irregular intersections. This effect uses no road data, surveyed lot lines or zoning setbacks. Static deployments must serve `node_modules/earcut/src/earcut.js` alongside the existing browser dependencies.
+
+Near the camera, the paving shader traces relaxed cones and refines the intersection with a binary search. A shared 128 × 128 texture stores depth, cone ratios and normals for 1.28 m slabs, with up to 18 mm of apparent relief. All eight mip levels use 85.3 KiB. The joints use world coordinates and stay aligned when the geometry updates. Distant surfaces fade to filtered normals and colour.
+
+Exterior walls use parallax occlusion mapping with up to 3 cm of simulated relief. Each footprint ring fits a whole number of roughly 2.4 m repeats to its perimeter, so adjacent walls share texture coordinates at each corner. The running distance uses the spare Z normal component on vertical walls. Near walls reconstruct the light-space depth across neighbouring shadow texels before comparing heights to prevent horizontal shadow bands. Each OSM building or fallback footprint selects one of 32 patterns across brick, stone, concrete, siding, metal, ceramic, boards and render. Roofs, glazing and other facade components retain their own finishes.
+
+The 32 base wall patterns occupy 2.67 MiB including mipmaps. Balanced and High add a shared 4096 × 4096 single-channel detail texture, generated on the GPU and sampled at the parallax hit. Each family has its own grain orientation, scale and strength. The texture consumes roughly 21.33 MiB with nine mip levels and is released at high altitude or on a switch to a lower tier. The renderer packs the material index in the five upper bits of the existing vertex ID. No additional per-building buffers or image downloads are needed.
+
+**Graphics settings → Manual → Ground & wall relief** overrides the preset for these surfaces. Basic uses one asphalt layer and wall normal maps. Low, Balanced and High increase ground resolution and the search budget for paving and walls. The raw CSS canvas pixels for asphalt total about 4.2, 15, 35.2 and 50.6 MiB respectively, excluding browser compositing and temporary buffers. Zooming out releases the road grid and the local paving vertex and index buffers.
+
+Run `npm test` to check geometric uniqueness, room layouts, spacing, sizing, deterministic generation, picking, surface maps and overhead rendering.
 
 ---
 

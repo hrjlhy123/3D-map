@@ -3,6 +3,7 @@ const PRESETS = ["Performance", "Low", "Balanced", "High"];
 const OPTIONS = {
     resolution: PRESETS,
     facades: ["Basic", "Low", "Balanced", "High"],
+    surfaces: ["Basic", "Low", "Balanced", "High"],
     shadows: ["Off", "Low", "Balanced", "High"],
     blur: ["Off", "On"],
     sky: ["Static", "Low", "Balanced", "High"],

@@ -46,3 +46,38 @@ fn buildingShadow(point: vec3f) -> f32 {
             + textureSampleCompareLevel(shadowMap, shadowSampler, uv + texel * vec2f(-.68, .39), refZ);
     return coverage * (1. - lit / 3.);
 }
+
+// On a vertical receiver both the light UV and the test depth change with
+// elevation. Filtering binary tests leaves a horizontal step every time a
+// proxy wall crosses a texel. Reconstruct its slope before testing instead.
+fn facadeShadow(point: vec3f, normal: vec3f, daylight: f32, invW: f32) -> f32 {
+    if (shadowPatch.w <= 0. || daylight <= -.15) { return 0.; }
+    let receiver = point + normal * 1.5;
+    let strength = smoothstep(-.15, .42, daylight);
+    let near = smoothstep(1. / 105., 1. / 75., invW);
+    if (near <= 0. || abs(normal.z) > .7) { return strength * buildingShadow(receiver); }
+
+    let clip = shadowClipXY(shadowPlane(receiver));
+    let coverage = shadowCoverage(clip);
+    if (coverage <= 0.) { return 0.; }
+    let size = vec2f(textureDimensions(shadowMap));
+    let xy = (clip * vec2f(.5, -.5) + .5) * size - .5;
+    let p = vec2i(floor(xy));
+    let f = fract(xy);
+    let depths = vec4f(
+        textureLoad(shadowMap, p, 0),
+        textureLoad(shadowMap, p + vec2i(1, 0), 0),
+        textureLoad(shadowMap, p + vec2i(0, 1), 0),
+        textureLoad(shadowMap, p + vec2i(1, 1), 0)
+    );
+    // One light texel along the steeper of the two proxy faces. Limit the
+    // influence of unrelated roofs or empty sky at a silhouette, keeping
+    // the full linear range of a single sloping face around the threshold.
+    let rise = (2. * shadowPatch.z / size.x) * (.85 / .55);
+    let gap = clamp(((1. - depths) * 96. - (receiver.z + .55)) / rise,
+                    vec4f(-1.75), vec4f(1.75));
+    let rows = mix(gap.xz, gap.yw, f.x);
+    let filtered = coverage * smoothstep(-.25, .75, mix(rows.x, rows.y, f.y));
+    if (near >= 1.) { return strength * filtered; }
+    return strength * mix(buildingShadow(receiver), filtered, near);
+}

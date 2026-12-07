@@ -672,30 +672,27 @@ body:not(.dashboard-ready) .map-stats { display: none; }
   overflow: hidden;
   opacity: 0;
   z-index: -1;
-  --concrete: url("../img/concrete_floor_worn_02_diff_2k.avif");
+  pointer-events: none;
   background: #c4d0dc;
 }
 
-/* One repeat is eight metres. The paired highlights and recesses follow the
-   same projected plane as the concrete and fade before reaching the horizon. */
+/* Match the average asphalt colour before the projected grain fades in. */
 #ground::before {
   content: "";
   position: absolute;
+  inset: var(--horizon, 0%) 0 0;
+  background: linear-gradient(#b6c4d2, #8292a3 17%, #647485 42%, #5b6979 75%);
+  opacity: var(--grain, 0);
+}
+
+#ground > *, #ground .asphalt > canvas {
+  position: absolute;
   top: 0;
   left: 0;
-  width: 3072px;
-  height: 1536px;
-  opacity: var(--paving-opacity, 0);
   transform-origin: 0 0;
-  transform: var(--paving, scale(0));
-  background:
-    linear-gradient(#c4d0dc 14%, transparent 62%),
-    linear-gradient(90deg, #c4d0dc, transparent 19% 81%, #c4d0dc),
-    linear-gradient(90deg, #374a5a4a, #374a5a4a .65px, #f4f8ff70 1px, transparent 1.8px) 0 0 / 64px 100%,
-    linear-gradient(#4052675c, #4052675c .8px, #fcffff8a 1.1px, transparent 2.1px) 0 0 / 100% 32px,
-    linear-gradient(#b5c9deba, #aabfd7af),
-    /* The source is a disk with transparent corners. A second, staggered
-       repeat fills those corners without loading another texture. */
-    var(--concrete) 0 0 / 256px 256px,
-    var(--concrete) 128px 128px / 256px 256px;
+  pointer-events: none;
+}
+#ground .asphalt {
+  opacity: var(--grain, 0);
+  mask-image: radial-gradient(ellipse 50% 100% at 50% 100%, #000 42%, transparent 97%);
 }

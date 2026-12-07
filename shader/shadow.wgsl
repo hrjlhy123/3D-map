@@ -45,7 +45,7 @@ fn shadowGroundVertex(@builtin(vertex_index) i: u32) -> ShadowGround {
 @fragment
 fn shadowGroundColor(input: ShadowGround) -> @location(0) vec4f {
     let building = buildingShadow(input.point);
-    // Preserve the CSS paving below the transparent WebGPU canvas.
+    // Preserve the CSS asphalt below the transparent WebGPU canvas.
     let alpha = .27 * building;
     return vec4f(vec3f(.105, .19, .31) * alpha, alpha);
 }

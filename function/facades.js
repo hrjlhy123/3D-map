@@ -1,4 +1,4 @@
-import { GLASS, STONE, METAL, TRIM, SHADE, APRON, FROSTED } from './facade-materials.js';
+import { GLASS, STONE, METAL, TRIM, SHADE, FROSTED } from './facade-materials.js';
 import { addWindow, addWindowTrim } from './facade-windows.js';
 import { addEntry } from './facade-entries.js';
 import { addBalcony } from './facade-balconies.js';
@@ -26,7 +26,9 @@ export class FacadeIndex {
     add(a, b, height, id, seed) {
         const dx = b[0] - a[0], dy = b[1] - a[1];
         const length = Math.hypot(dx, dy);
-        if (length < 1.55) return;
+        // Keep short corners for the continuous pavement outline, even when
+        // the segment is too narrow to hold an architectural component.
+        if (length < .001) return;
         // Split very long walls so a nearby end is never missed by a midpoint query.
         const pieces = Math.ceil(length / CELL);
         for (let j = 0; j < pieces; j++) {
@@ -49,6 +51,28 @@ export class FacadeIndex {
         }
     }
 
+    // Query all sides, including back-facing edges. Each span is indexed by
+    // its midpoint, so expand the cell search by half the longest segment.
+    groundEdges(left, bottom, right, top) {
+        const edges = [];
+        const from = v => Math.floor(v / CELL - .5);
+        const to = v => Math.floor(v / CELL + .5);
+        for (let i = from(left); i <= to(right); i++) {
+            for (let j = from(bottom); j <= to(top); j++) {
+                const cell = this.cells.get(cellKey(i, j));
+                if (!cell) continue;
+                const s = cell.spans;
+                for (let k = 0; k < cell.used; k += WALL) {
+                    const x = s[k], y = s[k + 1], dx = s[k + 2] * .5, dy = s[k + 3] * .5;
+                    if (x + Math.abs(dx) < left || x - Math.abs(dx) > right ||
+                        y + Math.abs(dy) < bottom || y - Math.abs(dy) > top) continue;
+                    edges.push(x - dx, y - dy, x + dx, y + dy);
+                }
+            }
+        }
+        return edges;
+    }
+
     visible(eye, view, projection, quality = 3) {
         const walls = [];
         const [ex, ey, ez] = eye;
@@ -65,7 +89,7 @@ export class FacadeIndex {
                     const x = s[k] - ex, y = s[k + 1] - ey, z = s[k + 4] * .5 - ez;
                     const dx = s[k + 2], dy = s[k + 3];
                     const d2 = x * x + y * y;
-                    if (d2 > range * range || x * dy - y * dx > 0) continue;
+                    if (d2 > range * range || x * dy - y * dx > 0 || dx * dx + dy * dy < Math.fround(1.55) ** 2) continue;
                     // Project the wall bounds, with a guard band for movement between rebuilds.
                     const depth = -(x * view[2] + y * view[6] + z * view[10]);
                     const extent = .5 * Math.hypot(dx, dy) + 10 + Math.max(0, depth) * .04;
@@ -217,8 +241,6 @@ export function buildFacades(walls, data, quality = 3) {
         if (close) {
             layer = DETAILS;
             box(0, h + .105, length + .2, .13, -.17, .36, TRIM);
-            // A raised stone apron grounds each facade, with the door step above it.
-            box(0, .045, length, .09, 0, 1.12, APRON, Math.ceil(length / 1.6));
         }
 
         for (let row = 0; row < storeys && !overflow; row++) {

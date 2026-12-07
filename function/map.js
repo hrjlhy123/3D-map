@@ -3,6 +3,9 @@ import { ShadowCasters, createShadowLayout, createBuildingShadows } from "./buil
 import { createAdaptiveQuality } from "./adaptive-quality.js";
 import { createGraphicsSettings } from "./graphics-settings.js";
 import { BuildingDrawRanges } from "./building-draw-ranges.js";
+import { createGround } from "./ground.js";
+import { createPavement } from "./pavement.js";
+import { createSurfaces, fitWallRing, loadSurfaceMaps, surfaceId } from "./surfaces.js";
 import { mat4, vec3 } from "../node_modules/gl-matrix/esm/index.js";
 
 const QUALITY_NAMES = ["Performance", "Low", "Balanced", "High"];
@@ -11,7 +14,7 @@ const PIXEL_BUDGETS = [450_000, 850_000, 1_450_000, 3_100_000];
 
 function graphicsProfile(preferences, autoLevel) {
     const level = preferences.mode === "manual" ? preferences.preset : autoLevel;
-    const preset = { resolution: level, facades: level, shadows: level, blur: level >= 2, sky: level };
+    const preset = { resolution: level, facades: level, surfaces: level, shadows: level, blur: level >= 2, sky: level };
     return preferences.mode === "manual" ? { ...preset, ...preferences.effects } : preset;
 }
 
@@ -784,6 +787,8 @@ async function initializeMap(reportStatus) {
                 const start = ringStarts[r]
                 const end = ringEnds[r]
                 if (end - start < 3) continue
+                const firstWall = positions_and_normals.length;
+                let perimeter = 0;
 
                 for (let i = start; i < end; i++) {
                     const j = (i + 1 < end) ? (i + 1) : start
@@ -795,13 +800,16 @@ async function initializeMap(reportStatus) {
                     const edgeLen = Math.hypot(dx, dy);
                     if (edgeLen < 1e-6) continue;
                     const nx = dy / edgeLen, ny = -dx / edgeLen;
-                    const a = vertex_push(p0[0], p0[1], 0, nx, ny, 0);
-                    const b = vertex_push(p1[0], p1[1], 0, nx, ny, 0);
-                    const c = vertex_push(p1[0], p1[1], height, nx, ny, 0);
-                    const d = vertex_push(p0[0], p0[1], height, nx, ny, 0);
+                    const u = perimeter;
+                    perimeter += edgeLen;
+                    const a = vertex_push(p0[0], p0[1], 0, nx, ny, u);
+                    const b = vertex_push(p1[0], p1[1], 0, nx, ny, perimeter);
+                    const c = vertex_push(p1[0], p1[1], height, nx, ny, perimeter);
+                    const d = vertex_push(p0[0], p0[1], height, nx, ny, u);
                     indices.push(a, b, c, a, c, d);
                     if (r === 0) facadeIndex.add(p0, p1, height, buildingId, STYLE.seed);
                 }
+                fitWallRing(positions_and_normals, firstWall, perimeter);
             }
 
             return {
@@ -913,7 +921,7 @@ async function initializeMap(reportStatus) {
                     const vertexCountReal = (part.positions_and_normals.byteLength / 24) | 0;
                     const idArray = new Uint32Array(vertexCountReal)
                     const indexArray = new Uint32Array(part.indices.length)
-                    idArray.fill(id_building)
+                    idArray.fill(surfaceId(id_building, part.meta.seed));
 
                     for (let i = 0; i < part.indices.length; i++) {
                         indexArray[i] = part.indices[i] + (GPUResources.data.rendering.vertexByteOffset / 24) | 0
@@ -1151,13 +1159,18 @@ async function initializeMap(reportStatus) {
         }));
         return device.createShaderModule({ label: `${name} shader`, code: sources.join("\n") });
     }
-    const [vertexShader, fragmentShader, interactionShader, facadeShader, compositeShader, shadowShader] = await Promise.all([
+    const [vertexShader, fragmentShader, interactionShader, facadeShader, compositeShader, shadowShader, pavingShader, surfaces] = await Promise.all([
         loadShader("vertex"),
-        loadShader("fragment", "shadow-light"),
+        loadShader("fragment", "shadow-light", "wall"),
         loadShader("interaction"),
         loadShader("facade", "interiors", "furniture", "shadow-light"),
         loadShader("composite"),
         loadShader("shadow", "shadow-light"),
+        loadShader("pavement", "paving-material", "shadow-light"),
+        Promise.all([loadSurfaceMaps(), loadShader("wall-detail")]).then(([[tiles, walls], detailShader]) => ({
+            walls: createSurfaces(device, walls, detailShader),
+            ground: createGround(document.getElementById("ground"), tiles),
+        })),
     ]);
 
     const compositePipeline = device.createRenderPipeline({
@@ -1181,9 +1194,11 @@ async function initializeMap(reportStatus) {
 
     const shadowLayout = createShadowLayout(device);
     const colorLayout = device.createPipelineLayout({
-        bindGroupLayouts: [GPUResources.bindGroupLayout.global, shadowLayout],
+        bindGroupLayouts: [GPUResources.bindGroupLayout.global, shadowLayout, surfaces.walls.layout],
     });
     const shadows = createBuildingShadows(device, shadowShader, colorLayout, shadowLayout, format_canvas, shadowCasters);
+    const pavement = createPavement(device, pavingShader, format_canvas, GPUResources.bindGroupLayout.global,
+        shadowLayout, surfaces.walls.eyeBuffer, facadeIndex, () => { needsRender = true; });
 
     {
         GPUResources.renderPipeline.model = device.createRenderPipeline({
@@ -1926,34 +1941,13 @@ async function initializeMap(reportStatus) {
         const skyEl = document.querySelector('#sky');
         const blockerEl = document.querySelector('#blocker');
         const groundEl = document.querySelector('#ground');
-        const groundVP = mat4.create();
-
-        function updateBackdrop(eye, view, projection) {
+        function updateBackdrop(view, projection) {
             // Project the horizontal vanishing line using the actual camera tilt.
             const horizon = clamp(.5 - view[10] * projection[5] / (2 * Math.max(.001, view[9])), 0, 1);
             skyEl.style.display = blockerEl.style.display = horizon > 0 ? 'block' : 'none';
             skyEl.style.height = blockerEl.style.height = (100 * horizon) + '%';
+            groundEl.style.setProperty('--horizon', (100 * horizon) + '%');
             syncSkyPlayback?.();
-            groundEl.style.opacity = clamp(Math.min((150 - zoom) / 100, (145 - eye[2]) / 90), 0, 1);
-            groundEl.style.setProperty('--paving-opacity', clamp((32 - eye[2]) / 20, 0, 1));
-            if (eye[2] >= 32) return;
-
-            // Map the CSS plane onto z=0. Recenter by whole 8 m texture repeats
-            // so the joints stay on the same world coordinates during a pan.
-            const pxPerMeter = 32;
-            const x0 = Math.round(eye[0] / 8) * 8 - 48;
-            const y0 = Math.floor(eye[1] / 8) * 8 + 48;
-            const hw = canvas.clientWidth / 2, hh = canvas.clientHeight / 2;
-            const vp = mat4.multiply(groundVP, projection, view);
-            const origin = i => vp[i] * x0 + vp[i + 4] * y0 + vp[i + 12];
-            const screen = (x, y, w) => [hw * (w + x), hh * (w - y), 0, w];
-            const css = [
-                ...screen(vp[0] / pxPerMeter, vp[1] / pxPerMeter, vp[3] / pxPerMeter),
-                ...screen(-vp[4] / pxPerMeter, -vp[5] / pxPerMeter, -vp[7] / pxPerMeter),
-                0, 0, 1, 0,
-                ...screen(origin(0), origin(1), origin(3))
-            ];
-            groundEl.style.setProperty('--paving', 'matrix3d(' + css.join(',') + ')');
         }
 
         function getNormalCameraState(zoomValue, panXValue, panYValue) {
@@ -2212,7 +2206,7 @@ async function initializeMap(reportStatus) {
 
             matrix.view = mat4.create();
             mat4.lookAt(matrix.view, cam.eye, cam.target, cam.up);
-            updateBackdrop(cam.eye, matrix.view, matrix.projection);
+            updateBackdrop(matrix.view, matrix.projection);
             device.queue.writeBuffer(GPUResources.buffer.camera, 64, matrix.view);
 
             matrix.world = mat4.create();
@@ -2429,6 +2423,7 @@ async function initializeMap(reportStatus) {
         renderPass.setPipeline(GPUResources.renderPipeline.model)
         renderPass.setBindGroup(0, GPUResources.bindGroup.global)
         renderPass.setBindGroup(1, shadows.bindGroup);
+        renderPass.setBindGroup(2, surfaces.walls.bindGroup);
 
         if (GPUResources.data.rendering.indexByteOffset > 0) {
             renderPass.setVertexBuffer(0, GPUResources.buffer.vertex)
@@ -2439,6 +2434,7 @@ async function initializeMap(reportStatus) {
 
         facades.draw(renderPass);
         shadows.drawGround(renderPass);
+        pavement.draw(renderPass);
         renderPass.end()
 
         if (target) {
@@ -2530,6 +2526,11 @@ async function initializeMap(reportStatus) {
             }
             if (sceneChanged || graphicsChanged) {
                 facades.update(cameraEye, matrix.view, matrix.projection, graphics.facades);
+                pavement.update(cameraEye);
+                surfaces.ground.update(cameraEye, viewProjection, canvas.clientWidth, canvas.clientHeight, graphics.surfaces);
+            }
+            if (cameraChanged || graphicsChanged) {
+                surfaces.walls.update(cameraEye, graphics.surfaces);
             }
             if (graphicsChanged) {
                 shadows.setQuality(graphics.shadows);

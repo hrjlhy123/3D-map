@@ -23,7 +23,7 @@ fn vertexMain(input: VSIn) -> VSOut {
     var out: VSOut;
     let p = world * vec4<f32>(input.pos, 1.0);
     out.position = camera.proj * camera.view * p;
-    out.id = input.id;
+    out.id = input.id & 0x07ffffffu;
     return out;
 }
 
