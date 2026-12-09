@@ -89,15 +89,39 @@ function prepareBuilding(feature, tile) {
     };
 }
 
+function footprintOverlaps(feature, bbox) {
+    const geometry = feature.geometry;
+    const polygons = geometry?.type === "MultiPolygon" ? geometry.coordinates
+        : geometry?.type === "Polygon" ? [geometry.coordinates] : [];
+    return polygons.some(([ring]) => {
+        if (!ring) return false;
+        let minLon = Infinity, minLat = Infinity, maxLon = -Infinity, maxLat = -Infinity;
+        for (const [lon, lat] of ring) {
+            minLon = Math.min(minLon, lon);
+            minLat = Math.min(minLat, lat);
+            maxLon = Math.max(maxLon, lon);
+            maxLat = Math.max(maxLat, lat);
+        }
+        return minLon <= bbox.maxLon && maxLon >= bbox.minLon &&
+            minLat <= bbox.maxLat && maxLat >= bbox.minLat;
+    });
+}
+
 async function streamTiles(ws, request, signal) {
     const { bbox, res = 7, layer = "gis_osm_buildings_a_free_1" } = request;
     const centerLon = (bbox.minLon + bbox.maxLon) / 2;
     const centerLat = (bbox.minLat + bbox.maxLat) / 2;
     const pad = 0.003;
-    const tiles = h3idsForBbox({
+    const clipped = request.coverage === "viewport";
+    const padded = {
         minLon: bbox.minLon - pad, maxLon: bbox.maxLon + pad,
         minLat: bbox.minLat - pad, maxLat: bbox.maxLat + pad,
-    }, res).map(id => {
+    };
+    const cellIds = clipped
+        ? h3.polygonToCellsExperimental(bboxToGeoJsonPolygon(bbox).coordinates, res,
+            h3.POLYGON_TO_CELLS_FLAGS.containmentOverlapping, true)
+        : h3idsForBbox(padded, res);
+    const tiles = cellIds.map(id => {
         const [lat, lon] = h3.cellToLatLng(id);
         return { id, distance: (lon - centerLon) ** 2 + (lat - centerLat) ** 2 };
     }).sort((a, b) => a.distance - b.distance);
@@ -129,6 +153,7 @@ async function streamTiles(ws, request, signal) {
             for await (const feature of readNdjsonTile(file)) {
                 if (signal.aborted) return;
                 try {
+                    if (clipped && !footprintOverlaps(feature, bbox)) continue;
                     batch.push(prepareBuilding(feature, tile.id));
                 } catch {
                     errors++;

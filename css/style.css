@@ -315,6 +315,48 @@ button:focus-visible, a:focus-visible, summary:focus-visible {
 #graphicsReset:hover { text-decoration: underline; }
 .graphics-done { margin-left: auto; padding: 9px 22px; background: var(--action); color: #fff; }
 .graphics-done:hover { background: #184875; }
+#graphicsMystery p { color: #486782; margin: 10px 0 0; }
+.mystery-options label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 30px;
+  cursor: pointer;
+}
+.mystery-options input {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 33px;
+  height: 18px;
+  margin: 0;
+  border: 1px solid #8397ab;
+  border-radius: 999px;
+  background: #42586c;
+  cursor: pointer;
+}
+.mystery-options input::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #f5f8fc;
+}
+.mystery-options input:checked {
+  border-color: #438aff;
+  background: #2868d2;
+}
+.mystery-options input:checked::before { transform: translateX(15px); }
+.mystery-options input:focus-visible { outline: 2px solid #438aff; outline-offset: 3px; }
+#graphicsMystery .mystery-options label { min-height: 38px; border-bottom: var(--line); }
+@media (forced-colors: active) {
+  .mystery-options input { appearance: auto; width: 18px; }
+  .mystery-options input::before { content: none; }
+}
 @media (max-width: 1200px) {
   .panel_left_top p { gap: 7px; font-size: 12px; }
   .panel_left_top span { padding-left: 7px; }
@@ -378,7 +420,8 @@ button:focus-visible, a:focus-visible, summary:focus-visible {
 .map-simple-shadows #building { filter: none; }
 #building:active { cursor: grabbing; }
 body:not(.dashboard-ready) .map-controls,
-body:not(.dashboard-ready) .map-stats { display: none; }
+body:not(.dashboard-ready) .map-stats,
+body:not(.dashboard-ready) .mystery-render-settings { display: none; }
 .map-controls, #mapStatus, #buildingCard, .map-stats, .attribution {
   position: absolute;
   background: var(--glass);
@@ -503,8 +546,40 @@ body:not(.dashboard-ready) .map-stats { display: none; }
 }
 #log dd { margin: 0; text-align: right; font-weight: 600; }
 #mapPerformanceContext { margin: 6px 0 0; font-size: .8em; color: #3d6082; }
+#map:not([data-renderer="mystery"]) [data-mystery-stat] { display: none; }
+.mystery-render-settings, #map[data-renderer="mystery"] .map-stats {
+  position: absolute;
+  inset-inline-start: 14px;
+  inset-block-end: 14px;
+  width: max-content;
+  max-width: calc(50% - 19px);
+  max-height: calc(100% - 64px);
+  overflow: auto;
+  padding: 9px 12px;
+  border: 1px solid #cad9e341;
+  border-radius: 12px;
+  background: rgba(20, 28, 38, .91);
+  color: #edf4fa;
+  backdrop-filter: none;
+  box-shadow: 0 4px 12px #0e182949;
+  font-size: 12px;
+}
+#map[data-renderer="mystery"] .map-stats {
+  inset-inline-start: auto;
+  inset-inline-end: 14px;
+  inset-block-end: 46px;
+}
+.mystery-render-settings summary { font-weight: 650; }
+.mystery-render-settings summary::marker,
+#map[data-renderer="mystery"] .map-stats summary::marker { color: #84baff; }
+.mystery-render-settings .mystery-options { margin-top: 5px; }
+#map[data-renderer="mystery"] #log { column-gap: 12px; }
+#map[data-renderer="mystery"] #log :is(dt, dd) { overflow-wrap: anywhere; }
+#map[data-renderer="mystery"] #log [data-mystery-stat] { color: #c5d7e9; }
+#map[data-renderer="mystery"] #mapPerformanceContext { color: #b8ccdf; max-width: 26ch; }
 @media (min-width: 861px) and (min-height: 521px) {
   #buildingCard { left: 205px; bottom: 14px; width: min(300px, calc(100% - 290px)); }
+  #map[data-renderer="mystery"] #buildingCard { left: 225px; }
 }
 
 #chat {
@@ -612,7 +687,14 @@ body:not(.dashboard-ready) .map-stats { display: none; }
   #log { column-gap: 10px; }
   .attribution { right: 5px; }
   #buildingCard { max-height: calc(100% - 58px); overflow: auto; }
-  #buildingCard:not([hidden]) ~ .map-stats { display: none; }
+  #buildingCard:not([hidden]) ~ :is(.map-stats, .mystery-render-settings) { display: none; }
+  .mystery-render-settings, #map[data-renderer="mystery"] .map-stats {
+    font-size: 11px;
+    padding: 7px 8px;
+  }
+  .mystery-render-settings { inset-inline-start: 8px; }
+  #map[data-renderer="mystery"] .map-stats { inset-inline-end: 8px; }
+  .mystery-render-settings .mystery-options label { min-height: 38px; gap: 5px; }
 }
 @media (max-width: 370px) {
   .map-stats { bottom: 42px; max-height: calc(100% - 52px); }

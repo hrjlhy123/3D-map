@@ -146,11 +146,24 @@
                     <p id="buildingDetails"></p>
                     <button id="askBuilding">Ask about this building</button>
                 </section>
+                <details id="mysteryRenderSettings" class="mystery-render-settings" hidden>
+                    <summary>Lighting (WebGPU)</summary>
+                    <div class="mystery-options" data-mystery-options></div>
+                </details>
                 <details class="map-stats" open>
                     <summary>Performance</summary>
                     <dl id="log">
                         <dt>FPS</dt><dd data-stat="fps">–</dd>
                         <dt>Frame time</dt><dd data-stat="time">–</dd>
+                        <dt data-mystery-stat>GPU time</dt><dd data-mystery-stat data-gpu-stat="total">–</dd>
+                        <dt data-mystery-stat>Scene lighting</dt><dd data-mystery-stat data-gpu-stat="scene">–</dd>
+                        <dt data-mystery-stat>Shadow maps</dt><dd data-mystery-stat data-gpu-stat="shadows">–</dd>
+                        <dt data-mystery-stat>Reflection probes</dt><dd data-mystery-stat data-gpu-stat="probes">–</dd>
+                        <dt data-mystery-stat>SSGI (½ res)</dt><dd data-mystery-stat data-gpu-stat="ssgi">–</dd>
+                        <dt data-mystery-stat>SSR (selective)</dt><dd data-mystery-stat data-gpu-stat="ssr">–</dd>
+                        <dt data-mystery-stat>SSAO (½ res)</dt><dd data-mystery-stat data-gpu-stat="ssao">–</dd>
+                        <dt data-mystery-stat>Post-processing</dt><dd data-mystery-stat data-gpu-stat="post">–</dd>
+                        <dt data-mystery-stat>Temporal AA</dt><dd data-mystery-stat data-gpu-stat="taa">–</dd>
                         <dt>Quality</dt><dd data-stat="quality">–</dd>
                         <dt>Received</dt><dd data-stat="received">–</dd>
                         <dt>Pending</dt><dd data-stat="pending">–</dd>
@@ -184,8 +197,9 @@
                     </button>
                 </header>
                 <div class="graphics-mode" role="radiogroup" aria-label="Quality mode">
-                    <label><input type="radio" name="mode" value="auto"><span>Auto</span></label>
                     <label><input type="radio" name="mode" value="manual"><span>Manual</span></label>
+                    <label><input type="radio" name="mode" value="auto"><span>Auto</span></label>
+                    <label><input type="radio" name="mode" value="mystery"><span>Mystery</span></label>
                 </div>
                 <section id="graphicsAuto">
                     <p>The map favours detail and adjusts quality as you move, aiming for 25–30 FPS.</p>
@@ -202,6 +216,10 @@
                         <label class="graphics-row">Sky animation <select name="sky"></select></label>
                     </div>
                 </section>
+                <section id="graphicsMystery" hidden>
+                    <div class="mystery-options" data-mystery-options></div>
+                    <p>Use the walking icon for street view. Drag to pan or right-drag to look around.</p>
+                </section>
                 <footer>
                     <button id="graphicsReset" type="button" hidden>Use preset defaults</button>
                     <button class="graphics-done">Done</button>
@@ -209,7 +227,7 @@
             </form>
         </dialog>
         <script src="./node_modules/chart.js/dist/chart.umd.js"></script>
-        <script type="module" src="./function/map.js"></script>
+        <script type="module" src="./function/map-entry.js"></script>
         <script type="module" src="./function/dashboard.js"></script>
         <script type="module" src="./function/interface.js"></script>
     </body>

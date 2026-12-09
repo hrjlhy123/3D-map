@@ -8,7 +8,22 @@ const OPTIONS = {
     blur: ["Off", "On"],
     sky: ["Static", "Low", "Balanced", "High"],
 };
+const MYSTERY_OPTIONS = {
+    ssgi: "SSGI (indirect light)",
+    ssr: "SSR (reflections)",
+    foliage: "Foliage translucency",
+    ssao: "SSAO",
+    pcf: "PCF soft shadows",
+    ibl: "PBR + IBL",
+    aces: "HDR tone mapping (ACES)",
+    taa: "Temporal anti-aliasing",
+    pom: "Near-wall parallax (POM)",
+};
 const isLevel = value => Number.isInteger(value) && value >= 0 && value <= 3;
+
+export function isMysteryMode() {
+    return new URLSearchParams(location.search).get("renderer") === "mystery";
+}
 
 function loadPreferences() {
     let saved;
@@ -26,6 +41,9 @@ function loadPreferences() {
         mode: saved?.mode === "manual" ? "manual" : "auto",
         preset: isLevel(saved?.preset) ? saved.preset : 2,
         effects,
+        mysteryEffects: Object.fromEntries(Object.keys(MYSTERY_OPTIONS).map(key => [
+            key, saved?.mysteryEffects?.[key] !== false,
+        ])),
     };
 }
 
@@ -36,9 +54,41 @@ export function createGraphicsSettings(onChange) {
     const controls = form.elements;
     const automatic = document.getElementById("graphicsAuto");
     const manual = document.getElementById("graphicsManual");
+    const mystery = document.getElementById("graphicsMystery");
     const reset = document.getElementById("graphicsReset");
     const current = document.getElementById("graphicsLevel");
     let preferences = loadPreferences();
+    let classicMode = preferences.mode;
+    const mysteryActive = isMysteryMode();
+    if (mysteryActive) preferences = { ...preferences, mode: "mystery" };
+
+    const switches = [];
+    if (mysteryActive) {
+        const map = document.getElementById("map");
+        const inline = document.getElementById("mysteryRenderSettings");
+        const roomForPanels = map.clientWidth >= 840 && map.clientHeight >= 465;
+        inline.open = roomForPanels;
+        inline.hidden = false;
+        if (!roomForPanels) map.querySelector(".map-stats").open = false;
+        for (const group of document.querySelectorAll("[data-mystery-options]")) {
+            for (const [name, title] of Object.entries(MYSTERY_OPTIONS)) {
+                const row = document.createElement("label");
+                const input = document.createElement("input");
+                input.type = "checkbox";
+                input.setAttribute("role", "switch");
+                input.name = name;
+                input.dataset.mysteryEffect = name;
+                row.append(title, input);
+                group.append(row);
+                switches.push(input);
+            }
+            group.addEventListener("change", event => {
+                const { name, checked } = event.target;
+                if (!Object.hasOwn(MYSTERY_OPTIONS, name)) return;
+                update({ ...preferences, mysteryEffects: { ...preferences.mysteryEffects, [name]: checked } });
+            });
+        }
+    }
 
     PRESETS.forEach((label, i) => controls.preset.add(new Option(label, i)));
     for (const [key, labels] of Object.entries(OPTIONS)) {
@@ -47,25 +97,39 @@ export function createGraphicsSettings(onChange) {
     }
 
     function render() {
-        const { mode, preset, effects } = preferences;
+        const { mode, preset, effects, mysteryEffects } = preferences;
         controls.mode.value = mode;
         controls.preset.value = String(preset);
         automatic.hidden = mode !== "auto";
         manual.hidden = mode !== "manual";
+        mystery.hidden = mode !== "mystery";
         reset.hidden = manual.hidden || !Object.keys(effects).length;
         for (const key of Object.keys(OPTIONS)) {
             controls[key].value = effects[key] === undefined ? "" : String(Number(effects[key]));
         }
+        for (const input of switches) input.checked = mysteryEffects[input.name];
     }
     function update(next) {
+        const switchingRenderer = (next.mode === "mystery") !== mysteryActive;
+        if (next.mode !== "mystery") classicMode = next.mode;
         preferences = next;
         render();
         try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                ...preferences,
+                mode: classicMode,
+            }));
         } catch {
             // A full or blocked storage area must not prevent a live update.
         }
-        onChange(preferences);
+        if (switchingRenderer) {
+            const url = new URL(location.href);
+            if (next.mode === "mystery") url.searchParams.set("renderer", "mystery");
+            else url.searchParams.delete("renderer");
+            location.replace(url);
+            return;
+        }
+        onChange?.(preferences);
     }
     form.addEventListener("change", ({ target: { name, value } }) => {
         if (name === "mode") {
@@ -87,7 +151,7 @@ export function createGraphicsSettings(onChange) {
     button.addEventListener("click", () => {
         dialog.showModal();
         dialog.scrollTop = 0;
-        dialog.querySelector("input:checked").focus({ preventScroll: true });
+        dialog.querySelector('input[name="mode"]:checked').focus({ preventScroll: true });
     });
     // Keep Escape local so the dashboard drawer or selected building stays open.
     dialog.addEventListener("keydown", event => {

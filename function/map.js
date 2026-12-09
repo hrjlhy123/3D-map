@@ -29,7 +29,7 @@ window.currentMapBbox = null;
 window.currentCameraDistanceMeters = null;
 window.selectedBuilding = null;
 
-window.addEventListener("DOMContentLoaded", () => {
+function startMap() {
     const status = document.getElementById("mapStatus");
     const statusText = document.getElementById("mapStatusText");
     const retry = document.getElementById("retryMap");
@@ -76,7 +76,13 @@ window.addEventListener("DOMContentLoaded", () => {
         console.error("Map initialization failed:", error);
         reportStatus("failed", "The 3D map could not start. Try loading it again.");
     });
-});
+}
+
+if (document.readyState === "loading") {
+    window.addEventListener("DOMContentLoaded", startMap, { once: true });
+} else {
+    startMap();
+}
 
 async function initializeMap(reportStatus) {
     /* == Initialization == */
