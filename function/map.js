@@ -1,7 +1,7 @@
 import { FacadeIndex, createFacadeRenderer } from "./facades.js";
 import { ShadowCasters, createShadowLayout, createBuildingShadows } from "./building-shadows.js";
 import { createAdaptiveQuality } from "./adaptive-quality.js";
-import { createGraphicsSettings } from "./graphics-settings.js";
+import { createGraphicsSettings } from "./graphics-settings.js?v=2";
 import { BuildingDrawRanges } from "./building-draw-ranges.js";
 import { createGround } from "./ground.js";
 import { createPavement } from "./pavement.js";

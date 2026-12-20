@@ -1,8 +1,7 @@
-import { createGraphicsSettings, isMysteryMode } from "./graphics-settings.js";
-
-const mystery = isMysteryMode();
+const mystery = new URLSearchParams(location.search).get("renderer") === "mystery";
 try {
     if (mystery) {
+        const { createGraphicsSettings } = await import("./graphics-settings.js?v=2");
         document.getElementById("bg").style.display = "none";
         const sky = document.getElementById("source_sky");
         sky.removeAttribute("src");
@@ -12,7 +11,7 @@ try {
         const { startMysteryMap } = await import("./mystery/map.js");
         await startMysteryMap({ settings });
     } else {
-        await import("./map.js");
+        await import("./map.js?v=2");
     }
 } catch (error) {
     console.error("Map startup failed:", error);

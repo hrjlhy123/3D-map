@@ -67,17 +67,25 @@ export async function createTemporalAA(device, canvasFormat, code) {
         historyAge = valid ? Math.min(jitter.length, historyAge + 1) : 0;
         floats[34] = historyAge;
         device.queue.writeBuffer(uniform, 0, floats);
-        const [jx, jy] = jitter[phase++ % jitter.length];
-        mat4.copy(projection, viewProjection);
-        for (let column = 0; column < 16; column += 4) {
-            projection[column] += 2 * jx / width * projection[column + 3];
-            projection[column + 1] += 2 * jy / height * projection[column + 3];
-        }
-        mat4.invert(inverse, projection);
         previousKey = key;
         mat4.copy(previousProjection, viewProjection);
         vec3.copy(previousEye, eye);
         vec3.copy(previousDirection, direction);
+
+        // Street-level shading stays on a fixed pixel grid. Gradually restore
+        // subpixel sampling as the camera pulls back, then stop when it settles.
+        const range = Math.min(1, Math.max(0, (zoom - 65) / 65));
+        const strength = range * range * (3 - 2 * range);
+        if (!strength || settledFrames >= jitter.length - 1) {
+            return { projection: viewProjection, inverse: inverseViewProjection, compositeView: buffers.current };
+        }
+        const [jx, jy] = jitter[phase++ % jitter.length];
+        mat4.copy(projection, viewProjection);
+        for (let column = 0; column < 16; column += 4) {
+            projection[column] += 2 * jx * strength / width * projection[column + 3];
+            projection[column + 1] += 2 * jy * strength / height * projection[column + 3];
+        }
+        mat4.invert(inverse, projection);
         return { projection, inverse, compositeView: buffers.current };
     }
 
