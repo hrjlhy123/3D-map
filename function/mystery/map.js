@@ -1,5 +1,6 @@
 import { mat4, vec3 } from "../../node_modules/gl-matrix/esm/index.js";
 import { createMysteryRenderer } from "./renderer.js";
+import { cityById } from "../cities.js";
 
 const zoomMin = 8;
 const zoomMax = 1420;
@@ -16,7 +17,8 @@ function buildingSocketUrl() {
     return `${protocol === "https:" ? "wss:" : "ws:"}//${host}${prefix}/ws`;
 }
 
-export async function startMysteryMap({ settings } = {}) {
+export async function startMysteryMap({ settings, cityId = "seattle", dataset = null } = {}) {
+    const city = cityById(cityId);
     const canvas = document.getElementById("building");
     const map = document.getElementById("map");
     const status = document.getElementById("mapStatus");
@@ -67,7 +69,7 @@ export async function startMysteryMap({ settings } = {}) {
             if (label !== element.textContent) element.textContent = label;
         }
     }
-    const worker = new Worker(new URL("./stream-worker.js", import.meta.url), { type: "module" });
+    const worker = new Worker(new URL("./stream-worker.js?v=3", import.meta.url), { type: "module" });
     const events = new AbortController();
     const on = (target, type, callback, options) =>
         target.addEventListener(type, callback, { ...options, signal: events.signal });
@@ -170,8 +172,8 @@ export async function startMysteryMap({ settings } = {}) {
         regionX = Math.round(view.x / 480) * 480;
         regionY = Math.round(view.y / 480) * 480;
         detailX = detailY = NaN;
-        if (!hasBuildings) setStatus("loading", "Loading Seattle buildings…");
-        worker.postMessage({ type: "start", generation, x: regionX, y: regionY, url: buildingSocketUrl() });
+        if (!hasBuildings) setStatus("loading", `Loading ${city.name.split(",")[0]} buildings…`);
+        worker.postMessage({ type: "start", city: cityId, dataset, generation, x: regionX, y: regionY, url: buildingSocketUrl() });
     }
 
     function scheduleDetails(delay = 140) {

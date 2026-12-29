@@ -1,4 +1,24 @@
-const mystery = new URLSearchParams(location.search).get("renderer") === "mystery";
+import { cities, cityId } from "./cities.js";
+
+const params = new URLSearchParams(location.search);
+const mystery = params.get("renderer") === "mystery";
+const selectedCity = cityId(params.get("city"));
+const city = cities[selectedCity];
+const dataset = params.get("dataset");
+
+for (const select of document.querySelectorAll(".city-select")) {
+    select.replaceChildren(...Object.entries(cities).map(([id, entry]) => new Option(entry.name, id)));
+    select.value = selectedCity;
+    select.addEventListener("change", () => {
+        const next = new URL(location.href);
+        next.searchParams.set("city", select.value);
+        location.assign(next.href);
+    });
+}
+document.getElementById("map").setAttribute("aria-label", `${city.name} building map`);
+document.getElementById("building").setAttribute("aria-label",
+    `${city.name} 3D map. Drag to pan, scroll or pinch to zoom, and select a building.`);
+
 try {
     if (mystery) {
         const { createGraphicsSettings } = await import("./graphics-settings.js?v=2");
@@ -8,10 +28,10 @@ try {
         sky.load();
         document.getElementById("map").dataset.renderer = "mystery";
         const settings = createGraphicsSettings();
-        const { startMysteryMap } = await import("./mystery/map.js");
-        await startMysteryMap({ settings });
+        const { startMysteryMap } = await import("./mystery/map.js?v=3");
+        await startMysteryMap({ settings, cityId: selectedCity, dataset });
     } else {
-        await import("./map.js?v=2");
+        await import("./map.js?v=3");
     }
 } catch (error) {
     console.error("Map startup failed:", error);

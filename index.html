@@ -6,11 +6,11 @@
         <title>GeoEstate AI | WebGPU 3D Real Estate Intelligence</title>
         <link rel="icon" type="image/png" href="./img/favicon.png">
         <link rel="stylesheet" href="./css/dashboard.css">
-        <link rel="stylesheet" href="./css/style.css">
+        <link rel="stylesheet" href="./css/style.css?v=3">
     </head>
     <body>
         <header class="toolbar">
-            <strong>Seattle, WA</strong>
+            <select class="city-select" aria-label="Map city"><option value="seattle">Seattle, WA</option></select>
             <button id="metricsToggle" aria-controls="dashboard" aria-expanded="false">Dashboard</button>
             <button id="chatBtn" aria-controls="chat" aria-expanded="false" aria-label="Ask AI" title="Ask AI">
                 <img src="./img/icon_chat.svg" alt="">
@@ -19,7 +19,8 @@
         <aside class="panel_left" id="dashboard" aria-label="Market dashboard">
             <div class="panel_left_top">
                 <h1>Real Estate Dashboard</h1>
-                <p>Seattle, WA <span>Simulated data</span>
+                <p><select class="city-select" aria-label="Map city"><option value="seattle">Seattle, WA</option></select>
+                    <span>Simulated data</span>
                     <button id="graphicsButton" type="button" disabled aria-label="Graphics settings" title="Graphics settings"
                             aria-haspopup="dialog" aria-controls="graphicsDialog">
                         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -227,7 +228,7 @@
             </form>
         </dialog>
         <script src="./node_modules/chart.js/dist/chart.umd.js"></script>
-        <script type="module" src="./function/map-entry.js?v=2"></script>
+        <script type="module" src="./function/map-entry.js?v=3"></script>
         <script type="module" src="./function/dashboard.js"></script>
         <script type="module" src="./function/interface.js"></script>
     </body>

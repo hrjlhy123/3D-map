@@ -35,7 +35,7 @@ button {
   font-weight: 600;
 }
 button:disabled { cursor: default; opacity: .55; }
-button:focus-visible, a:focus-visible, summary:focus-visible {
+button:focus-visible, a:focus-visible, summary:focus-visible, .city-select:focus-visible {
   outline: 3px solid #14649d;
   outline-offset: 2px;
 }
@@ -47,7 +47,21 @@ button:focus-visible, a:focus-visible, summary:focus-visible {
 }
 #askBuilding:hover, #retryMap:hover { background: #184875; }
 .toolbar { display: contents; }
-.toolbar strong, #metricsToggle { display: none; }
+.toolbar .city-select, #metricsToggle { display: none; }
+.city-select {
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  field-sizing: content;
+  min-width: 0;
+  padding: 4px 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+.city-select:hover { background: #ffffff85; }
+.city-select option { color: var(--ink); background: #fff; }
 #chatBtn {
   position: fixed;
   left: calc(var(--page-pad) + 1.5rem);
@@ -631,7 +645,9 @@ body:not(.dashboard-ready) .mystery-render-settings { display: none; }
     gap: 8px;
     font-size: 14px;
   }
-  .toolbar strong { display: block; margin-right: auto; }
+  .toolbar .city-select { display: block; flex: 1 1 auto; min-height: 42px; }
+  .panel_left_top .city-select { display: none; }
+  .panel_left_top span { padding-left: 0; border: 0; }
   #metricsToggle {
     display: block;
     position: static;
@@ -698,7 +714,7 @@ body:not(.dashboard-ready) .mystery-render-settings { display: none; }
 }
 @media (max-width: 370px) {
   .map-stats { bottom: 42px; max-height: calc(100% - 52px); }
-  .toolbar strong { font-size: 12px; }
+  .toolbar .city-select { font-size: 12px; }
   #metricsToggle { padding: 0 8px; }
   .panel_left_bottom, .panel_left_bottom.layout_2 { grid-template-columns: 1fr; }
 }

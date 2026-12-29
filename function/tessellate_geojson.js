@@ -5,6 +5,8 @@ import { once } from "node:events";
 import WebSocket, { WebSocketServer } from "ws";
 
 import { geojsonToIndices } from "./algorithm/earcut.js";
+import { cities } from "./cities.js";
+import { footprintOverlaps, selectTiles } from "./algorithm/tile-query.js";
 
 import * as h3 from "h3-js";
 
@@ -28,35 +30,11 @@ async function* readNdjsonTile(filePath) {
 const TILE_ROOT = process.env.TILE_ROOT ?? path.resolve(process.cwd(), "data_hex_tiles");
 const PORT = Number(process.env.PORT ?? 8080);
 
-function tileFile(layer, res, id_h3) {
-    return path.join(TILE_ROOT, layer, `r${res}`, `${id_h3}.ndjson`);
-}
-
-function bboxToGeoJsonPolygon(b) {
-    // h3-js 通常吃 GeoJSON polygon： [ [ [lon,lat], ... ] ]
-    return {
-        type: "Polygon",
-        coordinates: [[
-            [b.minLon, b.minLat],
-            [b.maxLon, b.minLat],
-            [b.maxLon, b.maxLat],
-            [b.minLon, b.maxLat],
-            [b.minLon, b.minLat],
-        ]],
-    };
-}
-
-function h3idsForBbox(bbox, res) {
-    const poly = bboxToGeoJsonPolygon(bbox);
-
-    // polygonToCells 需要的是 coordinates（数组），不是 {type,coordinates} 对象
-    if (h3.polygonToCells) {
-        // 第3个参数 true：表示输入是 GeoJSON 格式（[lon,lat]）
-        return h3.polygonToCells(poly.coordinates, res, true);
-    }
-
-    // 旧版本兼容（一般 polyfill 接受 GeoJSON 对象）
-    return h3.polyfill(poly, res, true);
+function tileDirectory(request, layer, res) {
+    const city = request.city ?? "seattle";
+    const root = city === "seattle" && request.dataset !== "study"
+        ? TILE_ROOT : path.join(TILE_ROOT, "cities", city);
+    return path.join(root, layer, `r${res}`);
 }
 
 const server = http.createServer()
@@ -89,38 +67,17 @@ function prepareBuilding(feature, tile) {
     };
 }
 
-function footprintOverlaps(feature, bbox) {
-    const geometry = feature.geometry;
-    const polygons = geometry?.type === "MultiPolygon" ? geometry.coordinates
-        : geometry?.type === "Polygon" ? [geometry.coordinates] : [];
-    return polygons.some(([ring]) => {
-        if (!ring) return false;
-        let minLon = Infinity, minLat = Infinity, maxLon = -Infinity, maxLat = -Infinity;
-        for (const [lon, lat] of ring) {
-            minLon = Math.min(minLon, lon);
-            minLat = Math.min(minLat, lat);
-            maxLon = Math.max(maxLon, lon);
-            maxLat = Math.max(maxLat, lat);
-        }
-        return minLon <= bbox.maxLon && maxLon >= bbox.minLon &&
-            minLat <= bbox.maxLat && maxLat >= bbox.minLat;
-    });
-}
-
 async function streamTiles(ws, request, signal) {
     const { bbox, res = 7, layer = "gis_osm_buildings_a_free_1" } = request;
+    const directory = tileDirectory(request, layer, res);
+    if (!fs.existsSync(directory)) {
+        ws.send(JSON.stringify({ type: "error", message: "Building tiles are unavailable for this city." }));
+        return;
+    }
     const centerLon = (bbox.minLon + bbox.maxLon) / 2;
     const centerLat = (bbox.minLat + bbox.maxLat) / 2;
-    const pad = 0.003;
     const clipped = request.coverage === "viewport";
-    const padded = {
-        minLon: bbox.minLon - pad, maxLon: bbox.maxLon + pad,
-        minLat: bbox.minLat - pad, maxLat: bbox.maxLat + pad,
-    };
-    const cellIds = clipped
-        ? h3.polygonToCellsExperimental(bboxToGeoJsonPolygon(bbox).coordinates, res,
-            h3.POLYGON_TO_CELLS_FLAGS.containmentOverlapping, true)
-        : h3idsForBbox(padded, res);
+    const cellIds = selectTiles(bbox, res, clipped);
     const tiles = cellIds.map(id => {
         const [lat, lon] = h3.cellToLatLng(id);
         return { id, distance: (lon - centerLon) ** 2 + (lat - centerLat) ** 2 };
@@ -148,7 +105,7 @@ async function streamTiles(ws, request, signal) {
 
     for (const tile of tiles) {
         if (signal.aborted) return;
-        const file = tileFile(layer, res, tile.id);
+        const file = path.join(directory, `${tile.id}.ndjson`);
         if (fs.existsSync(file)) {
             for await (const feature of readNdjsonTile(file)) {
                 if (signal.aborted) return;
@@ -195,6 +152,11 @@ wss.on("connection", ws => {
             return;
         }
         if (current) return;
+
+        if (!Object.hasOwn(cities, request.city ?? "seattle")) {
+            ws.send(JSON.stringify({ type: "error", message: "Unknown city" }));
+            return;
+        }
 
         const bounds = request.bbox;
         if (!bounds || ![bounds.minLon, bounds.maxLon, bounds.minLat, bounds.maxLat].every(Number.isFinite)) {

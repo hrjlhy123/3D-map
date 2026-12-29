@@ -2,6 +2,7 @@ import { FacadeIndex, createFacadeRenderer } from "./facades.js";
 import { ShadowCasters, createShadowLayout, createBuildingShadows } from "./building-shadows.js";
 import { createAdaptiveQuality } from "./adaptive-quality.js";
 import { createGraphicsSettings } from "./graphics-settings.js?v=2";
+import { cities, cityId, studyBounds, viewBounds } from "./cities.js";
 import { BuildingDrawRanges } from "./building-draw-ranges.js";
 import { createGround } from "./ground.js";
 import { createPavement } from "./pavement.js";
@@ -11,6 +12,11 @@ import { mat4, vec3 } from "../node_modules/gl-matrix/esm/index.js";
 const QUALITY_NAMES = ["Performance", "Low", "Balanced", "High"];
 const RESOLUTION_DPR = [.64, .82, 1.1, 2];
 const PIXEL_BUDGETS = [450_000, 850_000, 1_450_000, 3_100_000];
+const params = new URLSearchParams(location.search);
+const selectedCity = cityId(params.get("city"));
+const city = cities[selectedCity];
+const study = selectedCity !== "seattle" || params.get("dataset") === "study";
+const loadingMessage = `Loading ${city.name.split(",")[0]} buildings…`;
 
 function graphicsProfile(preferences, autoLevel) {
     const level = preferences.mode === "manual" ? preferences.preset : autoLevel;
@@ -530,7 +536,7 @@ async function initializeMap(reportStatus) {
                 if (Number.isFinite(msg.tiles) && msg.tiles > 0 && Number.isFinite(msg.tilesProcessed)) {
                     streamFraction = Math.min(1, Math.max(0, msg.tilesProcessed / msg.tiles));
                 }
-                reportStatus("loading", "Loading Seattle buildings…", streamFraction);
+                reportStatus("loading", loadingMessage, streamFraction);
                 return;
             }
 
@@ -1103,8 +1109,7 @@ async function initializeMap(reportStatus) {
                 };
             }
             let center
-            const lon0 = -122.29499816894531;
-            const lat0 = 47.575477600097656;
+            const [lon0, lat0] = city.center;
 
             window.centerECEF = lonLatHeightToECEF(lon0, lat0, 0);
             window.enuFrame = makeENUFrame(lon0, lat0, 0);
@@ -1116,28 +1121,9 @@ async function initializeMap(reportStatus) {
 
             // Calculate the bbox
             {
-                const halfHeightWorld = Math.tan(fov / 2) * dist;
-                const halfWidthWorld = halfHeightWorld * aspect;
-
-                const latRef = centerLat ?? lat0;
-                const metersPerDegLat = 111132.92
-                    - 559.82 * Math.cos(2 * latRef * Math.PI / 180)
-                    + 1.175 * Math.cos(4 * latRef * Math.PI / 180);
-
-                const metersPerDegLon = 111412.84 * Math.cos(latRef * Math.PI / 180)
-                    - 93.5 * Math.cos(3 * latRef * Math.PI / 180);
-
-                const halfLon = halfWidthWorld / metersPerDegLon;
-                const halfLat = halfHeightWorld / metersPerDegLat;
-
-                const SAFETY = 1.0;
-
-                bbox = {
-                    minLon: lon0 - halfLon * SAFETY,
-                    maxLon: lon0 + halfLon * SAFETY,
-                    minLat: lat0 - halfLat * SAFETY,
-                    maxLat: lat0 + halfLat * SAFETY,
-                };
+                // A common, bounded load keeps dense cities within the GPU buffer
+                // limit. The original Seattle entry still uses the canvas aspect.
+                bbox = study ? studyBounds(city) : viewBounds(city.center, dist, aspect, fov);
 
                 window.currentMapBbox = { ...bbox };
 
@@ -2594,10 +2580,13 @@ async function initializeMap(reportStatus) {
 
     function startStream() {
         if (gpuFailed || streamFailed) return;
-        reportStatus("loading", "Loading Seattle buildings…");
+        reportStatus("loading", loadingMessage);
         monitorStream();
         ws.send(JSON.stringify({
             type: "start",
+            city: selectedCity,
+            dataset: params.get("dataset"),
+            coverage: study && params.get("coverage") !== "classic" ? "viewport" : undefined,
             bbox,
             layer: "gis_osm_buildings_a_free_1",
             res: 7,

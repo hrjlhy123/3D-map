@@ -6,7 +6,7 @@
 
 GeoEstate AI is a browser-based 3D geographic information system that combines city-scale building visualization, real-time WebSocket streaming, WebGPU rendering, synchronized real-estate analytics, and an OpenAI-powered retrieval-augmented generation (RAG) assistant in one interface.
 
-The current prototype focuses on Seattle-area OpenStreetMap building data. Building geometry is organized into H3-indexed NDJSON tiles, tessellated with Earcut, streamed through WebSocket, incrementally uploaded to shared GPU buffers, and rendered in the browser with WebGPU.
+The map supports Seattle, Detroit, Phoenix, New York, Boston, Barcelona, and Tokyo. OpenStreetMap building footprints are organized into H3-indexed NDJSON tiles, tessellated with Earcut, streamed through WebSocket, and rendered with WebGPU. The dashboard uses simulated market data.
 
 The integrated assistant can analyze the current map state, retrieve project-specific knowledge from an OpenAI Vector Store, and optionally search current public web sources. It keeps live application data, synthetic dashboard data, locally retrieved documents, and public information clearly separated.
 
@@ -566,6 +566,40 @@ npm install express cors openai ws h3-js marked dompurify
 
 ---
 
+## Building data for seven cities
+
+The city selector works in both renderers. The default Seattle entry reads the original Washington tiles. Open `/?city=seattle&dataset=study` to use the matching Seattle snapshot, or `/?city=detroit` for Detroit. The other city IDs are `phoenix`, `new-york`, `boston`, `barcelona` and `tokyo`. Switching cities preserves the renderer and dataset query parameters.
+
+With the project dependencies installed, use Node.js 22.15+ and curl from the project root. The importer reads the building SHP and DBF members from dated Geofabrik ZIPs using HTTP byte ranges, verifies their CRCs and writes one GeoJSON feature per NDJSON line. It keeps polygon holes, multipart buildings, original attributes and the Seattle H3 r7 assignment by footprint bounding-box midpoint. It sorts each tile north to south, then west to east.
+
+```bash
+node tools/import-buildings.js detroit --snapshot 261228
+node tools/import-buildings.js all --snapshot 261228
+node tools/verify-buildings.js
+```
+
+The first command imports just Detroit. The second skips finished cities from that snapshot. Each city is staged separately before publication. Use a separate `TILE_ROOT` for a different snapshot. The importer deletes the downloaded member files after a successful import unless `--keep-cache` is set.
+
+All seven archives report OSM data as of 2026-12-28T21:21:02Z. Each study extract uses a 30 × 30 km window around the classic map anchor in `function/cities.js`. Buildings are included by bounding-box midpoint, so the samples can cross municipal and regional boundaries. Geofabrik's regional extract limits the available data. The report includes the number of 1 km grid cells containing a building midpoint. This measures the spatial distribution of the extract.
+
+| City | Geofabrik source | Building records | H3 tiles |
+| --- | --- | ---: | ---: |
+| Seattle | [Washington](https://download.geofabrik.de/north-america/us/washington.html) | 366,581 | 187 |
+| Detroit | [Michigan](https://download.geofabrik.de/north-america/us/michigan.html) | 359,157 | 133 |
+| Phoenix | [Arizona](https://download.geofabrik.de/north-america/us/arizona.html) | 373,691 | 174 |
+| New York | [New York](https://download.geofabrik.de/north-america/us/new-york.html) | 624,170 | 120 |
+| Boston | [Massachusetts](https://download.geofabrik.de/north-america/us/massachusetts.html) | 448,471 | 189 |
+| Barcelona | [Cataluña](https://download.geofabrik.de/europe/spain/cataluna.html) | 173,874 | 132 |
+| Tokyo | [Kantō](https://download.geofabrik.de/asia/japan/kanto.html) | 2,116,422 | 212 |
+
+The seven sets occupy about 1.73 GiB. Each city's `summary.json` records its source, bounds, feature counts and import errors. The verifier checks the tile assignments, file sizes and Earcut output, then writes `data_hex_tiles/cities/comparison.json`. It compares both tile selection strategies against a full scan of the local extract using the same footprint bounding-box overlap rule.
+
+The study view uses a fixed 16:9 request at 10,000 m and a 30° field of view, approximately 9.53 × 5.36 km. This keeps Tokyo within the renderer's GPU buffer limit. Its default query selects overlapping H3 cells and filters by footprint bounds. Add `&coverage=classic` to use the original padded cell-center selection with the same study bounds. Mystery streams a smaller region around the camera.
+
+The server reads `TILE_ROOT/cities/<city>/gis_osm_buildings_a_free_1/r7/<h3>.ndjson`. The original Seattle path is `TILE_ROOT/gis_osm_buildings_a_free_1/r7/`. The default root is `data_hex_tiles`. Git ignores these datasets. For deployment, generate the tiles on the server or transfer the `cities` directory to the server's tile root and restart the updated backend.
+
+Building data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License. The free shapefiles supply building footprints and selected attributes. Both renderers can generate illustrative heights and architectural features. [Geofabrik format description](https://download.geofabrik.de/osm-data-in-gis-formats-free.pdf)
+
 ## Local Development
 
 ### 1. Start both backend services
@@ -731,7 +765,7 @@ The 32 base wall patterns occupy 2.67 MiB including mipmaps. Balanced and High a
 
 ### Mystery renderer
 
-Choose **Mystery** in Graphics settings to open the separate WebGPU renderer. Switching between Mystery and Auto or Manual reloads the page so the active renderer owns the canvas and GPU device. Mystery starts around Seattle's Pike/Pine area. The walking button lowers the camera to street level, right-drag rotates the view, and Reset returns to the starting view.
+Choose **Mystery** in Graphics settings to open the separate WebGPU renderer. Switching between Mystery and Auto or Manual reloads the page so the active renderer owns the canvas and GPU device. Mystery starts near the selected city's street-view anchor. The walking button lowers the camera to street level, right-drag rotates the view, and Reset returns to the starting view.
 
 Mystery draws pavement, curbs, buildings, streetscape objects, and sky in WebGPU. It places imagined facades, interiors, street furniture and roadway details around the imported building footprints. A module worker requests a bounded viewport from the existing building WebSocket and replaces the region as the camera moves. Near the camera it generates trees with individual leaves and cars with shaped bodies and wheel arches. Lower-detail models cover the rest of the street.
 

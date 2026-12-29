@@ -1,8 +1,9 @@
 import { buildMysteryBuildings, prepareMysteryBuilding } from "./buildings.js";
 import { buildMysteryStreets } from "./streets.js";
+import { cityById, metersPerDegree } from "../cities.js";
 
-const origin = [-122.3204, 47.6145];
-const metres = [75_126, 111_180];
+let origin;
+let metres;
 const regionRadius = 1260;
 const buildingLimit = 22_000;
 const byteLimit = 96 * 1024 * 1024;
@@ -35,6 +36,8 @@ function stop() {
 function start(next) {
     stop();
     request = next;
+    origin = cityById(next.city).mysteryOrigin;
+    metres = next.city === "seattle" ? [75_126, 111_180] : metersPerDegree(origin[1]);
     generation = next.generation;
     buildings = [];
     seen = new Set();
@@ -59,7 +62,8 @@ function start(next) {
     };
     waitForData();
     stream.onopen = () => stream.send(JSON.stringify({
-        type: "start", bbox, layer: "gis_osm_buildings_a_free_1", res: 7, coverage: "viewport",
+        type: "start", city: next.city, dataset: next.dataset, bbox,
+        layer: "gis_osm_buildings_a_free_1", res: 7, coverage: "viewport",
     }));
     stream.onerror = fail;
     stream.onclose = fail;
