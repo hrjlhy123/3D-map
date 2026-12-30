@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-12-30T04:27:54.821Z",
+  "archiveHash": "9fe082f9632ace02c7307bde39bdb1e978b5ce27300098aa86e113364166f861",
+  "archiveUnchanged": true,
+  "files": 453,
+  "overlay": 19,
+  "sourceDifferences": [
+    "function/map-entry.js",
+    "function/map.js",
+    "css/style.css",
+    "index.html"
+  ],
+  "dataFiles": 1311,
+  "dataDifferences": [],
+  "rawHash": "3e4444b99856ce92d6874c3d91b98fcdb5dfd2cafd99af4898c7219485eee39b"
+}

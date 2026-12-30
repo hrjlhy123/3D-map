@@ -1,0 +1,1486 @@
+{
+  "date": "2026-12-30T04:20:39.501Z",
+  "viewport": [
+    1440,
+    900
+  ],
+  "checks": [
+    {
+      "check": "Default reconstruction requests",
+      "value": []
+    },
+    {
+      "check": "Seattle",
+      "value": {
+        "inventory": 6051,
+        "uploads": 1,
+        "clockWrites": 1,
+        "draws": 4,
+        "roadSegments": 38757,
+        "outlineSegments": 51211
+      }
+    },
+    {
+      "check": "Finished",
+      "value": {
+        "city": "seattle",
+        "extent": "2520",
+        "method": "original",
+        "duration": 653,
+        "total": 6051,
+        "eligible": 6051,
+        "unknown": 0,
+        "infeasible": 0,
+        "cost": 1812795182,
+        "day": 653,
+        "spent": 1812795182,
+        "completed": 6051,
+        "active": 0,
+        "uploads": 1
+      }
+    },
+    {
+      "check": "Rewind at day 75",
+      "value": {
+        "city": "seattle",
+        "extent": "2520",
+        "method": "original",
+        "duration": 653,
+        "total": 6051,
+        "eligible": 6051,
+        "unknown": 0,
+        "infeasible": 0,
+        "cost": 1812795182,
+        "day": 75,
+        "spent": 686588203.7779024,
+        "completed": 2138,
+        "active": 1474,
+        "uploads": 1
+      }
+    },
+    {
+      "check": "Playback paused at 90 d/s",
+      "value": 18.11699999892715
+    },
+    {
+      "check": "Map selection",
+      "value": "Original Construction · Days 33–65 · $165,931.00"
+    },
+    {
+      "check": "Method",
+      "value": {
+        "city": "seattle",
+        "extent": "2520",
+        "method": "standard",
+        "duration": 581,
+        "total": 6051,
+        "eligible": 6051,
+        "unknown": 0,
+        "infeasible": 0,
+        "cost": 1561018063,
+        "day": 0,
+        "spent": 0,
+        "completed": 0,
+        "active": 0,
+        "uploads": 2
+      }
+    },
+    {
+      "check": "Method",
+      "value": {
+        "city": "seattle",
+        "extent": "2520",
+        "method": "prefab",
+        "duration": 483,
+        "total": 6051,
+        "eligible": 572,
+        "unknown": 5479,
+        "infeasible": 0,
+        "cost": 229059452,
+        "day": 0,
+        "spent": 0,
+        "completed": 0,
+        "active": 0,
+        "uploads": 3
+      }
+    },
+    {
+      "check": "Method",
+      "value": {
+        "city": "seattle",
+        "extent": "2520",
+        "method": "modular",
+        "duration": 190,
+        "total": 6051,
+        "eligible": 515,
+        "unknown": 5479,
+        "infeasible": 57,
+        "cost": 138195542,
+        "day": 0,
+        "spent": 0,
+        "completed": 0,
+        "active": 0,
+        "uploads": 4
+      }
+    },
+    {
+      "check": "Method",
+      "value": {
+        "city": "seattle",
+        "extent": "2520",
+        "method": "printing",
+        "duration": 54,
+        "total": 6051,
+        "eligible": 508,
+        "unknown": 5479,
+        "infeasible": 64,
+        "cost": 93795147,
+        "day": 0,
+        "spent": 0,
+        "completed": 0,
+        "active": 0,
+        "uploads": 5
+      }
+    },
+    {
+      "check": "Method",
+      "value": {
+        "city": "seattle",
+        "extent": "2520",
+        "method": "hybrid",
+        "duration": 580,
+        "total": 6051,
+        "eligible": 6051,
+        "unknown": 0,
+        "infeasible": 0,
+        "cost": 1563224686,
+        "day": 0,
+        "spent": 0,
+        "completed": 0,
+        "active": 0,
+        "uploads": 6
+      }
+    },
+    {
+      "check": "Method",
+      "value": {
+        "city": "seattle",
+        "extent": "2520",
+        "method": "original",
+        "duration": 653,
+        "total": 6051,
+        "eligible": 6051,
+        "unknown": 0,
+        "infeasible": 0,
+        "cost": 1812795182,
+        "day": 0,
+        "spent": 0,
+        "completed": 0,
+        "active": 0,
+        "uploads": 7
+      }
+    },
+    {
+      "check": "Matched elapsed day",
+      "value": {
+        "day": 75,
+        "playing": false,
+        "stats": {
+          "total": 6051,
+          "eligible": 6051,
+          "unknown": 0,
+          "infeasible": 0,
+          "types": {
+            "house": 200,
+            "school": 5,
+            "apartments": 22,
+            "unknown": 5447,
+            "roof": 25,
+            "residential": 6,
+            "terrace": 12,
+            "detached": 275,
+            "commercial": 2,
+            "retail": 10,
+            "industrial": 2,
+            "garage": 23,
+            "church": 2,
+            "train_station": 2,
+            "semidetached_house": 3,
+            "garages": 10,
+            "shed": 1,
+            "allotment_house": 1,
+            "fire_station": 1,
+            "civic": 1,
+            "office": 1
+          },
+          "methods": {
+            "original": 6051
+          },
+          "completed": 2138,
+          "active": 1474,
+          "spent": 686588203.7779024,
+          "materials": {
+            "concrete": 198347.7034040456,
+            "steel": 17164.70510227317,
+            "other": 34329.41020454634
+          },
+          "skilled": 5646,
+          "helpers": 7287,
+          "equipment": 1600,
+          "factory": 0,
+          "skilledHours": 1907189.4558081303,
+          "helperHours": 2479346.292550566,
+          "equipmentDays": 118398
+        },
+        "comparison": {
+          "total": 6051,
+          "eligible": 6051,
+          "unknown": 0,
+          "infeasible": 0,
+          "types": {
+            "house": 200,
+            "school": 5,
+            "apartments": 22,
+            "unknown": 5447,
+            "roof": 25,
+            "residential": 6,
+            "terrace": 12,
+            "detached": 275,
+            "commercial": 2,
+            "retail": 10,
+            "industrial": 2,
+            "garage": 23,
+            "church": 2,
+            "train_station": 2,
+            "semidetached_house": 3,
+            "garages": 10,
+            "shed": 1,
+            "allotment_house": 1,
+            "fire_station": 1,
+            "civic": 1,
+            "office": 1
+          },
+          "methods": {
+            "standard": 6051
+          },
+          "completed": 2687,
+          "active": 1463,
+          "spent": 688817825.4320846,
+          "materials": {
+            "concrete": 222199.30877210436,
+            "steel": 18664.74193685673,
+            "other": 35551.88940353662
+          },
+          "skilled": 5630,
+          "helpers": 7238,
+          "equipment": 1600,
+          "factory": 0,
+          "skilledHours": 1777594.4701768348,
+          "helperHours": 2221993.087721039,
+          "equipmentDays": 118398
+        }
+      }
+    },
+    {
+      "check": "Recalculated at $25M/month, B at defaults",
+      "value": {
+        "city": "seattle",
+        "extent": "2520",
+        "method": "original",
+        "duration": 2449,
+        "total": 6051,
+        "eligible": 6051,
+        "unknown": 0,
+        "infeasible": 0,
+        "cost": 1812795182,
+        "day": 0,
+        "spent": 0,
+        "completed": 0,
+        "active": 0,
+        "uploads": 8
+      }
+    },
+    {
+      "check": "Imported json",
+      "value": {
+        "city": "seattle",
+        "extent": "2520",
+        "method": "imported",
+        "duration": 255,
+        "total": 6051,
+        "eligible": 2,
+        "unknown": 6049,
+        "infeasible": 0,
+        "cost": 1600000,
+        "day": 90,
+        "spent": 585384.6153846155,
+        "completed": 0,
+        "active": 2,
+        "uploads": 9
+      }
+    },
+    {
+      "check": "Imported csv",
+      "value": {
+        "city": "seattle",
+        "extent": "2520",
+        "method": "imported",
+        "duration": 255,
+        "total": 6051,
+        "eligible": 2,
+        "unknown": 6049,
+        "infeasible": 0,
+        "cost": 1600000,
+        "day": 90,
+        "spent": 585384.6153846155,
+        "completed": 0,
+        "active": 2,
+        "uploads": 10
+      }
+    },
+    {
+      "check": "Invalid plan rejected with prior schedule intact",
+      "value": "Invalid plan: schema version"
+    },
+    {
+      "check": "Small area",
+      "value": {
+        "city": "seattle",
+        "extent": "900",
+        "method": "original",
+        "duration": 390,
+        "total": 854,
+        "eligible": 854,
+        "unknown": 0,
+        "infeasible": 0,
+        "cost": 335562576,
+        "day": 0,
+        "spent": 0,
+        "completed": 0,
+        "active": 0,
+        "uploads": 1
+      }
+    },
+    {
+      "check": "City",
+      "value": {
+        "city": "detroit",
+        "extent": "900",
+        "method": "original",
+        "duration": 1200,
+        "total": 285,
+        "eligible": 285,
+        "unknown": 0,
+        "infeasible": 0,
+        "cost": 806482869,
+        "day": 1200,
+        "spent": 806482869,
+        "completed": 285,
+        "active": 0,
+        "uploads": 1
+      }
+    },
+    {
+      "check": "City",
+      "value": {
+        "city": "phoenix",
+        "extent": "900",
+        "method": "original",
+        "duration": 628,
+        "total": 192,
+        "eligible": 192,
+        "unknown": 0,
+        "infeasible": 0,
+        "cost": 749246197,
+        "day": 628,
+        "spent": 749246197,
+        "completed": 192,
+        "active": 0,
+        "uploads": 1
+      }
+    },
+    {
+      "check": "City",
+      "value": {
+        "city": "new-york",
+        "extent": "900",
+        "method": "original",
+        "duration": 682,
+        "total": 710,
+        "eligible": 710,
+        "unknown": 0,
+        "infeasible": 0,
+        "cost": 1042013547,
+        "day": 682,
+        "spent": 1042013547,
+        "completed": 710,
+        "active": 0,
+        "uploads": 1
+      }
+    },
+    {
+      "check": "City",
+      "value": {
+        "city": "boston",
+        "extent": "900",
+        "method": "original",
+        "duration": 361,
+        "total": 562,
+        "eligible": 562,
+        "unknown": 0,
+        "infeasible": 0,
+        "cost": 658881387,
+        "day": 361,
+        "spent": 658881387,
+        "completed": 562,
+        "active": 0,
+        "uploads": 1
+      }
+    },
+    {
+      "check": "City",
+      "value": {
+        "city": "barcelona",
+        "extent": "900",
+        "method": "original",
+        "duration": 262,
+        "total": 1138,
+        "eligible": 1138,
+        "unknown": 0,
+        "infeasible": 0,
+        "cost": 893718563,
+        "day": 262,
+        "spent": 893718563,
+        "completed": 1138,
+        "active": 0,
+        "uploads": 1
+      }
+    },
+    {
+      "check": "City",
+      "value": {
+        "city": "tokyo",
+        "extent": "900",
+        "method": "original",
+        "duration": 388,
+        "total": 1384,
+        "eligible": 1384,
+        "unknown": 0,
+        "infeasible": 0,
+        "cost": 629860106,
+        "day": 388,
+        "spent": 629860106,
+        "completed": 1384,
+        "active": 0,
+        "uploads": 1
+      }
+    },
+    {
+      "check": "Tokyo study",
+      "value": {
+        "city": "tokyo",
+        "extent": "study",
+        "method": "original",
+        "duration": 4147,
+        "total": 146589,
+        "eligible": 146589,
+        "unknown": 0,
+        "infeasible": 0,
+        "cost": 32732235463,
+        "day": 0,
+        "spent": 0,
+        "completed": 0,
+        "active": 0,
+        "uploads": 1
+      }
+    },
+    {
+      "check": "Tokyo playback rAF and submitted render passes",
+      "value": {
+        "p50Ms": 16.69999999999891,
+        "p95Ms": 16.899999999999636,
+        "elapsedMs": 1499.800000000001,
+        "intervals": 90,
+        "draws": 90,
+        "dayWrites": 90,
+        "planUploads": 0
+      }
+    },
+    {
+      "check": "Tokyo final",
+      "value": {
+        "city": "tokyo",
+        "extent": "study",
+        "method": "original",
+        "duration": 4147,
+        "total": 146589,
+        "eligible": 146589,
+        "unknown": 0,
+        "infeasible": 0,
+        "cost": 32732235463,
+        "day": 4147,
+        "spent": 32732235463,
+        "completed": 146589,
+        "active": 0,
+        "uploads": 1
+      }
+    },
+    {
+      "check": "Parent state restored after exit",
+      "value": {
+        "zoom": 1117.9227062631278,
+        "selected": "228722903",
+        "city": "seattle",
+        "ready": "ready"
+      }
+    },
+    {
+      "check": "Normal camera reset and AI drawer",
+      "value": true
+    },
+    {
+      "check": "Mystery entry, exit, and no reconstruction requests before activation",
+      "value": true
+    }
+  ],
+  "shots": [
+    "entry",
+    "start",
+    "active",
+    "complete",
+    "compare",
+    "details",
+    "limits",
+    "tokyo"
+  ],
+  "dir": "tools/reconstruction-results/simulation-36o632",
+  "browser": "Chrome/159.0.8154.113",
+  "args": [
+    "--headless=new",
+    "--use-angle=d3d11",
+    "--disable-gpu-sandbox",
+    "--no-sandbox",
+    "--enable-unsafe-webgpu",
+    "--ignore-gpu-blocklist",
+    "--enable-webgpu-developer-features",
+    "--disable-background-networking",
+    "--no-first-run",
+    "--remote-debugging-port=0",
+    "--window-size=1440,900",
+    "about:blank"
+  ],
+  "errors": [],
+  "frames": [
+    {
+      "ms": 7633.4,
+      "day": 1474.3819999978543,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 18,
+      "draws": 137,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 7650.2,
+      "day": 1475.8939999978543,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 19,
+      "draws": 138,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 7666.7,
+      "day": 1477.3789999978542,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 20,
+      "draws": 139,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 7683.6,
+      "day": 1478.8999999978541,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 21,
+      "draws": 140,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 7700,
+      "day": 1480.375999997854,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 22,
+      "draws": 141,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 7716.8,
+      "day": 1481.887999997854,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 23,
+      "draws": 142,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 7733.3,
+      "day": 1483.3729999978539,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 24,
+      "draws": 143,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 7750.1,
+      "day": 1484.8849999978538,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 25,
+      "draws": 144,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 7766.8,
+      "day": 1486.3879999978537,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 26,
+      "draws": 145,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 7783.3,
+      "day": 1487.8729999978536,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 27,
+      "draws": 146,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 7800.2,
+      "day": 1489.3939999978536,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 28,
+      "draws": 147,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 7816.6,
+      "day": 1490.8699999978537,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 29,
+      "draws": 148,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 7833.4,
+      "day": 1492.3819999978537,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 30,
+      "draws": 149,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 7850,
+      "day": 1493.8759999978538,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 31,
+      "draws": 150,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 7866.7,
+      "day": 1495.3789999978537,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 32,
+      "draws": 151,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 7883.5,
+      "day": 1496.8909999978537,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 33,
+      "draws": 152,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 7900,
+      "day": 1498.3759999978536,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 34,
+      "draws": 153,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 7916.8,
+      "day": 1499.8879999978535,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 35,
+      "draws": 154,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 7933.3,
+      "day": 1501.3729999978534,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 36,
+      "draws": 155,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 7950,
+      "day": 1502.8759999978533,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 37,
+      "draws": 156,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 7966.7,
+      "day": 1504.3789999978533,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 38,
+      "draws": 157,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 7983.3,
+      "day": 1505.8729999978534,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 39,
+      "draws": 158,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8000,
+      "day": 1507.3759999978533,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 40,
+      "draws": 159,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8016.7,
+      "day": 1508.8789999978533,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 41,
+      "draws": 160,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8033.3,
+      "day": 1510.3729999978534,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 42,
+      "draws": 161,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8049.9,
+      "day": 1511.8669999978533,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 43,
+      "draws": 162,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8066.6,
+      "day": 1513.3699999978535,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 44,
+      "draws": 163,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8083.4,
+      "day": 1514.8819999978534,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 45,
+      "draws": 164,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8100,
+      "day": 1516.3759999978536,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 46,
+      "draws": 165,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8116.6,
+      "day": 1517.8699999978537,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 47,
+      "draws": 166,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8133.3,
+      "day": 1519.3729999978536,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 48,
+      "draws": 167,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8150,
+      "day": 1520.8759999978536,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 49,
+      "draws": 168,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8166.6,
+      "day": 1522.3699999978537,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 50,
+      "draws": 169,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8183.3,
+      "day": 1523.8729999978536,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 51,
+      "draws": 170,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8199.9,
+      "day": 1525.3669999978536,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 52,
+      "draws": 171,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8216.7,
+      "day": 1526.8789999978537,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 53,
+      "draws": 172,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8233.2,
+      "day": 1528.3639999978536,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 54,
+      "draws": 173,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8250,
+      "day": 1529.8759999978536,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 55,
+      "draws": 174,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8266.6,
+      "day": 1531.3699999978537,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 56,
+      "draws": 175,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8283.3,
+      "day": 1532.8729999978536,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 57,
+      "draws": 176,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8300,
+      "day": 1534.3759999978538,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 58,
+      "draws": 177,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8316.6,
+      "day": 1535.869999997854,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 59,
+      "draws": 178,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8333.3,
+      "day": 1537.3729999978539,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 60,
+      "draws": 179,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8349.9,
+      "day": 1538.866999997854,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 61,
+      "draws": 180,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8366.8,
+      "day": 1540.387999997854,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 62,
+      "draws": 181,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8383.3,
+      "day": 1541.8729999978539,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 63,
+      "draws": 182,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8400.5,
+      "day": 1543.4209999978539,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 64,
+      "draws": 183,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8416.5,
+      "day": 1544.860999997854,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 65,
+      "draws": 184,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8433.3,
+      "day": 1546.3729999978539,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 66,
+      "draws": 185,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8449.9,
+      "day": 1547.866999997854,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 67,
+      "draws": 186,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8466.9,
+      "day": 1549.396999997854,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 68,
+      "draws": 187,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8483.2,
+      "day": 1550.863999997854,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 69,
+      "draws": 188,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8499.9,
+      "day": 1552.366999997854,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 70,
+      "draws": 189,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8516.6,
+      "day": 1553.8699999978542,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 71,
+      "draws": 190,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8533.4,
+      "day": 1555.381999997854,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 72,
+      "draws": 191,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8549.9,
+      "day": 1556.866999997854,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 73,
+      "draws": 192,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8566.7,
+      "day": 1558.3789999978542,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 74,
+      "draws": 193,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8583.3,
+      "day": 1559.872999997854,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 75,
+      "draws": 194,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8600,
+      "day": 1561.3759999978543,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 76,
+      "draws": 195,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8616.6,
+      "day": 1562.8699999978544,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 77,
+      "draws": 196,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8633.4,
+      "day": 1564.3819999978543,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 78,
+      "draws": 197,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8649.9,
+      "day": 1565.8669999978542,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 79,
+      "draws": 198,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8666.7,
+      "day": 1567.3789999978544,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 80,
+      "draws": 199,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8683.2,
+      "day": 1568.8639999978543,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 81,
+      "draws": 200,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8700.1,
+      "day": 1570.3849999978543,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 82,
+      "draws": 201,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8716.5,
+      "day": 1571.8609999978542,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 83,
+      "draws": 202,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8733.3,
+      "day": 1573.372999997854,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 84,
+      "draws": 203,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8749.9,
+      "day": 1574.8669999978542,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 85,
+      "draws": 204,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8767.1,
+      "day": 1576.4149999978542,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 86,
+      "draws": 205,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8783.2,
+      "day": 1577.8639999978543,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 87,
+      "draws": 206,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8799.9,
+      "day": 1579.3669999978542,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 88,
+      "draws": 207,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8816.5,
+      "day": 1580.8609999978544,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 89,
+      "draws": 208,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8833.3,
+      "day": 1582.3729999978543,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 90,
+      "draws": 209,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8849.8,
+      "day": 1583.8579999978542,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 91,
+      "draws": 210,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8866.5,
+      "day": 1585.3609999978544,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 92,
+      "draws": 211,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8883.2,
+      "day": 1586.8639999978545,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 93,
+      "draws": 212,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8899.9,
+      "day": 1588.3669999978545,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 94,
+      "draws": 213,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8916.5,
+      "day": 1589.8609999978546,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 95,
+      "draws": 214,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8933.2,
+      "day": 1591.3639999978548,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 96,
+      "draws": 215,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8949.9,
+      "day": 1592.8669999978547,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 97,
+      "draws": 216,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8966.5,
+      "day": 1594.3609999978548,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 98,
+      "draws": 217,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8983.1,
+      "day": 1595.854999997855,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 99,
+      "draws": 218,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 8999.8,
+      "day": 1597.357999997855,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 100,
+      "draws": 219,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 9016.5,
+      "day": 1598.860999997855,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 101,
+      "draws": 220,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 9033.1,
+      "day": 1600.3549999978552,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 102,
+      "draws": 221,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 9049.8,
+      "day": 1601.8579999978551,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 103,
+      "draws": 222,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 9066.5,
+      "day": 1603.3609999978553,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 104,
+      "draws": 223,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 9083.1,
+      "day": 1604.8549999978554,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 105,
+      "draws": 224,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 9099.9,
+      "day": 1606.3669999978554,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 106,
+      "draws": 225,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 9116.5,
+      "day": 1607.8609999978555,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 107,
+      "draws": 226,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    },
+    {
+      "ms": 9133.2,
+      "day": 1609.3639999978557,
+      "inventory": 146589,
+      "uploads": 1,
+      "clockWrites": 108,
+      "draws": 227,
+      "roadSegments": 72431,
+      "outlineSegments": 0
+    }
+  ],
+  "passed": true
+}

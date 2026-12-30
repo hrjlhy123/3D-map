@@ -1,0 +1,12 @@
+{
+  "city": "seattle",
+  "processed": "5,646",
+  "camera": {
+    "minLon": -122.3371718233368,
+    "minLat": 47.60316702644361,
+    "maxLon": -122.30362817666321,
+    "maxLat": 47.62583297355639
+  },
+  "errors": [],
+  "logHidden": true
+}

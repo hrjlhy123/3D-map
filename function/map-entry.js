@@ -19,6 +19,27 @@ document.getElementById("map").setAttribute("aria-label", `${city.name} building
 document.getElementById("building").setAttribute("aria-label",
     `${city.name} 3D map. Drag to pan, scroll or pinch to zoom, and select a building.`);
 
+const host = window.frameElement;
+if (host?.dataset.reconstruction && host.exitSimulation) {
+    const { mount } = await import("./reconstruction/app.js");
+    window.cityReconstruction = await mount({ host, city: selectedCity, cities });
+} else {
+    document.getElementById("researchMode").addEventListener("click", async event => {
+        const button = event.currentTarget;
+        button.disabled = true;
+        try {
+            const { launch } = await import("./reconstruction/launch.js");
+            document.getElementById("graphicsDialog").close();
+            launch(selectedCity);
+        } catch (error) {
+            console.error(error);
+            button.querySelector("small").textContent = "Could not open simulation. Retry";
+        } finally {
+            button.disabled = false;
+        }
+    });
+}
+
 try {
     if (mystery) {
         const { createGraphicsSettings } = await import("./graphics-settings.js?v=2");
@@ -28,10 +49,10 @@ try {
         sky.load();
         document.getElementById("map").dataset.renderer = "mystery";
         const settings = createGraphicsSettings();
-        const { startMysteryMap } = await import("./mystery/map.js?v=3");
+        const { startMysteryMap } = await import("./mystery/map.js?v=5");
         await startMysteryMap({ settings, cityId: selectedCity, dataset });
     } else {
-        await import("./map.js?v=3");
+        await import("./map.js?v=7");
     }
 } catch (error) {
     console.error("Map startup failed:", error);

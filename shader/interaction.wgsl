@@ -8,7 +8,6 @@ struct Camera {
 
 struct VSIn {
     @location(0) pos: vec3<f32>,
-    @location(1) nrm: vec3<f32>,
     @location(2) id: u32,
 };
 

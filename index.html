@@ -6,7 +6,7 @@
         <title>GeoEstate AI | WebGPU 3D Real Estate Intelligence</title>
         <link rel="icon" type="image/png" href="./img/favicon.png">
         <link rel="stylesheet" href="./css/dashboard.css">
-        <link rel="stylesheet" href="./css/style.css?v=3">
+        <link rel="stylesheet" href="./css/style.css?v=4">
     </head>
     <body>
         <header class="toolbar">
@@ -173,6 +173,7 @@
                         <dt>Indices</dt><dd data-stat="index">–</dd>
                     </dl>
                     <p id="mapPerformanceContext" hidden></p>
+                    <button id="downloadStreamLog" hidden type="button">Export stream log</button>
                 </details>
                 <a class="attribution" href="https://www.openstreetmap.org/copyright"
                     target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
@@ -221,6 +222,10 @@
                     <div class="mystery-options" data-mystery-options></div>
                     <p>Use the walking icon for street view. Drag to pan or right-drag to look around.</p>
                 </section>
+                <button type="button" id="researchMode" aria-haspopup="dialog">
+                    <span>Research Mode<small>City Reconstruction Simulation</small></span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                </button>
                 <footer>
                     <button id="graphicsReset" type="button" hidden>Use preset defaults</button>
                     <button class="graphics-done">Done</button>
@@ -228,7 +233,7 @@
             </form>
         </dialog>
         <script src="./node_modules/chart.js/dist/chart.umd.js"></script>
-        <script type="module" src="./function/map-entry.js?v=3"></script>
+        <script type="module" src="./function/map-entry.js?v=6"></script>
         <script type="module" src="./function/dashboard.js"></script>
         <script type="module" src="./function/interface.js"></script>
     </body>

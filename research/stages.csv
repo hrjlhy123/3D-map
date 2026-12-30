@@ -1,0 +1,8 @@
+city,query,expected,selected,missingQuery,extraQuery,received,uploaded,submitted,visibleWebGPU,visibleThree,records
+seattle,center,6051,6051,0,0,6051,6051,2624,1583,1583,open/seattle-three.json.gz
+detroit,center,849,849,0,0,849,849,604,426,426,open/detroit-three.json.gz
+phoenix,center,2701,2701,0,0,2701,2701,704,326,326,open/phoenix-three.json.gz
+new-york,center,4699,4699,0,0,4699,4699,1901,1323,1323,open/new-york-three.json.gz
+boston,center,3983,3983,0,0,3983,3983,2060,1349,1349,open/boston-three.json.gz
+barcelona,center,9286,9288,0,2,9288,9288,3586,1905,1905,open/barcelona-three.json.gz
+tokyo,center,13590,13590,0,0,13590,13590,3264,2359,2359,open/tokyo-three.json.gz

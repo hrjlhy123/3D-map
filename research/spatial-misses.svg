@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="910" height="410"><rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial,sans-serif" fill="#19354c" font-size="16">
+<text x="22" y="35" font-size="22">Missed building records across 70 local windows</text>
+<text x="22" y="65" font-size="14">Closed polygon intersection reference · repeated hits counted per window · linear scale</text>
+<text x="20" y="105">center-7</text>
+<rect x="180" y="90" width="500" height="20" fill="#217a96"/>
+<text x="690" y="105">63,604</text>
+<text x="20" y="145">overlap-7</text>
+<rect x="180" y="130" width="0" height="20" fill="#217a96"/>
+<text x="190" y="145">0</text>
+<text x="20" y="185">envelope-7</text>
+<rect x="180" y="170" width="0" height="20" fill="#217a96"/>
+<text x="190" y="185">0</text>
+<text x="20" y="225">strtree-7</text>
+<rect x="180" y="210" width="0" height="20" fill="#217a96"/>
+<text x="190" y="225">0</text>
+<text x="20" y="265">center-8</text>
+<rect x="180" y="250" width="43.44852524998428" height="20" fill="#217a96"/>
+<text x="233.44852524998427" y="265">5,527</text>
+<text x="20" y="305">overlap-8</text>
+<rect x="180" y="290" width="0.01572228161750833" height="20" fill="#217a96"/>
+<text x="190.0157222816175" y="305">2</text>
+<text x="20" y="345">envelope-8</text>
+<rect x="180" y="330" width="0" height="20" fill="#217a96"/>
+<text x="190" y="345">0</text>
+</g></svg>

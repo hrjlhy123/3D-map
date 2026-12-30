@@ -1,0 +1,8 @@
+city,snapshot,records,occupied1kmCells,cellFraction,groundTruthCoverage,reference
+seattle,2026-12-28T21:21:02Z,366581,689,0.7655555555555555,NA,spatial/seattle.json.gz
+detroit,2026-12-28T21:21:02Z,359157,567,0.63,NA,spatial/detroit.json.gz
+phoenix,2026-12-28T21:21:02Z,373691,847,0.9411111111111111,NA,spatial/phoenix.json.gz
+new-york,2026-12-28T21:21:02Z,624170,493,0.5477777777777778,NA,spatial/new-york.json.gz
+boston,2026-12-28T21:21:02Z,448471,762,0.8466666666666667,NA,spatial/boston.json.gz
+barcelona,2026-12-28T21:21:02Z,173874,544,0.6044444444444445,NA,spatial/barcelona.json.gz
+tokyo,2026-12-28T21:21:02Z,2116422,855,0.95,NA,spatial/tokyo.json.gz

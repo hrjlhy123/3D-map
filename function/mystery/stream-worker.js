@@ -17,6 +17,9 @@ let payloadBytes = 0;
 let seen = new Set();
 let request;
 let timer;
+let metrics;
+let matched;
+let started;
 
 const project = (lon, lat) => [(lon - origin[0]) * metres[0], (lat - origin[1]) * metres[1]];
 const unproject = (x, y) => [origin[0] + x / metres[0], origin[1] + y / metres[1]];
@@ -36,6 +39,9 @@ function stop() {
 function start(next) {
     stop();
     request = next;
+    started = performance.now();
+    metrics = next.options?.trace ? { batches: [], receivedIds: [], uploadedIds: [], decodeMs: 0, meshMs: 0 } : null;
+    matched = null;
     origin = cityById(next.city).mysteryOrigin;
     metres = next.city === "seattle" ? [75_126, 111_180] : metersPerDegree(origin[1]);
     generation = next.generation;
@@ -48,7 +54,12 @@ function start(next) {
     const [minLon, minLat] = unproject(x - regionRadius, y - regionRadius);
     const [maxLon, maxLat] = unproject(x + regionRadius, y + regionRadius);
     const bbox = { minLon, minLat, maxLon, maxLat };
-    send("region", { bbox });
+    const query = {
+        type: "start", city: next.city, dataset: next.dataset, bbox,
+        layer: "gis_osm_buildings_a_free_1", res: 7, coverage: "viewport",
+        ...next.options,
+    };
+    send("region", { bbox, query });
     const stream = new WebSocket(next.url);
     socket = stream;
     const fail = () => {
@@ -61,25 +72,33 @@ function start(next) {
         timer = setTimeout(fail, 25_000);
     };
     waitForData();
-    stream.onopen = () => stream.send(JSON.stringify({
-        type: "start", city: next.city, dataset: next.dataset, bbox,
-        layer: "gis_osm_buildings_a_free_1", res: 7, coverage: "viewport",
-    }));
+    stream.onopen = () => stream.send(JSON.stringify(query));
     stream.onerror = fail;
     stream.onclose = fail;
     stream.onmessage = ({ data }) => {
         if (socket !== stream) return;
         waitForData();
         try {
+            const arrivalMs = performance.now() - started;
             const event = JSON.parse(data);
             if (event.type === "error") {
                 fail();
             } else if (event.type === "status" && event.message === "completed") {
+                matched = event.metrics;
                 finish();
             } else if (event.type === "batch" && Array.isArray(event.features)) {
                 received += event.features.length;
-                payloadBytes += encoder.encode(data).byteLength;
+                const decodeMs = metrics && performance.now() - started - arrivalMs;
+                const bytes = encoder.encode(data).byteLength;
+                payloadBytes += bytes;
+                if (metrics) {
+                    metrics.decodeMs += decodeMs;
+                    metrics.batches.push({ arrivalMs, count: event.features.length, bytes, decodeMs });
+                    for (const feature of event.features) metrics.receivedIds.push(feature.id?.osm ?? null);
+                }
+                const before = performance.now();
                 append(event.features);
+                if (metrics) metrics.meshMs += performance.now() - before;
             }
         } catch (error) {
             console.error("Mystery building stream:", error);
@@ -88,9 +107,15 @@ function start(next) {
     };
 }
 
-function finish() {
+function finish(limit = null) {
     stop();
-    send("complete", { received, count: buildings.length, payloadBytes });
+    if (metrics) {
+        metrics.server = matched;
+        metrics.limit = limit;
+        metrics.streamEndMs = performance.now() - started;
+        metrics.uploadedIds = buildings.map(building => building.id?.osm ?? null);
+    }
+    send("complete", { received, count: buildings.length, payloadBytes, metrics });
 }
 
 function append(features) {
@@ -116,14 +141,15 @@ function append(features) {
     const { vertices, indices } = buildMysteryBuildings(batch);
     const size = vertices.byteLength + indices.byteLength;
     if (bytes + size > byteLimit) {
-        finish();
+        finish("96 MiB");
         return;
     }
     bytes += size;
     for (const building of batch) buildings.push(building);
-    send("mesh", { vertices, indices, bounds, received, count: buildings.length },
+    send("mesh", { vertices, indices, bounds, received, count: buildings.length,
+        ids: metrics ? batch.map(building => building.id?.osm ?? null) : undefined },
         [vertices.buffer, indices.buffer]);
-    if (buildings.length >= buildingLimit) finish();
+    if (buildings.length >= buildingLimit) finish("22000 buildings");
 }
 
 function details({ x, y, revision, nearProps }) {

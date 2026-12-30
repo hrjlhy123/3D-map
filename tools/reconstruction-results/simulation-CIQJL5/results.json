@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-30T04:20:01.096Z",
+  "viewport": [
+    1440,
+    900
+  ],
+  "checks": [],
+  "shots": [
+    "error"
+  ],
+  "dir": "tools/reconstruction-results/simulation-CIQJL5",
+  "browser": "Chrome/159.0.8154.113",
+  "args": [
+    "--headless=new",
+    "--use-angle=d3d11",
+    "--disable-gpu-sandbox",
+    "--no-sandbox",
+    "--enable-unsafe-webgpu",
+    "--ignore-gpu-blocklist",
+    "--enable-webgpu-developer-features",
+    "--disable-background-networking",
+    "--no-first-run",
+    "--remote-debugging-port=0",
+    "--window-size=1440,900",
+    "about:blank"
+  ],
+  "errors": [],
+  "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert(normalState.selected)\n"
+}

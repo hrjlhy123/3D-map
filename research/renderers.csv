@@ -1,0 +1,8 @@
+"source","city","webgpu","three","onlyWebGPU","onlyThree","differingPixels","pixels","webgpuMs","threeMs"
+"open/barcelona-three.json.gz","barcelona","1905","1905","0","0","234","1598272","4.800000011920929","1.800000011920929"
+"open/boston-three.json.gz","boston","1349","1349","0","0","94","1598272","4.5999999940395355","1.0999999940395355"
+"open/detroit-three.json.gz","detroit","426","426","0","0","76","1598272","4.4000000059604645","1.0999999940395355"
+"open/new-york-three.json.gz","new-york","1323","1323","0","0","98","1598272","4.600000023841858","1.0999999940395355"
+"open/phoenix-three.json.gz","phoenix","326","326","0","0","6","1598272","3.899999976158142","0.9000000059604645"
+"open/seattle-three.json.gz","seattle","1583","1583","0","0","39","1598272","4","1"
+"open/tokyo-three.json.gz","tokyo","2359","2359","0","0","9","1598272","5.199999988079071","1.2000000178813934"

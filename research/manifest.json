@@ -1,0 +1,1699 @@
+{
+  "baseline": "b1ee981",
+  "snapshot": "261228",
+  "node": "v24.22.3",
+  "created": "2026-12-29T22:37:39.860Z",
+  "note": "Source hashes reflect the working tree at packaging, not a claim of an identical revision for all earlier runs.",
+  "sources": {
+    "function/adaptive-quality.js": {
+      "bytes": 3525,
+      "sha256": "bc30f64c226856094e6b7e9786bea45e672e08b294d309c8f62ee89d39a42a26"
+    },
+    "function/asphalt.js": {
+      "bytes": 9342,
+      "sha256": "13c345494341861f826b94cc22316cf569abef3eeafcfbd19eff9c20f930496c"
+    },
+    "function/backend.js": {
+      "bytes": 286,
+      "sha256": "6c2491e7e22112246c1ce0ad7538570ffc6ed5382b3953369f9f85dca1ce02f7"
+    },
+    "function/building-draw-ranges.js": {
+      "bytes": 5219,
+      "sha256": "3d3be95a62aba758f1effc7d9754870aac5fd7640d5af9552500c9a6bcca5428"
+    },
+    "function/building-shadows.js": {
+      "bytes": 9296,
+      "sha256": "4f036c6d6d4eeb3ed17d6b998a685be72ed02038a76344a5ba64a95045a928a6"
+    },
+    "function/chat.js": {
+      "bytes": 19411,
+      "sha256": "5f78421abdd659b63d252c591261d42dd01bd2a261653866272858d684aeb7ed"
+    },
+    "function/cities.js": {
+      "bytes": 1745,
+      "sha256": "7c447165783897efc222f5ea720f69573bad8cf9cd09d12962027c53a86cedab"
+    },
+    "function/dashboard.js": {
+      "bytes": 30641,
+      "sha256": "9a959cf68435c10db06254827e3b9c4f9ec9f5f66f94ec9c66d43e0dcb736290"
+    },
+    "function/facade-balconies.js": {
+      "bytes": 8055,
+      "sha256": "b9af2acbc4cd53a539dad594900dc539de5393d2bd497e2695064dcda3e24d62"
+    },
+    "function/facade-entries.js": {
+      "bytes": 7181,
+      "sha256": "3a0acfc14e304181bc87076251c28d1e29ccde06ba83e80ce91489287955133d"
+    },
+    "function/facade-materials.js": {
+      "bytes": 344,
+      "sha256": "887f48832fdd1f7d0b99b7efd6471175ddc8d229d3b593745f4e88278dd48fbd"
+    },
+    "function/facade-windows.js": {
+      "bytes": 6875,
+      "sha256": "f56dcb33670686bf1afc302aa02e1e6c21f8020377a91e42342d50af49638bcb"
+    },
+    "function/facades.js": {
+      "bytes": 19623,
+      "sha256": "f34cf6af7b03e3da7cdb16b6464ca9b2ff116bca61cdef8e26f17298f9c6b71e"
+    },
+    "function/geometry-upload.js": {
+      "bytes": 1686,
+      "sha256": "9752de58c6dd1745c3f165b1d3b94638e1b4e3e851d25f5f5d3e05c9c04e0bf5"
+    },
+    "function/graphics-settings.js": {
+      "bytes": 7329,
+      "sha256": "000d15752f7da402a7d6cbd893156b5a24cadc6a73d566cd0a4cc0f05609566a"
+    },
+    "function/ground.js": {
+      "bytes": 1318,
+      "sha256": "6205d0acf81e0f0b35c4ed67f93fe7556839a8994cd9287ffca2391f5966fe8d"
+    },
+    "function/interface.js": {
+      "bytes": 3093,
+      "sha256": "c31a934784d56b173fd4ba62cb2f4ec18375c8f3ab28683751283856af4036b6"
+    },
+    "function/map-entry.js": {
+      "bytes": 2058,
+      "sha256": "09790d290d6923f3ce5963452923ec5a84cbe5457806fc8297b40ca792ac579a"
+    },
+    "function/map.js": {
+      "bytes": 105652,
+      "sha256": "7e49a49d702d9dd96b26d30d5a7a8d3c4405338322c01bc3aa71bf2adcd59913"
+    },
+    "function/pavement-worker.js": {
+      "bytes": 208,
+      "sha256": "64c4c052f2ce241ed095a78526941a54b132ea898afe10944316d2a85dfff9cf"
+    },
+    "function/pavement.js": {
+      "bytes": 5768,
+      "sha256": "32604fa7f43b7da05c61dbdf15548c9bc39208ff88a1997c84366adb5d6ad2f6"
+    },
+    "function/paving-material.js": {
+      "bytes": 6088,
+      "sha256": "768cda09d271fe4ad5b52fcfff95e7a870fcf5a0f82f098d7c2a1915f3637cc9"
+    },
+    "function/rag_server.js": {
+      "bytes": 21109,
+      "sha256": "2557f3e7754e70f701286928a5e34c3e326f7f1c0d7d8996283e50634bbb2e06"
+    },
+    "function/road-mix.js": {
+      "bytes": 5502,
+      "sha256": "0f99551fba3cdc2141e540c0e8ca9c7d6200931ea160808f84dcbe2e81121f0b"
+    },
+    "function/road-patch.js": {
+      "bytes": 5584,
+      "sha256": "c2f3ea08942f51db8eb1d81a5afa6e04f1bbb7c8a4d6ffad9c13bf5eae2b100e"
+    },
+    "function/road-worker.js": {
+      "bytes": 479,
+      "sha256": "e0d8265a57d65babfa1b9ad905a590281df395c400906dd5c76e563880435d66"
+    },
+    "function/setback-mesh.js": {
+      "bytes": 9034,
+      "sha256": "967ce5e663157c42a854207d492310ad3cd5ac064ed68d368ffd9fd1808b6355"
+    },
+    "function/stream-log.js": {
+      "bytes": 3895,
+      "sha256": "58ba30f946fe85c413bed84a18aaef20ec81d7f83ecfcf24640b7241cf85bade"
+    },
+    "function/stream-options.js": {
+      "bytes": 1588,
+      "sha256": "eeee1c5f057d8160d39776ba73793f317e6acd63c27ba85750853996f1a4d40a"
+    },
+    "function/street-frontage.js": {
+      "bytes": 9160,
+      "sha256": "9dda6943650d4e036b9d9223e0c372789f2e974f70e70552192cc75a8b92d6c4"
+    },
+    "function/surface-maps.js": {
+      "bytes": 900,
+      "sha256": "ccf3ed4d534d9e3bb75e3585578fa0daf1107b214875f3f151316ecc1de46f0e"
+    },
+    "function/surface-worker.js": {
+      "bytes": 172,
+      "sha256": "928b7928b91f4b09424d553d92725a22068ad180c2eed859a9e1640e9352ae0b"
+    },
+    "function/surfaces.js": {
+      "bytes": 6226,
+      "sha256": "263111dd32f3aecca0d76b083d52d55b4adef20e84748ec48d1068e326300ab5"
+    },
+    "function/tessellate_geojson.js": {
+      "bytes": 11132,
+      "sha256": "21239def04974d8fed7e9e96efccd1d5f8d055702f66bff26d684ec4048bec9e"
+    },
+    "function/wall-tiles.js": {
+      "bytes": 7523,
+      "sha256": "0dfad8fa0c0cb326a2cf0fb33ece9b5845d1b4ba3d7ab72d1d48a1030947fb69"
+    },
+    "function/algorithm/earcut.js": {
+      "bytes": 2285,
+      "sha256": "c69630fed510557c63077511abfb1638152421e12db07244408e077842fb2d09"
+    },
+    "function/algorithm/footprint-reference.js": {
+      "bytes": 3859,
+      "sha256": "7718af9cf62b25977dd6fdf481be230b451de45631d802242c0106da6ea98a9a"
+    },
+    "function/algorithm/index-files.js": {
+      "bytes": 1338,
+      "sha256": "d39e920e673469dfca59c2b16b73bc907c874d5de1303e1b065a313f055b0ad2"
+    },
+    "function/algorithm/spatial-index.js": {
+      "bytes": 5470,
+      "sha256": "2291f6779d82cd69a39c79492aab05e12b53e72a6faa1a64e9709a2f1dc6bb0a"
+    },
+    "function/algorithm/tile-query.js": {
+      "bytes": 2045,
+      "sha256": "b6a44e964475a6ff60de5c4d1899668a7bea90aba8c3918ce47ba9d9da304924"
+    },
+    "function/algorithm/transform.js": {
+      "bytes": 1190,
+      "sha256": "033d76979e9624de5d5281879ea1d6d2a8b1b94f31ba10f58ec6f253dcf362b4"
+    },
+    "function/mystery/buildings.js": {
+      "bytes": 19248,
+      "sha256": "e7b601a24fd9fdf00810d519caac24bb16a0ad8225ba1f13faef0dbe59fd6616"
+    },
+    "function/mystery/clearcoat.wgsl": {
+      "bytes": 2046,
+      "sha256": "b837aaaf7cec7b722bb17e33e2417e15b8e3defbddde8a99c1f452ecf79e8082"
+    },
+    "function/mystery/environment.wgsl": {
+      "bytes": 15507,
+      "sha256": "5a20443fd97132188ef1b9c19d088398aed6282600d9e1598abd9c569fac5dd7"
+    },
+    "function/mystery/gpu-timings.js": {
+      "bytes": 2094,
+      "sha256": "d5644a670f8c2b1ae189636828dd16f394b48ed32668fff4f1b9151ca524bcdc"
+    },
+    "function/mystery/ibl.wgsl": {
+      "bytes": 2518,
+      "sha256": "d471bd8d2cec49b7fa3d94161f097eebac08f90f19244acc69c5ce0bef0eeb1c"
+    },
+    "function/mystery/lighting.wgsl": {
+      "bytes": 10042,
+      "sha256": "cdc2a473b3f2cb2809ae7d5f3876cbbd42e345f2800dcf9e392c44dc84b063e5"
+    },
+    "function/mystery/map.js": {
+      "bytes": 24705,
+      "sha256": "6147af6dd7d566f7966f4e7b52e6e2e2c5928143e33170c1eb721053a7c7ff28"
+    },
+    "function/mystery/materials.wgsl": {
+      "bytes": 16288,
+      "sha256": "dd8416b812174d358ee2798ba1199d7395144c76f20e2959a01b6f3306cb515f"
+    },
+    "function/mystery/post.wgsl": {
+      "bytes": 10630,
+      "sha256": "9e61da3de510d99b404376df356ac1bb7e60c831ebcf457f8c072dcacf465d6d"
+    },
+    "function/mystery/renderer.js": {
+      "bytes": 33732,
+      "sha256": "8c6b62b469fe5fd1a850d23f013654305beb360070931a3f6a1e454eec983e12"
+    },
+    "function/mystery/scene.wgsl": {
+      "bytes": 17796,
+      "sha256": "c025370d36ba9a5b36f4a8ed2a773821049a8b5a132a02311a639aa16b565175"
+    },
+    "function/mystery/screen.wgsl": {
+      "bytes": 4362,
+      "sha256": "803ecb0337ca5f649044101bef2448cf0dcfd5cce25f60b79dff3189a59081e3"
+    },
+    "function/mystery/shadow-cascades.js": {
+      "bytes": 2772,
+      "sha256": "4418baa6f587cd2008f053485a18b6a129aa2956be0edf692b3cb67dda9977cd"
+    },
+    "function/mystery/shadows.wgsl": {
+      "bytes": 6399,
+      "sha256": "5682b0912d0abc2515f43d6af5e68b2006c8424833740e210378a91edb585807"
+    },
+    "function/mystery/sky-hdr.js": {
+      "bytes": 1748,
+      "sha256": "b00a0cef1640940899270380c46982cf74fe7d482d89b4ac796f05990df1c599"
+    },
+    "function/mystery/ssgi.wgsl": {
+      "bytes": 3404,
+      "sha256": "14a0fbdaf239be226bac9991206be174110322829a9d13a461160bf2257a9ae1"
+    },
+    "function/mystery/ssr.wgsl": {
+      "bytes": 4450,
+      "sha256": "0241b9e0608f4611e4a0f5e1bcf32b63042c13be00fb6c1fb4a2ab2cc2101150"
+    },
+    "function/mystery/stream-worker.js": {
+      "bytes": 10119,
+      "sha256": "ed4d1ce85bb7912a322a6f1d675eeb7a34c4dc2582e8014267ae7a29c33cb066"
+    },
+    "function/mystery/streets.js": {
+      "bytes": 34895,
+      "sha256": "05cbf10c577bd0b77a3c05806d4a812b0d7bfb5fa2aa39d817a8d6d8410f2c23"
+    },
+    "function/mystery/temporal-aa.js": {
+      "bytes": 5244,
+      "sha256": "d130451ac10a9a33909c8d6afa3673596b538c61c46723f52986fc73c8c9bb62"
+    },
+    "function/mystery/temporal.wgsl": {
+      "bytes": 6428,
+      "sha256": "f84b109a565a21929f25e277923d38b06c85ef169842c7fe1ac99322e48134c6"
+    },
+    "tools/compare-renderers.js": {
+      "bytes": 7199,
+      "sha256": "1a4cd142b43e30abd0bde293a68f671ed61d2ca774a644e1ced89bb25060cacc"
+    },
+    "tools/geofabrik.js": {
+      "bytes": 5376,
+      "sha256": "e1c3c439a32a51728eb04a4cd21a448ebadd2d8e34beab88692a336bc6263d1c"
+    },
+    "tools/import-buildings.js": {
+      "bytes": 4644,
+      "sha256": "839da59f53544b737f4e309d11538a15e287d3820e2e18ff5e56ef94870fff79"
+    },
+    "tools/product-tasks.js": {
+      "bytes": 839,
+      "sha256": "8df0ddf032544dd395d66900e760fd9459832f48ed1ffb340c252571445daf6a"
+    },
+    "tools/replay-spatial.js": {
+      "bytes": 2771,
+      "sha256": "ad21ecf75b4b1b347a324afbedfe116f4f0b28fd0c9cf2de523e1c3b4e43afab"
+    },
+    "tools/research-manifest.js": {
+      "bytes": 3037,
+      "sha256": "11d0a7d2eea8c56ac51976270c08fe49f35285a836ec8d9ba09f57b6cd070fa5"
+    },
+    "tools/shapefile.js": {
+      "bytes": 5661,
+      "sha256": "50f5c97dcd0d582bb42fe4e4dcfd13d56255cf7e71debb8428054444e1486e1a"
+    },
+    "tools/spatial-report.js": {
+      "bytes": 3397,
+      "sha256": "507c7ab175200ab8e96d68c52346e4f9e9d5bc23e2aba887b9e17329175628c8"
+    },
+    "tools/spatial-verification.js": {
+      "bytes": 7803,
+      "sha256": "4f6fea14bafd684b97f3071601a7c6f11cbce60f1324d47302f70a9b6e1d1edd"
+    },
+    "tools/spatial-windows.js": {
+      "bytes": 1251,
+      "sha256": "3a94381dcc72247c4eefe881336a97143e6a0a230a178b74a5a2cb8acaebb7b9"
+    },
+    "tools/stream-benchmark.js": {
+      "bytes": 10503,
+      "sha256": "956523709fe167c988a1f147a56555adf0577ffd44a0d20715bcdfaae313cf02"
+    },
+    "tools/summarize-streams.js": {
+      "bytes": 7721,
+      "sha256": "af7df59e08eab4298f4a86243049610517d819a2835cb80090e887313f0ef79c"
+    },
+    "tools/verify-buildings.js": {
+      "bytes": 2967,
+      "sha256": "54e6eb9d8887a2ab06bcea73db09af446b1b47242ab71b140463d460ecf61452"
+    },
+    "test/adaptive-quality.test.js": {
+      "bytes": 3777,
+      "sha256": "632a7267025cb06bbebe18827e9c135a2728353319dafd4ed93aee6c0bdf1bd0"
+    },
+    "test/asphalt.test.js": {
+      "bytes": 3369,
+      "sha256": "7e6baaa537bafa3c3df6c41922638a9f09be81f0daee200c17d998cb66f59d13"
+    },
+    "test/building-draw-ranges.test.js": {
+      "bytes": 3141,
+      "sha256": "9337a91a76c0678aaaec40fbedd119a479f314bfca7cc2f085857a68adf7771b"
+    },
+    "test/facade-variants.test.js": {
+      "bytes": 4602,
+      "sha256": "ee842db14afa6fd32ded16a8dabb4f32405c788b1daed02e50c03726228679c1"
+    },
+    "test/facades.test.js": {
+      "bytes": 14451,
+      "sha256": "51762ca26528a44eeea2192f919b7748a70aa4c772b285446fdff543bb4e133f"
+    },
+    "test/ground.test.js": {
+      "bytes": 6141,
+      "sha256": "91a4cec9201d18da4bba3d36caf71b12664b51c7e6f65f558511b4aee3f63f65"
+    },
+    "test/paving-material.test.js": {
+      "bytes": 2916,
+      "sha256": "77b699c71734085666de6fd025e6d13ea19d1a99e191e9268dacd46b9dce4324"
+    },
+    "test/road-mix.test.js": {
+      "bytes": 2253,
+      "sha256": "d5723ee1fc0e496d15b52e73fe6617f632b073e65cdfe97218fd0619a05a7aab"
+    },
+    "test/room-layouts.png": {
+      "bytes": 529462,
+      "sha256": "07ac7524a34ec29b30c7ee6a5db123151335ae402af1678fecef8f82e0f2ffba"
+    },
+    "test/room-street.png": {
+      "bytes": 419986,
+      "sha256": "4a73b3143546452fd1881bd44b9419d3a64636735bac58071190c1b10c2ef4ec"
+    },
+    "test/setback-mesh.test.js": {
+      "bytes": 2701,
+      "sha256": "8a427998a8698930051d91329121b299716c55115585a87c67a311f154b59f05"
+    },
+    "test/shadow-quality.test.js": {
+      "bytes": 3272,
+      "sha256": "a53fa3aa788f2b835a30574308c11c251b385bdbb659bd56a454caf4b0e4f950"
+    },
+    "test/spatial-index.test.js": {
+      "bytes": 3088,
+      "sha256": "d7fb1cbcc6d53874ae253a5b80b9df5d19f971ba273d8c9ebbb675ad7a0f9037"
+    },
+    "test/stream-options.test.js": {
+      "bytes": 2642,
+      "sha256": "e2e3df7541b685c61d6e02e0ab3da36da24335a6e34081ccc2cfe075088b8773"
+    },
+    "test/stream-server.test.js": {
+      "bytes": 3158,
+      "sha256": "7bee81fb96da8d9a10dd378b2a311f01c7725e3dd5fa2ab24ec643b01969f8b0"
+    },
+    "test/street-frontage.test.js": {
+      "bytes": 4255,
+      "sha256": "ff571a4f4f985f69d2efb4bc1e68a89ef97cb3bc6995b4a7cf944dbbc9b5ba41"
+    },
+    "test/surfaces.test.js": {
+      "bytes": 5221,
+      "sha256": "8fbad38d205b72a7ec72f15a28508224bea804d56532e46b170aa959145310c5"
+    },
+    "test/test_earcut.js": {
+      "bytes": 1806,
+      "sha256": "55398f66feb5f68ba01e8400d493fbcd45eca0eae1f87a64bbcaf88aa9ad2703"
+    },
+    "test/wall-tiles.test.js": {
+      "bytes": 2180,
+      "sha256": "b40cc7e1ee8613ecbfc37f69eb0aeb9fe29a9644caeae1a14fa73e3e40febd08"
+    },
+    "shader/composite.wgsl": {
+      "bytes": 2004,
+      "sha256": "7d089f1720862ce6006a5e724b46e85e1d0072209f30a27d85fafd35fcfc5c59"
+    },
+    "shader/facade.wgsl": {
+      "bytes": 9314,
+      "sha256": "5d7f1cf9c01739ef62a98aa0a1e14404eb062e7cf60bef2d372f0309e1d779db"
+    },
+    "shader/fragment.wgsl": {
+      "bytes": 1796,
+      "sha256": "fb326b161d69c8977ba6b6e0408a581adecee694e5e53ba8f8d10aedf00649c7"
+    },
+    "shader/furniture.wgsl": {
+      "bytes": 7360,
+      "sha256": "10fbddadc26661c2cf9b69796e4d4dd6442ec4d5584d2388d7f68f669d42a6bd"
+    },
+    "shader/interaction.wgsl": {
+      "bytes": 745,
+      "sha256": "01a92290ba89a89d24b19c48e3e84bdbc4c47d751ddbab220a86ddd4046ed41e"
+    },
+    "shader/interiors.wgsl": {
+      "bytes": 14526,
+      "sha256": "88fd37171430602eac6627ed16b5906e68b79a7ce964fdf2b2f15e6f138e78f5"
+    },
+    "shader/pavement.wgsl": {
+      "bytes": 1796,
+      "sha256": "b037ec2afa9b65963100eb61b5e56c997173a0a963224ef270d74c88e784d27d"
+    },
+    "shader/paving-material.wgsl": {
+      "bytes": 4788,
+      "sha256": "011a87aa94d24e2eb83b07b2aab1af277c0478998dff7c33b52c01077025f4d3"
+    },
+    "shader/shadow-light.wgsl": {
+      "bytes": 3993,
+      "sha256": "96c660102d9f00d19b5ab08a746b9d4b64b5fae846bbdac24b8f5b673f3dfc18"
+    },
+    "shader/shadow.wgsl": {
+      "bytes": 1797,
+      "sha256": "c1b3e317f3ad07fad2bd9a46aa6fb84ede1d31fdc537d63a7629ff1da4fbb7e7"
+    },
+    "shader/vertex.wgsl": {
+      "bytes": 1125,
+      "sha256": "3d34573aab5fe318cd31580e274d65da2dea0e600a2be91d028388a7d97a99b6"
+    },
+    "shader/wall-detail.wgsl": {
+      "bytes": 1510,
+      "sha256": "593285474464aace191366af9ac5dcf0fb6bbd9ca65505466d220a50f76d5e10"
+    },
+    "shader/wall.wgsl": {
+      "bytes": 4352,
+      "sha256": "d65b726019ffe36a2ef6f07117474d58993f04ef58d4f12b3bbf0de42ad37e4a"
+    },
+    "css/chat.css": {
+      "bytes": 12609,
+      "sha256": "80fca44199a284440a482c41df82d3eefc5c7ec34614c33cae956f602776489e"
+    },
+    "css/dashboard.css": {
+      "bytes": 7066,
+      "sha256": "40114bdc1f1bcbbf1c7fb903f4f501c1e8f0c7182e584ecb56edeb35d0e8577a"
+    },
+    "css/style.css": {
+      "bytes": 20896,
+      "sha256": "89c37e5286b2960eb250dae88efd4dc78c40f276c60850946c1f1d936958ca0e"
+    },
+    "css/old/chat_old.css": {
+      "bytes": 2576,
+      "sha256": "580cf304f73c68dd86aadd7fade81716dde42510eee61a3fffa797b4f0a98175"
+    },
+    "index.html": {
+      "bytes": 12748,
+      "sha256": "e3f9cb298e35475d159fb65beb91e8bfd9be1d2387a48af3aab788677cc168b4"
+    },
+    "package.json": {
+      "bytes": 756,
+      "sha256": "0789fb54bc7e66c3bc9daa222a71782d81f7cf831bfd3291878b084d886fed95"
+    },
+    "package-lock.json": {
+      "bytes": 39776,
+      "sha256": "157790b2e87ba498cb4ef29a671135cc69ad552ff76ecab598cc8ab8f8335f3f"
+    }
+  },
+  "files": {
+    "research/chart-data.csv": {
+      "bytes": 10436,
+      "sha256": "4f518f46bb63549d09b33619f2361da63822b09475eb08309b743c555671cee9"
+    },
+    "research/products-tasks.csv": {
+      "bytes": 21124,
+      "sha256": "998812ddb7cc0c4dff40132a4317e18572a90a37c78b6f8cf2ecba8438604b19"
+    },
+    "research/products.md": {
+      "bytes": 4482,
+      "sha256": "9a418798922e011e8efdeaa1b03f117b88510345838e6c9ae0dee902d2a67db8"
+    },
+    "research/README.md": {
+      "bytes": 7849,
+      "sha256": "8322af4b88bee05bd38513dbb0b439d5256419f9b2724f2aec8879ab77dd7ff8"
+    },
+    "research/renderers.csv": {
+      "bytes": 896,
+      "sha256": "eac35a52f478d6cad8fb907de4dff2212286773f20e836d79d47ca94af273e68"
+    },
+    "research/spatial-chart-data.csv": {
+      "bytes": 35909,
+      "sha256": "0c57c0dcc98585934efbfeab622ea066ada9b87a55dfc60b695e9345e89e91df"
+    },
+    "research/spatial-misses.svg": {
+      "bytes": 1393,
+      "sha256": "be53ef757093d1506a2b626f8d928c8d1a824818327c5d408e890d1777263be3"
+    },
+    "research/spatial-replay.json": {
+      "bytes": 172439,
+      "sha256": "58ac75acea03e7bc7be7436e65aa08a646316a8ee6446df92c62fd22fe618271"
+    },
+    "research/spatial-summary.csv": {
+      "bytes": 165896,
+      "sha256": "513524a38a527d01b9ba9a76aa187d55d338de87ac29a747e7a6ab8de92e68e3"
+    },
+    "research/stream-times.svg": {
+      "bytes": 25478,
+      "sha256": "324e453c398b2dc227ce983659011fd6c33496500376baf4b4e40db063c83ae7"
+    },
+    "research/streams.csv": {
+      "bytes": 84467,
+      "sha256": "85d8ba24ad8ee10451177da8673ddb6101c0ac072463b4a97f3a16bccfb635ef"
+    },
+    "research/compat/seattle-default.json": {
+      "bytes": 240,
+      "sha256": "2f2a9f9d6f61b0391c11063be43c1faf6a526cf0b4493e2f8af06d4b206dff9b"
+    },
+    "research/compat/seattle-mystery.json": {
+      "bytes": 237,
+      "sha256": "3253499f88e7fad9e718792830bf976d22f285a04b0df632e09561f1b8643c26"
+    },
+    "research/full/barcelona-append-1024.json.gz": {
+      "bytes": 100308,
+      "sha256": "1789c6fff26d15169f1a01c5513f8da80abd5e63fa10ccdc9ce3e32fdcdf7d14"
+    },
+    "research/full/barcelona-append-128.json.gz": {
+      "bytes": 100724,
+      "sha256": "09ffe7428ab1948fd9c0f1ca7d08e55b771a8462b4b38e6ad702155aaff0a12a"
+    },
+    "research/full/barcelona-append-2048.json.gz": {
+      "bytes": 99066,
+      "sha256": "2b5117272525a6d21e379a4c0d3797e41a2bc830ae3b7ae2473c3aa18ba55206"
+    },
+    "research/full/barcelona-append-256.json.gz": {
+      "bytes": 100125,
+      "sha256": "8ba28c38ad11fa5fe5884ec98529a05ccd6f2461d9e80ae7a806e16e86938fca"
+    },
+    "research/full/barcelona-append-512.json.gz": {
+      "bytes": 100764,
+      "sha256": "82b3b1f2a98d6bb6a7843da1f9b2247b0408ffdd2df6f60551e0ef47354abeb1"
+    },
+    "research/full/barcelona-append-64.json.gz": {
+      "bytes": 101276,
+      "sha256": "6c6955cc26476073cda938479f97363f9d59d2aa035f5f60f29dbc21c941b157"
+    },
+    "research/full/barcelona-mystery.json.gz": {
+      "bytes": 107354,
+      "sha256": "60880fdbab6f9187d14bca47ec2bed99bd2338dc5136a09578b80bbc1337fcfd"
+    },
+    "research/full/barcelona-rewrite-1024.json.gz": {
+      "bytes": 100000,
+      "sha256": "52f2d172ca86f55e24d06c9927c00df6272c88d9efae04eac0652bb683b0d85c"
+    },
+    "research/full/barcelona-rewrite-128.json.gz": {
+      "bytes": 100974,
+      "sha256": "9fefb693664b355ee623a09d72e16faa96c4fa057ce661b6e1c8ab935490b172"
+    },
+    "research/full/barcelona-rewrite-2048.json.gz": {
+      "bytes": 99592,
+      "sha256": "894cdaf16c58b37fca18376f5ec845082fa2be572b8eea40c7fe28db805460bd"
+    },
+    "research/full/barcelona-rewrite-256.json.gz": {
+      "bytes": 100674,
+      "sha256": "4011464a75ed7e206f6dfc741c52b85c7ee980ba856757e88b8da4573283b270"
+    },
+    "research/full/barcelona-rewrite-512.json.gz": {
+      "bytes": 100164,
+      "sha256": "359ccad95ff9e12c67f67b2435f9c3574d7b8bf3e4771b8d33ffb4924b537688"
+    },
+    "research/full/barcelona-rewrite-64.json.gz": {
+      "bytes": 101516,
+      "sha256": "88b99be85b2fd558e2e389c0d98a99c5b6d83455008696b51f8a94a8fe68bc65"
+    },
+    "research/full/barcelona-scatter-1024.json.gz": {
+      "bytes": 99316,
+      "sha256": "a426c917e69bcf2f8f832beeab2c5ddcc52c5401a179363baa5127c9ea6803bf"
+    },
+    "research/full/barcelona-scatter-128.json.gz": {
+      "bytes": 100883,
+      "sha256": "a5b848dbf0b619600a1122c572c5b757c2365e36847b0789cd2f72e24735809b"
+    },
+    "research/full/barcelona-scatter-2048.json.gz": {
+      "bytes": 99238,
+      "sha256": "eaec7a3a6798e10b7d1a273f03d0ecdd0265211ccc7668c19ac689b1b5c044ea"
+    },
+    "research/full/barcelona-scatter-256.json.gz": {
+      "bytes": 100285,
+      "sha256": "827ae34fe44f3f230593b7113bf3564582a776a5f3bcba0245ca839c23cb48ac"
+    },
+    "research/full/barcelona-scatter-512.json.gz": {
+      "bytes": 99436,
+      "sha256": "28bf1b5122c86e218f52aa659b30f27d3f9a8cfbaf56d84fc3c07524e2a3c650"
+    },
+    "research/full/barcelona-scatter-64.json.gz": {
+      "bytes": 101459,
+      "sha256": "7b59c430cd03cae374c0b62243397c71a5b01c35690ae225db018b99883eed73"
+    },
+    "research/full/boston-append-1024.json.gz": {
+      "bytes": 46245,
+      "sha256": "5df43ab17a97092b9d0f7cf63f9ce3139ab6ede4302e90d903bcd74a551c88b3"
+    },
+    "research/full/boston-append-128.json.gz": {
+      "bytes": 47061,
+      "sha256": "c0cdae0c290fb7008d5029f27524b4f303465e1bed205443a7e3f5681381243f"
+    },
+    "research/full/boston-append-2048.json.gz": {
+      "bytes": 46227,
+      "sha256": "521cef8ca335324a180b89d0331ff6817caf51d5cb314957bcf9e21b60f1382b"
+    },
+    "research/full/boston-append-256.json.gz": {
+      "bytes": 46444,
+      "sha256": "f9236cc486656865a5bd20ae4bba1f9ec462374ebbe34b88fec31a3fd5e0d850"
+    },
+    "research/full/boston-append-512.json.gz": {
+      "bytes": 46381,
+      "sha256": "d481554e695609e7763306c4de7b26649486f078698bdcf74d8836ae0f18d8cd"
+    },
+    "research/full/boston-append-64.json.gz": {
+      "bytes": 47101,
+      "sha256": "6206975efbc28b76f082df402869cd4b8a06c3633518d50770ef580d0b5a2fee"
+    },
+    "research/full/boston-mystery.json.gz": {
+      "bytes": 49568,
+      "sha256": "7d165e7763320c067cb0981159f4542bdd5630aacf5cd270c8313833f5443569"
+    },
+    "research/full/boston-rewrite-1024.json.gz": {
+      "bytes": 46262,
+      "sha256": "c32db6b66722cc3fcc7a358f8464e439381894553bd3aabfd454d90715d8a811"
+    },
+    "research/full/boston-rewrite-128.json.gz": {
+      "bytes": 46963,
+      "sha256": "798906638889e540aed95fb01d1bbfa2f22171c49db6dd7be3afa52f4d8c6886"
+    },
+    "research/full/boston-rewrite-2048.json.gz": {
+      "bytes": 46260,
+      "sha256": "e35f820f8bf6d500c9ae28ebe87342522915fc1c6502e419209dbb46f85558e0"
+    },
+    "research/full/boston-rewrite-256.json.gz": {
+      "bytes": 46487,
+      "sha256": "e992cccfd1e4c7395673ae59d0e620b98f51c2ad804a9fe99b487a3c73d44676"
+    },
+    "research/full/boston-rewrite-512.json.gz": {
+      "bytes": 46380,
+      "sha256": "c723ba03b3bb06a7f6d227961d269211e02ba30ddbc65a468fea962f7d8feb65"
+    },
+    "research/full/boston-rewrite-64.json.gz": {
+      "bytes": 47015,
+      "sha256": "85d4310634161f7edfa1eca5ed70c7d7557116275f442a33cc2d7b36bf12ba0c"
+    },
+    "research/full/boston-scatter-1024.json.gz": {
+      "bytes": 46286,
+      "sha256": "9ebf4f4c85ebbc24951caa52cfa3563c44710480c1c3319b3162b07bede2e6c7"
+    },
+    "research/full/boston-scatter-128.json.gz": {
+      "bytes": 46907,
+      "sha256": "073db2ddf143430c7acb48cc9f28093ff3996f7b057f43116bdf05e6f516068c"
+    },
+    "research/full/boston-scatter-2048.json.gz": {
+      "bytes": 46232,
+      "sha256": "6e35768f1f6a81e7ba40450769f195272575daa99b4bf4265a45a0570686b85a"
+    },
+    "research/full/boston-scatter-256.json.gz": {
+      "bytes": 46461,
+      "sha256": "d439befbe91dbeb588cc468101e8f20aa01d573d9f9a324442893cc576e72768"
+    },
+    "research/full/boston-scatter-512.json.gz": {
+      "bytes": 46371,
+      "sha256": "2fecd1e3bece689ed65631a9820332f25fc416374473a1c07d4712c825a79a8d"
+    },
+    "research/full/boston-scatter-64.json.gz": {
+      "bytes": 46953,
+      "sha256": "d3c52a0807a111bd2e15af7a49967bb1a63b035ee47506ec7a0284b8fc133924"
+    },
+    "research/full/detroit-append-1024.json.gz": {
+      "bytes": 7336,
+      "sha256": "03183dd0d3cdbab89256d0f5dee73fe5f8fb43ad86a588b8bf2c0f93b83bbd66"
+    },
+    "research/full/detroit-append-128.json.gz": {
+      "bytes": 7411,
+      "sha256": "b78b530ab850f26fdf78cef279199620ccf426cfe64b0a4960019d69606973e2"
+    },
+    "research/full/detroit-append-2048.json.gz": {
+      "bytes": 7415,
+      "sha256": "6fcce20f92b8fc6f42bf04c82e35abf8aafde19297d5310d63945f99a292353e"
+    },
+    "research/full/detroit-append-256.json.gz": {
+      "bytes": 7391,
+      "sha256": "a0618ca302fba11c10bd7cbfe9c4b0794b93d341243464d994a07876efbcfdd7"
+    },
+    "research/full/detroit-append-512.json.gz": {
+      "bytes": 7356,
+      "sha256": "d804e323fbf1967503caa80f2cb6b6c059b262264d388324dd7f9103ae6a793e"
+    },
+    "research/full/detroit-append-64.json.gz": {
+      "bytes": 7455,
+      "sha256": "09d7ca6c12df5b35c5607469b91aaae3fb1b6270626e8a2f94f1d258c1531c5f"
+    },
+    "research/full/detroit-mystery.json.gz": {
+      "bytes": 5098,
+      "sha256": "f96308ca1b5463495ce3779b025d88352ce959d8527e9a7c094bb62aacc44f74"
+    },
+    "research/full/detroit-rewrite-1024.json.gz": {
+      "bytes": 7315,
+      "sha256": "9d232f4c182fdfb65f9d36ea2afbd94bab63ddcba2e1ff15fae269631651d689"
+    },
+    "research/full/detroit-rewrite-128.json.gz": {
+      "bytes": 7383,
+      "sha256": "6789720b5ee19ce9cb8ce98dc8d16603ac7f3db4633a89f30d7f1a21414cfc92"
+    },
+    "research/full/detroit-rewrite-2048.json.gz": {
+      "bytes": 7353,
+      "sha256": "c57f864a4524cb986ff11ff8609b538130d02c41ac4871903cbca96dae7b091d"
+    },
+    "research/full/detroit-rewrite-256.json.gz": {
+      "bytes": 7360,
+      "sha256": "b3b56a0d8136280b0d8f6a136d557477fa563c88182f1fcf93168995e5346c70"
+    },
+    "research/full/detroit-rewrite-512.json.gz": {
+      "bytes": 7345,
+      "sha256": "0e10fe3a4387d419ded69f3b26ecf3085fe010e52f0ec2b63268be09aea03bd4"
+    },
+    "research/full/detroit-rewrite-64.json.gz": {
+      "bytes": 7443,
+      "sha256": "6bf2d179e78546acc9ca2b092c42b02469b65fb54508425a7a23b64427789253"
+    },
+    "research/full/detroit-scatter-1024.json.gz": {
+      "bytes": 7317,
+      "sha256": "ca1670061b18bbf0940abf962f79a2626ea616af34fa36c51c9b119a8820d9ca"
+    },
+    "research/full/detroit-scatter-128.json.gz": {
+      "bytes": 7383,
+      "sha256": "e0a2a0a7b09831d89299a92bdc7742065f587ca1b650eb2ec56e33e5ed0b3fef"
+    },
+    "research/full/detroit-scatter-2048.json.gz": {
+      "bytes": 7346,
+      "sha256": "a7ce957c3dd84087fd476007ebd9f51d088bc77cea02869cdba6fa325207dce8"
+    },
+    "research/full/detroit-scatter-256.json.gz": {
+      "bytes": 7369,
+      "sha256": "16e76d5449f5bb108d1b508baf5e0c77708dc05b60e15ae2339792c7a67aab9e"
+    },
+    "research/full/detroit-scatter-512.json.gz": {
+      "bytes": 7320,
+      "sha256": "9829ab64d6ebcccddc7bad9d311b10c9dab994af1ccc363d441b115c5875659b"
+    },
+    "research/full/detroit-scatter-64.json.gz": {
+      "bytes": 7449,
+      "sha256": "9d32f91c1520ea8b598a652baf1cf5f229306bd208822a88b67be0689da3968e"
+    },
+    "research/full/detroit-scatter-warmup.json.gz": {
+      "bytes": 7324,
+      "sha256": "9e8406b2043c9d87a8f077bfa05bec5134dd4041cc28560de8f39d392bc290c8"
+    },
+    "research/full/new-york-append-1024.json.gz": {
+      "bytes": 47876,
+      "sha256": "1703b7ba79c4b383ebc454a6409f435453eb9731ef00868bd3b22f6f2cf7164a"
+    },
+    "research/full/new-york-append-128.json.gz": {
+      "bytes": 48212,
+      "sha256": "ceb9c7f86cf6f2ded066b41f1b00abe22ac2e141dae4b73c8016c0996407e064"
+    },
+    "research/full/new-york-append-2048.json.gz": {
+      "bytes": 47779,
+      "sha256": "79b548a16d07b972c5028c8b45b1c2ef567bd42bd2395e3c4e9ea09fbf5899a6"
+    },
+    "research/full/new-york-append-256.json.gz": {
+      "bytes": 48122,
+      "sha256": "8e317e353dc63d29704a002ce5afb9af1696e56f445e8f2944b391565bb9b5bd"
+    },
+    "research/full/new-york-append-512.json.gz": {
+      "bytes": 47942,
+      "sha256": "85b750935c65372d81371fcdd80ce278a23232cebc47a24ee89029a634266e5a"
+    },
+    "research/full/new-york-append-64.json.gz": {
+      "bytes": 48504,
+      "sha256": "82deaa24e40b82d1e80f6fc091f4837a28a560d63097fedb49910674db30a593"
+    },
+    "research/full/new-york-mystery.json.gz": {
+      "bytes": 52247,
+      "sha256": "2872da3acacee1d4e965921f6ae7bf2e11fc6f927e0f6a1dbba09aca01507121"
+    },
+    "research/full/new-york-rewrite-1024.json.gz": {
+      "bytes": 47965,
+      "sha256": "330d88ed9fe34363ab20e8947430d885bd0ef422a5bf96a9bb8d215227c28634"
+    },
+    "research/full/new-york-rewrite-128.json.gz": {
+      "bytes": 48255,
+      "sha256": "66da86b866ce2f564138ebf669c8971a422186126ecd5ea06d2366bda7ff3b55"
+    },
+    "research/full/new-york-rewrite-2048.json.gz": {
+      "bytes": 48294,
+      "sha256": "7145e87ab7fb81a65202b46a861e4f5b99ad1601fe144660f4a4597cbb5255d1"
+    },
+    "research/full/new-york-rewrite-256.json.gz": {
+      "bytes": 48143,
+      "sha256": "a9e249c78a53e1c3f00febf88eada06df24432d0ad790f3f2f62a639c3911dbd"
+    },
+    "research/full/new-york-rewrite-512.json.gz": {
+      "bytes": 48001,
+      "sha256": "e03a13450d60ee26ed94802329f92e9b064bcfb9adf40d06f00d3bc93ad849f5"
+    },
+    "research/full/new-york-rewrite-64.json.gz": {
+      "bytes": 48628,
+      "sha256": "0326774d68ff7c006e016e343a7089219c2b9ab693187f96058f0f59bc9fbdab"
+    },
+    "research/full/new-york-scatter-1024.json.gz": {
+      "bytes": 47796,
+      "sha256": "dea76b7e6027b8c1353642cc781433c1ac1686331e805a90cc45950f7db9ac26"
+    },
+    "research/full/new-york-scatter-128.json.gz": {
+      "bytes": 48182,
+      "sha256": "e4ffbeb82565d644fe2b2ae6da8ae590d45f19c97e169f62b36a11e1558ebacd"
+    },
+    "research/full/new-york-scatter-2048.json.gz": {
+      "bytes": 47807,
+      "sha256": "eedaf0b099479293a81c0221ed8eb6e0a76fe001e429bc611c6f09a3c8eff849"
+    },
+    "research/full/new-york-scatter-256.json.gz": {
+      "bytes": 48128,
+      "sha256": "a084653ab02cc43cc6306ad4b4a6b338a0aa9333eb1c8f7c82d40bc452af18c6"
+    },
+    "research/full/new-york-scatter-512.json.gz": {
+      "bytes": 47943,
+      "sha256": "aabfd06aacf7d8f20ffc73e7c920700ac7478e09ddefab2de46d7e5f71eeeeea"
+    },
+    "research/full/new-york-scatter-64.json.gz": {
+      "bytes": 48515,
+      "sha256": "3d8e65f4d0233a6ee4d9e36933cf271db167d800bc6d915535e9c487d7d2ebcf"
+    },
+    "research/full/phoenix-append-1024.json.gz": {
+      "bytes": 28221,
+      "sha256": "4cfa99cb7420d077eeea5f2ee6497aea2c098214d07569ef147c7dd0a34f2023"
+    },
+    "research/full/phoenix-append-128.json.gz": {
+      "bytes": 28667,
+      "sha256": "d76e3707eb2d8df7f9c7e26ea2ed0aa76f2b128d1e4eb2a4a655d4071b7c983c"
+    },
+    "research/full/phoenix-append-2048.json.gz": {
+      "bytes": 28196,
+      "sha256": "93a2aac3b960e1f80ed5a42f5e655761e6eb9d92a7ab3f551b92d594ea9cad14"
+    },
+    "research/full/phoenix-append-256.json.gz": {
+      "bytes": 28403,
+      "sha256": "4bcf374eff7cdf1da88614535c98a6e2da83866055e13c2abd45753df2698d86"
+    },
+    "research/full/phoenix-append-512.json.gz": {
+      "bytes": 28298,
+      "sha256": "1f5f2cc6a6e53b8f06fdc9ca781d8997cd0c9342bfffb49ff0ad97bf20ba9cdf"
+    },
+    "research/full/phoenix-append-64.json.gz": {
+      "bytes": 29206,
+      "sha256": "42dac09e7d9f2df5fbf83c6603a8081b5ce05cd545753d6c172f0e68836833c3"
+    },
+    "research/full/phoenix-mystery.json.gz": {
+      "bytes": 28204,
+      "sha256": "559c98208b923e82c19faaf7036104c79d5769a45d405aad9c17e99a674a2826"
+    },
+    "research/full/phoenix-rewrite-1024.json.gz": {
+      "bytes": 28287,
+      "sha256": "ddd252588dc7bc35ee3f3eb6713b95840a8492d7e96b31fdab1389d8c625b88a"
+    },
+    "research/full/phoenix-rewrite-128.json.gz": {
+      "bytes": 28672,
+      "sha256": "5643e7004486afba681107d61429654b960cd00433e99950c8d9e0dd261b89e6"
+    },
+    "research/full/phoenix-rewrite-2048.json.gz": {
+      "bytes": 28188,
+      "sha256": "d854f4eb12f6263eb95a6b7c756a5113d255cb6708d8f8f6a50e5d71d7fcaa4b"
+    },
+    "research/full/phoenix-rewrite-256.json.gz": {
+      "bytes": 28453,
+      "sha256": "0cdaeb94c44d9b556122e3ae5bdfc5689e7054a99bb1a8c2668ab5f2db43dd07"
+    },
+    "research/full/phoenix-rewrite-512.json.gz": {
+      "bytes": 28320,
+      "sha256": "dc4e145a1b507222f45392399f8f0b8c191922788fc7e4b199fe3c78188014e0"
+    },
+    "research/full/phoenix-rewrite-64.json.gz": {
+      "bytes": 29260,
+      "sha256": "1abe8a638759bd88b8095a44701793a4847b51e9b8b8771732acb4ac6078297e"
+    },
+    "research/full/phoenix-scatter-1024.json.gz": {
+      "bytes": 28235,
+      "sha256": "c85311660ef628dcfa8a8692aded09294092c49a9ee7184a327e66ebe9649d82"
+    },
+    "research/full/phoenix-scatter-128.json.gz": {
+      "bytes": 28709,
+      "sha256": "a07825c809ef80e4b7862b6d97acf89770bc038dbef719b19a789e7acca3cf0e"
+    },
+    "research/full/phoenix-scatter-2048.json.gz": {
+      "bytes": 28141,
+      "sha256": "5c4066a13d7850bbe2ea2d50b3a7cb2a685311194c741262eb2c38e9f8fc93fe"
+    },
+    "research/full/phoenix-scatter-256.json.gz": {
+      "bytes": 28368,
+      "sha256": "4129a837716bf8df2e580977dfaf94adf1a5be69fd254823f8be3d52dee41765"
+    },
+    "research/full/phoenix-scatter-512.json.gz": {
+      "bytes": 28311,
+      "sha256": "cb7d0f4d8f8efd0ff5c6361742d01f646a2e75e588d94fd4805aaa60887b8df1"
+    },
+    "research/full/phoenix-scatter-64.json.gz": {
+      "bytes": 29182,
+      "sha256": "1540a8d6ce66c943824fc649b93fe38ae8cc1633002cccb58238584b20196786"
+    },
+    "research/full/seattle-append-1024.json.gz": {
+      "bytes": 55481,
+      "sha256": "1b758a4b5d76aa7cc297ba1353ea13abec1bdcb95168319ffc7334c748742683"
+    },
+    "research/full/seattle-append-128.json.gz": {
+      "bytes": 56226,
+      "sha256": "a444f424e56a7dadbad000fba63e2da4e8fa03f8469153ddd8e8aeb6b59f3a4e"
+    },
+    "research/full/seattle-append-2048.json.gz": {
+      "bytes": 55597,
+      "sha256": "bccb7a70194d96686624f4734c0b3c4a491be0a46ed2d3130c25b6d78fd5233d"
+    },
+    "research/full/seattle-append-256.json.gz": {
+      "bytes": 55748,
+      "sha256": "c7eb59f5edd9767767c91decef55d4878f77eb9e8a58f501c15d37d75f54e640"
+    },
+    "research/full/seattle-append-512.json.gz": {
+      "bytes": 55638,
+      "sha256": "973805fd1611736a98b7798f2a6701e8d6d1d445616780e387fb4c83ae840e29"
+    },
+    "research/full/seattle-append-64.json.gz": {
+      "bytes": 56783,
+      "sha256": "63e7fded4d6c5c82395c02e4e2611681742f9873615586dbd32e35d1e2f10639"
+    },
+    "research/full/seattle-mystery.json.gz": {
+      "bytes": 60818,
+      "sha256": "7dfadd7564961a1aa6e792cefd112fbc1a429cefcf47a8365105585825a23f6f"
+    },
+    "research/full/seattle-rewrite-1024.json.gz": {
+      "bytes": 55618,
+      "sha256": "55cf5eede97bbe2ada95f5303e233debcc631cffc60198036fef6c226af995c0"
+    },
+    "research/full/seattle-rewrite-128.json.gz": {
+      "bytes": 56282,
+      "sha256": "9919661b0947258355bfe4c9c2b74d247c00a6c68c6daa127e1ad6ccd2f1812f"
+    },
+    "research/full/seattle-rewrite-2048.json.gz": {
+      "bytes": 55447,
+      "sha256": "2f8c798baa26d4bb89a747f9ac8bd8ad54f22eeeac3b82d5e0b2c5d7d671e903"
+    },
+    "research/full/seattle-rewrite-256.json.gz": {
+      "bytes": 55927,
+      "sha256": "6c95b5cc3a5d917c0b9e4dfa4fe74ab076832ead4288fd44c0aa9d332e1d6778"
+    },
+    "research/full/seattle-rewrite-512.json.gz": {
+      "bytes": 55702,
+      "sha256": "5d89bca95d38054f5fbc6d24eceb7940ea018c266bb05cfd3c216767530926ec"
+    },
+    "research/full/seattle-rewrite-64.json.gz": {
+      "bytes": 56688,
+      "sha256": "15fc7be941075e72bdd81a60f7dae4885da102cb593853bf821512b594dc0e98"
+    },
+    "research/full/seattle-scatter-1024.json.gz": {
+      "bytes": 55572,
+      "sha256": "8608049166f5090c75e6c512a9878f94f5da53f802fb37e3c5ea831e91179859"
+    },
+    "research/full/seattle-scatter-128.json.gz": {
+      "bytes": 56230,
+      "sha256": "9c5d0faac55ffc05866279db897c17bdfe000684acba80d32fa73d55c5a2b5fb"
+    },
+    "research/full/seattle-scatter-2048.json.gz": {
+      "bytes": 55446,
+      "sha256": "3bb676cf1decb42ac91ed0ed17d2257d06b2e6b5812c026b9325ef7cb2b31199"
+    },
+    "research/full/seattle-scatter-256.json.gz": {
+      "bytes": 55775,
+      "sha256": "42fd27e49bfde212a03957e3fa4f131ef3df66e62fb50ebef5a180ee3e0ed8b8"
+    },
+    "research/full/seattle-scatter-512.json.gz": {
+      "bytes": 55613,
+      "sha256": "e72c1e09c9b1605660bd50a454f6c4dda82fe189b1912e28a7b53dfbf75784ae"
+    },
+    "research/full/seattle-scatter-64.json.gz": {
+      "bytes": 56635,
+      "sha256": "03e147160a917724e7239393718e62c49db1e98a9ef4f1d6ae25cce59c516532"
+    },
+    "research/full/tokyo-append-1024.json.gz": {
+      "bytes": 131213,
+      "sha256": "d1b9e6ad4660aad301762650f719e9c93e34128f8510dcbe248ed0d40d34eee0"
+    },
+    "research/full/tokyo-append-128.json.gz": {
+      "bytes": 131813,
+      "sha256": "ccf551d4d07d762fbb4a9bcec9aaa539be740e2489d9ae107b303cd7ba69a774"
+    },
+    "research/full/tokyo-append-2048.json.gz": {
+      "bytes": 130385,
+      "sha256": "0e35cd977ef4ec77854a7230c0118bde01e3d099eb5af478ae0cb3ad06c7ed9e"
+    },
+    "research/full/tokyo-append-256.json.gz": {
+      "bytes": 131393,
+      "sha256": "ccff4072c8df2ca5722dd0c55fd340e733b1c8db38ee4cc3210228c72c062620"
+    },
+    "research/full/tokyo-append-512.json.gz": {
+      "bytes": 131146,
+      "sha256": "6f5ee4d1e645b4a687dd02b84240d9519d385637672b08fbd9100d25b102a08e"
+    },
+    "research/full/tokyo-append-64.json.gz": {
+      "bytes": 133192,
+      "sha256": "cd5361cf7147854b0b235f02ccc18596de15da5659dc98dd86e44b8b9a6af895"
+    },
+    "research/full/tokyo-mystery.json.gz": {
+      "bytes": 135704,
+      "sha256": "7d576d8ccd21e41133ae9ddc26dc0dc1bf4e6700bfa16362fa81118bb4db29d7"
+    },
+    "research/full/tokyo-rewrite-1024.json.gz": {
+      "bytes": 131204,
+      "sha256": "72e1459aabbe64e1fd9d5fd401ef33af4592f033acd511d9a4b5431681f018d0"
+    },
+    "research/full/tokyo-rewrite-128.json.gz": {
+      "bytes": 131888,
+      "sha256": "b606552567e0d26eff257bd59194ab533c616bc36c02522552670d325b11de3f"
+    },
+    "research/full/tokyo-rewrite-2048.json.gz": {
+      "bytes": 130857,
+      "sha256": "26fd7947977f7a90dc37794cf0694871fd1c7343e430425df057b3d7689e2e7c"
+    },
+    "research/full/tokyo-rewrite-256.json.gz": {
+      "bytes": 131618,
+      "sha256": "abb9cb4d9316c8c2722b6e43c2e89f2948c47b51b5ac59bf2ae4e68a28fcba4f"
+    },
+    "research/full/tokyo-rewrite-512.json.gz": {
+      "bytes": 131255,
+      "sha256": "5cb016b0093ce991e810a8dd4827ec9b62f4c7ed75aa023332b269d8e9fa8b28"
+    },
+    "research/full/tokyo-rewrite-64.json.gz": {
+      "bytes": 133006,
+      "sha256": "39e998b23438eb9f2860d4c8884b2e1b2a914905e4fe968b10d75f9742c6dad4"
+    },
+    "research/full/tokyo-scatter-1024.json.gz": {
+      "bytes": 130784,
+      "sha256": "b62d4ec497efb163bea769f37e24229b290c8cfb79e7bb32280454ae3317ef6a"
+    },
+    "research/full/tokyo-scatter-128.json.gz": {
+      "bytes": 131718,
+      "sha256": "a6af05234750e23de26dd67d1a28f8a9f5cf1f9493fe58abfe0c7bcc02a18eb1"
+    },
+    "research/full/tokyo-scatter-2048.json.gz": {
+      "bytes": 130936,
+      "sha256": "813b0f4d57d4d6088cac57ac4089fcd7f9ca65d49b217c3690b13fdd5a95f0a5"
+    },
+    "research/full/tokyo-scatter-256.json.gz": {
+      "bytes": 131656,
+      "sha256": "8247a8343d27ccbc024d1fbafe69b3e0fec93ceb65f410da4ba59b1069bc3af3"
+    },
+    "research/full/tokyo-scatter-512.json.gz": {
+      "bytes": 131203,
+      "sha256": "75867139ed771d5f59dbdcf955e9b1ce46ce12560e55d8a9d726cde0c4663488"
+    },
+    "research/full/tokyo-scatter-64.json.gz": {
+      "bytes": 133713,
+      "sha256": "5ea9e8802102b4715c4bf7087845d522594c44345d417b84af3670c0d778ecc0"
+    },
+    "research/indexes/detroit-center.json.gz": {
+      "bytes": 5334,
+      "sha256": "3228f17b6f6f142cb2334a2d9a72a4125139bb8b2ece890d993b8ad8a559111c"
+    },
+    "research/indexes/detroit-envelope.json.gz": {
+      "bytes": 5379,
+      "sha256": "bd87ec88278f9eb413ae8ccce85743941c6f36f72c59391337fb1ee43a01bf44"
+    },
+    "research/indexes/detroit-grid-envelope.json.gz": {
+      "bytes": 5394,
+      "sha256": "516bea61efefc62aa094eb930e8a6546416d3c398a0caa670628cfc2ee879f8c"
+    },
+    "research/indexes/detroit-grid.json.gz": {
+      "bytes": 5335,
+      "sha256": "6cd1632d96007757d2328faffaaa5cd2ae682e329ef3ed8c2f28840ecfa76dc9"
+    },
+    "research/indexes/detroit-overlap.json.gz": {
+      "bytes": 5458,
+      "sha256": "dd8eb870e539936ad96b84d7835494cc1330534db33333c01b2e3370495c2fd7"
+    },
+    "research/indexes/detroit-strtree.json.gz": {
+      "bytes": 5359,
+      "sha256": "aaaecff45f138bcd5a5965e392ec139e025d147b305d249556bfd4f6a052a1a0"
+    },
+    "research/matched/barcelona-append-1024.json.gz": {
+      "bytes": 100317,
+      "sha256": "ff9899fff8367ef737885117c7251843582ef16807672258dc7e338d993e5a0d"
+    },
+    "research/matched/barcelona-append-128.json.gz": {
+      "bytes": 101556,
+      "sha256": "b97ed4c154a7836414a18187744252474010b374f7c2edb3f17abe0e24bfdbdc"
+    },
+    "research/matched/barcelona-append-2048.json.gz": {
+      "bytes": 100259,
+      "sha256": "be71634c7acdbb1d02ee1f83483a55d416a76db0433d49c46978dc3042489416"
+    },
+    "research/matched/barcelona-append-256.json.gz": {
+      "bytes": 100973,
+      "sha256": "30c8f72d79c680ee9cdb891c6379bfcb6a33970f4ab0d484d5acba54e23a57ee"
+    },
+    "research/matched/barcelona-append-512.json.gz": {
+      "bytes": 100456,
+      "sha256": "2ac0f5bc14777d9df029cefd6584296dc5c83aec0142cd7a4f7bcd14165f69e6"
+    },
+    "research/matched/barcelona-append-64.json.gz": {
+      "bytes": 102268,
+      "sha256": "a52295861cb25dcd43bf898314e2728f76e24a1b1022a0881e30e5c6d71d94f7"
+    },
+    "research/matched/barcelona-rewrite-1024.json.gz": {
+      "bytes": 100895,
+      "sha256": "6efa962cd5d0388453a656e8254a9aaf092e7d45f8c31d883c007cc321849098"
+    },
+    "research/matched/barcelona-rewrite-128.json.gz": {
+      "bytes": 101971,
+      "sha256": "774910836cef4a65b8f3b2985e091a56e1c382a811639bc4bf0425bae5a711e2"
+    },
+    "research/matched/barcelona-rewrite-2048.json.gz": {
+      "bytes": 100388,
+      "sha256": "83786ad4bce322119711df3053a226b27d4311682e36b11d234cd899b9956c8f"
+    },
+    "research/matched/barcelona-rewrite-256.json.gz": {
+      "bytes": 101368,
+      "sha256": "4f7d6285405c645f055245e6a2e89079878df32c146f79bbc6aa8bdb17df1e1a"
+    },
+    "research/matched/barcelona-rewrite-512.json.gz": {
+      "bytes": 101021,
+      "sha256": "fef9289e55d56b6af3f6275308748ebe4fff7e6605d33c2f3d12b10e332289db"
+    },
+    "research/matched/barcelona-rewrite-64.json.gz": {
+      "bytes": 102626,
+      "sha256": "ac31c7512e3f767dc9e942bb88eac0f093631ec49cc49abe6754200d8ae5029f"
+    },
+    "research/matched/barcelona-scatter-1024.json.gz": {
+      "bytes": 100273,
+      "sha256": "e2ff1542058cb4d18b38535322601082d78a29961eafa4e9244c27901ce01b7c"
+    },
+    "research/matched/barcelona-scatter-128.json.gz": {
+      "bytes": 101564,
+      "sha256": "a820b7ed8c665122202d63261dbd560722181a35b03ea66c86cfb22454c8b321"
+    },
+    "research/matched/barcelona-scatter-2048.json.gz": {
+      "bytes": 100293,
+      "sha256": "1a48234de1186133a651520fd65250d4220afcd98473259d1d20168584acaa71"
+    },
+    "research/matched/barcelona-scatter-256.json.gz": {
+      "bytes": 100956,
+      "sha256": "878adba93c16fc293db9eae07496fe3a74db138b89fe90804ca1b60759787cac"
+    },
+    "research/matched/barcelona-scatter-512.json.gz": {
+      "bytes": 100644,
+      "sha256": "ed67157186eeb1b706cd67078b4f922025e2ee1eeb0dd6f360b357a804b7a7d7"
+    },
+    "research/matched/barcelona-scatter-64.json.gz": {
+      "bytes": 102331,
+      "sha256": "6a27afc0d2976d0f0754a0c7b7b25aa721df6a877a472bd2b2edd50cfae63b5e"
+    },
+    "research/matched/boston-append-1024.json.gz": {
+      "bytes": 45636,
+      "sha256": "0779902888804f58c1890d9148e991367f7a29718ca878d75299766d99edc7ec"
+    },
+    "research/matched/boston-append-128.json.gz": {
+      "bytes": 46131,
+      "sha256": "c203733fd92795e869511dee4839e2a3bed971834078ee499c88ee314fcf01b5"
+    },
+    "research/matched/boston-append-2048.json.gz": {
+      "bytes": 45715,
+      "sha256": "47290de4453d5d2e994a2d551b348d49ef69df424c784271948b603b879ff84f"
+    },
+    "research/matched/boston-append-256.json.gz": {
+      "bytes": 45892,
+      "sha256": "1d0329ae05f3f01571cfb506880b3791625de78659e5084484a14f4e21d00740"
+    },
+    "research/matched/boston-append-512.json.gz": {
+      "bytes": 45762,
+      "sha256": "72fb0fef8090b7514248d9aa06405587b052471ccf84741f1974c1851a614ca8"
+    },
+    "research/matched/boston-append-64.json.gz": {
+      "bytes": 46586,
+      "sha256": "0aedb1cce35aaca5e6e7561912f67dfc67dd10ceeb2fc8df6e3919a60638889b"
+    },
+    "research/matched/boston-rewrite-1024.json.gz": {
+      "bytes": 45732,
+      "sha256": "a96d4e8126c21386ee12b9c17fd21548d22a6688287ed4a448267551448ffc42"
+    },
+    "research/matched/boston-rewrite-128.json.gz": {
+      "bytes": 46147,
+      "sha256": "cdb4e534b6b1a41f446d9ef8b662a49e3ee3d41be61dc3fe70947116c6c2bf0e"
+    },
+    "research/matched/boston-rewrite-2048.json.gz": {
+      "bytes": 45731,
+      "sha256": "0078e178b94030b2f8787f415630fd385179b5a3f0117d4b120e82fb1f14cc6d"
+    },
+    "research/matched/boston-rewrite-256.json.gz": {
+      "bytes": 46027,
+      "sha256": "1663f4898fb7f1e24777af6358407a8532a8bd3709252d07cccb5aae98bdad85"
+    },
+    "research/matched/boston-rewrite-512.json.gz": {
+      "bytes": 45829,
+      "sha256": "f0eef3e317a029912e295ca13f1454e4136ec489870f49b5ffdc175b424cbb63"
+    },
+    "research/matched/boston-rewrite-64.json.gz": {
+      "bytes": 46594,
+      "sha256": "39a40feae6b8a905b5f68667dbdab352cdb70279d640a9234227713f07d88edb"
+    },
+    "research/matched/boston-scatter-1024.json.gz": {
+      "bytes": 45742,
+      "sha256": "5a5cea6ac24eb2abcf5e85d894c1e8337a9b23f8364a97e95b9bbfe471322dba"
+    },
+    "research/matched/boston-scatter-128.json.gz": {
+      "bytes": 46155,
+      "sha256": "db9183eece24aaa539b04c3ca62ae66ce9d3fd4aedc0fa05567d65384e6a207a"
+    },
+    "research/matched/boston-scatter-2048.json.gz": {
+      "bytes": 45678,
+      "sha256": "7e9da47b519c97f6e1caa02c57842bc20cc905f75f38c3352154ffb87cff2ee5"
+    },
+    "research/matched/boston-scatter-256.json.gz": {
+      "bytes": 46022,
+      "sha256": "8a19d24d3251a6c14f552940aae1bd76c10feef525935fa558a0cdd3ea81ffd5"
+    },
+    "research/matched/boston-scatter-512.json.gz": {
+      "bytes": 45838,
+      "sha256": "73367ca6d323e27ac60682beeb6468c21382ed604734e9b56f8e1f55fd0a9bda"
+    },
+    "research/matched/boston-scatter-64.json.gz": {
+      "bytes": 46535,
+      "sha256": "2d4e65dc2a924e768c863fb2173cf804e4e46b52c07f3ed5c117b8ee203dc4cf"
+    },
+    "research/matched/detroit-append-1024.json.gz": {
+      "bytes": 5299,
+      "sha256": "77c619a0f94b011181a49eebe458495935d7d8fb2947e2d837e9c7ec93aefceb"
+    },
+    "research/matched/detroit-append-128.json.gz": {
+      "bytes": 5398,
+      "sha256": "ac50f15f9df534febfd831e8c0f0e554f924c334faf6074d5101783241886a62"
+    },
+    "research/matched/detroit-append-2048.json.gz": {
+      "bytes": 5277,
+      "sha256": "f69eb7463f1fd605d08a9d1872da875d3d2357d94399a0cb202b2bcd114e013f"
+    },
+    "research/matched/detroit-append-256.json.gz": {
+      "bytes": 5367,
+      "sha256": "e8023e2e2798b2a448c57d0ea48b907c6a880f8e76f95184722d5d61ed0326ea"
+    },
+    "research/matched/detroit-append-512.json.gz": {
+      "bytes": 5285,
+      "sha256": "474892862fd06e9e6640c0199c2f385462018b3100aa9bb75ff3c0a5fb77a21a"
+    },
+    "research/matched/detroit-append-64.json.gz": {
+      "bytes": 5484,
+      "sha256": "bd4b8d15f4b60dea0cffc6b2c39f79148ae4e05ae8f736ae15f360be601a11b4"
+    },
+    "research/matched/detroit-rewrite-1024.json.gz": {
+      "bytes": 5312,
+      "sha256": "9254c3908bef6baabcbd2dc680cac0a5122ecaf7c7948d39d11c1b52117b4f7a"
+    },
+    "research/matched/detroit-rewrite-128.json.gz": {
+      "bytes": 5393,
+      "sha256": "1d145faa060e2e40f65f55d8f0798c1ac7f62f914e7f03d373c23df004bc838f"
+    },
+    "research/matched/detroit-rewrite-2048.json.gz": {
+      "bytes": 5312,
+      "sha256": "a66f4ceb4041831506ab375c64d63d30c740be3790c1d14849a71dde18d910ef"
+    },
+    "research/matched/detroit-rewrite-256.json.gz": {
+      "bytes": 5335,
+      "sha256": "9bd8c27e2124dd6e0cea392fd23950820b25b7b5c8db4b08aa148f14b9db421a"
+    },
+    "research/matched/detroit-rewrite-512.json.gz": {
+      "bytes": 5308,
+      "sha256": "d6811833f3941f9a7175c90384e1fe14ba0580aa38e0be28781fcc84da8da878"
+    },
+    "research/matched/detroit-rewrite-64.json.gz": {
+      "bytes": 5497,
+      "sha256": "1a295a1947fe564d2d35ab460f7f9a90ef596e22fb11fc6dbc8b1dc0ac0c4870"
+    },
+    "research/matched/detroit-scatter-1024.json.gz": {
+      "bytes": 5292,
+      "sha256": "5b67f9a392e6aae81093aa25b197dd54082a3694784c157c35362dc4c95b5153"
+    },
+    "research/matched/detroit-scatter-128.json.gz": {
+      "bytes": 5381,
+      "sha256": "60158d634e6e19571e54a9f19736af8f003d9657dc6ea45fba78935a1041ab07"
+    },
+    "research/matched/detroit-scatter-2048.json.gz": {
+      "bytes": 5316,
+      "sha256": "68b943c64740f5a6f04bb271f29d099ceae3ccf0c971f4d73437a9908c12ec68"
+    },
+    "research/matched/detroit-scatter-256.json.gz": {
+      "bytes": 5369,
+      "sha256": "dd6510557224768151f0a41a6ae6f36d40c162dd288d740b56c5ed6c4e6af9ba"
+    },
+    "research/matched/detroit-scatter-512.json.gz": {
+      "bytes": 5300,
+      "sha256": "dc67b5ceec64ea64a192df9651b8eb3d5868bebdef3aec47ad015d570383d0a7"
+    },
+    "research/matched/detroit-scatter-64.json.gz": {
+      "bytes": 5474,
+      "sha256": "2077dc258c1256e833778919c0fba6e14a16b4837d2b274a619b5e2e03cabba3"
+    },
+    "research/matched/detroit-scatter-warmup.json.gz": {
+      "bytes": 5290,
+      "sha256": "3a50c8e9ce1b067ffebb9ef7bb941b419c007f56fe37d91d204c185f8e382fd8"
+    },
+    "research/matched/new-york-append-1024.json.gz": {
+      "bytes": 45034,
+      "sha256": "ee3aa48e511052410a5e8c8422276fcc8833017510f63805b5cc24a4fa5bd139"
+    },
+    "research/matched/new-york-append-128.json.gz": {
+      "bytes": 45530,
+      "sha256": "c1a930a5f570484187fbc0e753c9a472d30ab7316a0ae85a2791c01441957d67"
+    },
+    "research/matched/new-york-append-2048.json.gz": {
+      "bytes": 44961,
+      "sha256": "b4fde9406e91d83af2e8547572976115d7047c5f2cdd984b2b5db7aeddb8155f"
+    },
+    "research/matched/new-york-append-256.json.gz": {
+      "bytes": 45257,
+      "sha256": "38bbc9812c11e34b3d67609c2d2f1ec0ea4da085092add5ac54e6bff84bc80e5"
+    },
+    "research/matched/new-york-append-512.json.gz": {
+      "bytes": 45236,
+      "sha256": "114fe9738ed4ee78f5b99c94fbb0695ad770d6d3c4aad20185c996b77b3134ed"
+    },
+    "research/matched/new-york-append-64.json.gz": {
+      "bytes": 46015,
+      "sha256": "eb87c1f42cd05c133e27e3bada1df9528fee39a17a4be99351d7a16ee3276745"
+    },
+    "research/matched/new-york-rewrite-1024.json.gz": {
+      "bytes": 45109,
+      "sha256": "e89b52bdf40deb32ca5151f12db01b32723d07be3eda8d2546803ce3974903ef"
+    },
+    "research/matched/new-york-rewrite-128.json.gz": {
+      "bytes": 45549,
+      "sha256": "31236acac59dab4c55e5d62dce8a4f46ac157dbeea874540b9ec72ec75f86d22"
+    },
+    "research/matched/new-york-rewrite-2048.json.gz": {
+      "bytes": 45038,
+      "sha256": "b023ceead0dc197c7df7480abf36dd90b25e5ca4950e58c3beab90c095222e95"
+    },
+    "research/matched/new-york-rewrite-256.json.gz": {
+      "bytes": 45339,
+      "sha256": "8db297d48fcab55911b967d3bea193e000fbf38ec005b383ee2ab8d6ecf3165c"
+    },
+    "research/matched/new-york-rewrite-512.json.gz": {
+      "bytes": 45223,
+      "sha256": "221e2f201d6022c5bee4169881eb0950e20afc4c67342fe53c58e57a3fcea64f"
+    },
+    "research/matched/new-york-rewrite-64.json.gz": {
+      "bytes": 46058,
+      "sha256": "262d8a69dab2db4156e08c18148bbbf3fba1cbfab4ad1ad7b1c3a2ec855742e0"
+    },
+    "research/matched/new-york-scatter-1024.json.gz": {
+      "bytes": 45141,
+      "sha256": "687f573790ad8e1ec069eba24992e7ae5263ff41e161b4e66c3f567d87750c3e"
+    },
+    "research/matched/new-york-scatter-128.json.gz": {
+      "bytes": 45552,
+      "sha256": "8cd017bc0609743056c7b8a027ae7191bc5c98f7fd433b947b321916be7314d8"
+    },
+    "research/matched/new-york-scatter-2048.json.gz": {
+      "bytes": 45003,
+      "sha256": "b2f0fbaba3ef17e5f453991f15dc8f23be10921835cf25e5a8170edb915050c4"
+    },
+    "research/matched/new-york-scatter-256.json.gz": {
+      "bytes": 45284,
+      "sha256": "1edfafe6b42a8c48bed89e0f140e9e68a192f91d1a4b5294fc71537232d55e50"
+    },
+    "research/matched/new-york-scatter-512.json.gz": {
+      "bytes": 45329,
+      "sha256": "489fb1f98d93de205646004222d8c02d6b7a50a92021d1bf454dbffde513b2a6"
+    },
+    "research/matched/new-york-scatter-64.json.gz": {
+      "bytes": 45983,
+      "sha256": "e27a257d9c3d9f36aaa4ba0bc262957c728ad692beff8cb696e65be90a17317b"
+    },
+    "research/matched/phoenix-append-1024.json.gz": {
+      "bytes": 27912,
+      "sha256": "5897a77fa893aad45e376b09ac9a3c7f36ab1213328e555005b8feffb1495377"
+    },
+    "research/matched/phoenix-append-128.json.gz": {
+      "bytes": 28279,
+      "sha256": "d69e474b5e9374f5a6cdc81f5c2a68c8bb797983d9fff13bee19d0b33e46d28d"
+    },
+    "research/matched/phoenix-append-2048.json.gz": {
+      "bytes": 27942,
+      "sha256": "b60657297b821b21e16f5c7d636d05bc982ed62a6cf1cadc9c8786ccc5c0307f"
+    },
+    "research/matched/phoenix-append-256.json.gz": {
+      "bytes": 28057,
+      "sha256": "c9771dd6c02de82a9a15cd566f3f6b7f6a86f4985b3e12935dcd1a60bf241f23"
+    },
+    "research/matched/phoenix-append-512.json.gz": {
+      "bytes": 27984,
+      "sha256": "fa28e9f8c2ae808c420362b85eb846eefd2d4b4cad369172711d9b6c73c65fb4"
+    },
+    "research/matched/phoenix-append-64.json.gz": {
+      "bytes": 28656,
+      "sha256": "7870c644cc60c27775b16e0f21dc50a40b7d9b2afc495c69b9422f04bce9f9be"
+    },
+    "research/matched/phoenix-rewrite-1024.json.gz": {
+      "bytes": 28024,
+      "sha256": "821bed98358828d0daf79e2987108ebf330adecb6097b9ddaca577c96d78ded8"
+    },
+    "research/matched/phoenix-rewrite-128.json.gz": {
+      "bytes": 28342,
+      "sha256": "ea736ae12a2ffd3107412742b05d4e8ddb88b3f5243b080cc261f56036d87c3d"
+    },
+    "research/matched/phoenix-rewrite-2048.json.gz": {
+      "bytes": 27954,
+      "sha256": "149d19792ac67cbe2b8e847ed4e85a48024fb6c6d0de9932679fcab615875daa"
+    },
+    "research/matched/phoenix-rewrite-256.json.gz": {
+      "bytes": 28091,
+      "sha256": "08ad6645a6430abdd8cd478854ca889e70dccbf2bdcd1568409d536004a9d320"
+    },
+    "research/matched/phoenix-rewrite-512.json.gz": {
+      "bytes": 28082,
+      "sha256": "947cbbd4dabaaf47bf5ecad2d7beed2c9d478f8e6a5e5b96cda0df1d9efce7df"
+    },
+    "research/matched/phoenix-rewrite-64.json.gz": {
+      "bytes": 28613,
+      "sha256": "2a59c68e729b3dcff7107e79dd8cbabe615d0ca83af8681e1987b74fa5cb24a9"
+    },
+    "research/matched/phoenix-scatter-1024.json.gz": {
+      "bytes": 28041,
+      "sha256": "4a7a74379428685aec0c5ab2e6634a13fc39e2d3849e187eb5f78f64a881ec6c"
+    },
+    "research/matched/phoenix-scatter-128.json.gz": {
+      "bytes": 28257,
+      "sha256": "daca813485f975e20d34f72beb489231159e30a34eeaef4ea1a28207b018cbf9"
+    },
+    "research/matched/phoenix-scatter-2048.json.gz": {
+      "bytes": 27973,
+      "sha256": "ad2615870c03a7c29d545104966918a5154e01d039d7db50617c173ee2add224"
+    },
+    "research/matched/phoenix-scatter-256.json.gz": {
+      "bytes": 28067,
+      "sha256": "e71e2f1e6d1bbedcdf720a195cc43092b2cffe6f2eec0b15960f37860cd7cd33"
+    },
+    "research/matched/phoenix-scatter-512.json.gz": {
+      "bytes": 27982,
+      "sha256": "c45c3fd66d30d4f4085d9320fa074213c28bdc628d258143e183f594562cd37b"
+    },
+    "research/matched/phoenix-scatter-64.json.gz": {
+      "bytes": 28674,
+      "sha256": "650ebb4ab8fa3462fd2444826ef9a8cb5b58c79ca794dc51ba4372395242540e"
+    },
+    "research/matched/seattle-append-1024.json.gz": {
+      "bytes": 55341,
+      "sha256": "60d8d77f6a6d8e1e4aa756c2b1ec809dcfb42cc85292f4f995749500c5676551"
+    },
+    "research/matched/seattle-append-128.json.gz": {
+      "bytes": 55720,
+      "sha256": "7dfbe3c5e455faca90d39fa6b1860ab2f1f739a1f8e4868ee891368b9752bbbc"
+    },
+    "research/matched/seattle-append-2048.json.gz": {
+      "bytes": 55082,
+      "sha256": "51e727261821b36ba577fbc805889faf62f90a5788d63498edd9acc8028bade4"
+    },
+    "research/matched/seattle-append-256.json.gz": {
+      "bytes": 55525,
+      "sha256": "4c3877ac59f4bf9c856ef088b73846d1e568237b07ca1d5d8c57a72cba8ed9b2"
+    },
+    "research/matched/seattle-append-512.json.gz": {
+      "bytes": 55314,
+      "sha256": "f05c6e762581b6244c66aacf455bd2a0d7e38d16fbd2fc2edf832842d89ceaee"
+    },
+    "research/matched/seattle-append-64.json.gz": {
+      "bytes": 56255,
+      "sha256": "8b0a02f0b709664695cfb32d639a8f4bea64b247af46fc8594a54ec2bc3c28ad"
+    },
+    "research/matched/seattle-rewrite-1024.json.gz": {
+      "bytes": 55316,
+      "sha256": "ba09770a56351bf50fe1a0073000e1a10448d9fe6289bd6641f0c762418c8626"
+    },
+    "research/matched/seattle-rewrite-128.json.gz": {
+      "bytes": 55781,
+      "sha256": "aa9879fad312ca5e3afb9b67df78904b75b51986a303eeea7f22e119174f0958"
+    },
+    "research/matched/seattle-rewrite-2048.json.gz": {
+      "bytes": 55176,
+      "sha256": "2bd5b307daaefb8c03d811382f8eb7be34f36ddd2d01bb8bdd41f308114a18a0"
+    },
+    "research/matched/seattle-rewrite-256.json.gz": {
+      "bytes": 55808,
+      "sha256": "ee7b65e3e436f00f30040b5f17b1b5ea6c5a0adb2367aa46328b00f801895339"
+    },
+    "research/matched/seattle-rewrite-512.json.gz": {
+      "bytes": 55632,
+      "sha256": "d12e197c3ae06242486fd1918d25ec70a8a0c5d812cbedd8dc6736eded62766b"
+    },
+    "research/matched/seattle-rewrite-64.json.gz": {
+      "bytes": 56308,
+      "sha256": "32b048906030877f997a6a66c1e80f8e6f56e424b83ce510b8550d56d4c4a264"
+    },
+    "research/matched/seattle-scatter-1024.json.gz": {
+      "bytes": 55248,
+      "sha256": "a4c575fd9ab9a829782d4a3ca58a3ad050244185905b10779d3a797f6a896fe5"
+    },
+    "research/matched/seattle-scatter-128.json.gz": {
+      "bytes": 55876,
+      "sha256": "e05cc0f1a6068237049511dd42e8286e1b9a4fc3b80a7cde041ac4683c9cf26d"
+    },
+    "research/matched/seattle-scatter-2048.json.gz": {
+      "bytes": 55094,
+      "sha256": "f355e4a78cbdb62cb3b1979f40460182eeffbba6636ee01a9ada419d467bcd4e"
+    },
+    "research/matched/seattle-scatter-256.json.gz": {
+      "bytes": 55767,
+      "sha256": "fca85f643dd9fe78709aefc0f4bd575fc0c38c394db714fe02489fdf2fadbdd5"
+    },
+    "research/matched/seattle-scatter-512.json.gz": {
+      "bytes": 55295,
+      "sha256": "9ef8eda5dfe66ea0ea965426a6132236c620e262aa7dbf07a32babe82a99406d"
+    },
+    "research/matched/seattle-scatter-64.json.gz": {
+      "bytes": 56346,
+      "sha256": "985add50c2382a039a9263d48a82a5ad75dc95becab4cffc696b180e0a5a8dc5"
+    },
+    "research/matched/tokyo-append-1024.json.gz": {
+      "bytes": 130188,
+      "sha256": "cef31f90ccf95dfd93a0d35ffc1796339c8e8c10f6501d56d3358dbd7bc77c3f"
+    },
+    "research/matched/tokyo-append-128.json.gz": {
+      "bytes": 131668,
+      "sha256": "57284e8dbbc1527f529a953fe8b8d6b32031829d6c512883681ee934ea6c21ca"
+    },
+    "research/matched/tokyo-append-2048.json.gz": {
+      "bytes": 130073,
+      "sha256": "6255ac5f3effb9563ee8d85013ec768fa3712452e6c0349516139318180925a8"
+    },
+    "research/matched/tokyo-append-256.json.gz": {
+      "bytes": 130863,
+      "sha256": "bef85a6133cf7c0848a94b877d85f0702003af627850de1d46efa98b207c872a"
+    },
+    "research/matched/tokyo-append-512.json.gz": {
+      "bytes": 130377,
+      "sha256": "c8775360376190f36769ea04279f8f5f438cea922c8a349cf96c6beb4da95695"
+    },
+    "research/matched/tokyo-append-64.json.gz": {
+      "bytes": 132937,
+      "sha256": "450536829920cb90c53e71112352a1656808083a4f6c8a663dd0374d91891bc0"
+    },
+    "research/matched/tokyo-rewrite-1024.json.gz": {
+      "bytes": 130290,
+      "sha256": "00bcdc64f49635c30bc83aaf95591dec34d278d706154dec111df31466612304"
+    },
+    "research/matched/tokyo-rewrite-128.json.gz": {
+      "bytes": 131794,
+      "sha256": "1fec24ddacb6ad63ecf1134b2d9eae0c94c06b6e7db033e0d976e2e9a6eacb1e"
+    },
+    "research/matched/tokyo-rewrite-2048.json.gz": {
+      "bytes": 130208,
+      "sha256": "aa2d49094e046864aa681495f44861fc988075bf697214aadebaf6041b371e90"
+    },
+    "research/matched/tokyo-rewrite-256.json.gz": {
+      "bytes": 130978,
+      "sha256": "05e5ce2cea0395f8e1493e2ec0052ff5a351f8d1c483b9d43bd6ee4bb6c08c92"
+    },
+    "research/matched/tokyo-rewrite-512.json.gz": {
+      "bytes": 130353,
+      "sha256": "edf4740f6126547ba14003914ecd23eed4e0371673305c70ebc85fb90a2fc7a0"
+    },
+    "research/matched/tokyo-rewrite-64.json.gz": {
+      "bytes": 132989,
+      "sha256": "ea176ba2f06ff2e13c1320e33d3858a953197319c2215b658927be0175a7786b"
+    },
+    "research/matched/tokyo-scatter-1024.json.gz": {
+      "bytes": 130134,
+      "sha256": "959ef5633d412540ad04f05a16f56964dfdc09b521b559f5a935f52e41a7a72d"
+    },
+    "research/matched/tokyo-scatter-128.json.gz": {
+      "bytes": 131776,
+      "sha256": "b6250d823eb83f8e957223669237a8180fc3ca9ec98a5420e26a8efd9e637d27"
+    },
+    "research/matched/tokyo-scatter-2048.json.gz": {
+      "bytes": 130080,
+      "sha256": "7fde2031e04cd94c0187be952fe65b30645f3f36bcdda7c88caf36ad6ab810dc"
+    },
+    "research/matched/tokyo-scatter-256.json.gz": {
+      "bytes": 130795,
+      "sha256": "f44f4f1957bfa4d443f6013a544901c0d8f39e18843d875a1a3808d0101ab4f1"
+    },
+    "research/matched/tokyo-scatter-512.json.gz": {
+      "bytes": 130409,
+      "sha256": "9afd85df19a092665a043d101021383a2361a7bb068c934c5d6d3a1f291ea21d"
+    },
+    "research/matched/tokyo-scatter-64.json.gz": {
+      "bytes": 132656,
+      "sha256": "7635a58b12d87e35611a4d65ae46ec963975db17c84a789a421aad48d8a2815d"
+    },
+    "research/open/barcelona-three.json.gz": {
+      "bytes": 107469,
+      "sha256": "8320c202ec061a753e154798bdf39d21d82101dd77dec6c4a50830cf6e2f4785"
+    },
+    "research/open/boston-three.json.gz": {
+      "bytes": 49991,
+      "sha256": "bc7455bc45a76fed1bee51f68c399b90c49b5a11c94e33e64ce79634549fcecb"
+    },
+    "research/open/detroit-three.json.gz": {
+      "bytes": 6662,
+      "sha256": "a27adab7d14cafd7a0b2130d26b9f3371b37e4cf39d9c0f5f7e98562f3bcb36a"
+    },
+    "research/open/new-york-three.json.gz": {
+      "bytes": 49233,
+      "sha256": "239dcaac7632f15d5ee9ce5f51786d36f403f36a7ff531371b9f398626a0af7d"
+    },
+    "research/open/phoenix-three.json.gz": {
+      "bytes": 29113,
+      "sha256": "7fd6ace053e0f4fed2792c23b8d76f4ffce9c7d8ecc1516a55ed746689fd36fc"
+    },
+    "research/open/seattle-three.json.gz": {
+      "bytes": 59697,
+      "sha256": "2b3b500015bb665baf03182a8b455ca894e24bccca79c53b2e6dbe5d21216393"
+    },
+    "research/open/tokyo-three.json.gz": {
+      "bytes": 138594,
+      "sha256": "6e172c45ac55b88d71c3d81f2c0cf502cc38e0e951fea5e20fc847d3f9153d5a"
+    },
+    "research/open-smoke/detroit-three.json.gz": {
+      "bytes": 6670,
+      "sha256": "c3f8f24e6a24a8a1854286d11fd17c8e031d059ff736da82a2ef4d21a923a5e6"
+    },
+    "research/smoke/detroit-append-128.json.gz": {
+      "bytes": 5556,
+      "sha256": "28a894f60d8d4193b6f0d095544d8de1389616688b3586df68d8176aa61e6359"
+    },
+    "research/smoke/detroit-mystery.json.gz": {
+      "bytes": 5177,
+      "sha256": "085d0ec15296b5a48f63ca9cdc20f968ff9b32388d8ddf30210b1e21a10ad0bf"
+    },
+    "research/smoke/detroit-rewrite-128.json.gz": {
+      "bytes": 5590,
+      "sha256": "2a8c4b110ca3f1d8ea8a56a635c806b23ec37f2c26e73e56d6cb7081fa98bd66"
+    },
+    "research/smoke/detroit-scatter-128.json.gz": {
+      "bytes": 5615,
+      "sha256": "02a7cdcf84e9c0515778e33c3073463a021778a2b04dc896964f48f98c06245d"
+    },
+    "research/spatial/barcelona.csv": {
+      "bytes": 23497,
+      "sha256": "7c9c7d4d54e8517bc621ba7d9dcf3065412a2c418df7df9b3e091f45d03e29e0"
+    },
+    "research/spatial/barcelona.json.gz": {
+      "bytes": 9335620,
+      "sha256": "9795e668ab2f6754bbecbfd73d108ef06ffc0fd1db2a3ab07367bf9deee4dedf"
+    },
+    "research/spatial/boston.csv": {
+      "bytes": 21926,
+      "sha256": "2bef75ba7665a1a3709ac935dae9da560aef8d3ef2e3c6e4ea8004e1c457410d"
+    },
+    "research/spatial/boston.json.gz": {
+      "bytes": 6021673,
+      "sha256": "74d6019673e6b712e4ce961b81d72e062d1b35f350034b194d397c4db3a289bc"
+    },
+    "research/spatial/detroit.csv": {
+      "bytes": 22280,
+      "sha256": "9d4d7e01d4b146f3c0c9efb8f4c491825452c9b267bfd4b896719d123a7a21da"
+    },
+    "research/spatial/detroit.json.gz": {
+      "bytes": 1574102,
+      "sha256": "49e97a9f481782cd428c8e2ce0de99cd148febb51d8f92efda745f3ee9e8bf62"
+    },
+    "research/spatial/new-york.csv": {
+      "bytes": 23076,
+      "sha256": "27a1561d9f21bae912a672800902c2989db045c96c3b6ec6f266a8210501c5e4"
+    },
+    "research/spatial/new-york.json.gz": {
+      "bytes": 4679183,
+      "sha256": "7bd7edce1cec0819f50f636071f09e5808f603de977dc86f70884196c33faf2c"
+    },
+    "research/spatial/phoenix.csv": {
+      "bytes": 22198,
+      "sha256": "b7742c5a6b201d41567d4255f2ac894c2796d3aaf71374d7ba9dfb83551b0759"
+    },
+    "research/spatial/phoenix.json.gz": {
+      "bytes": 3885108,
+      "sha256": "6e6f46a7db694405bd47255b78e6d530087686e3c97b8854e048a84427bee7aa"
+    },
+    "research/spatial/seattle.csv": {
+      "bytes": 22492,
+      "sha256": "fc2639d86915ec6d447795bee1b8ec7ac2492a5c17d4f663bd14e24854594cc8"
+    },
+    "research/spatial/seattle.json.gz": {
+      "bytes": 4461023,
+      "sha256": "48df1a725fed73d53da0dc475feb626360d70fe532d84fb68ff2cfd7abf99d8f"
+    },
+    "research/spatial/tokyo.csv": {
+      "bytes": 22201,
+      "sha256": "4f3ebf48f4d54ba80b5ad0fe8333998e4937c367c2c117e4cd92dff7aa1ea7c6"
+    },
+    "research/spatial/tokyo.json.gz": {
+      "bytes": 27181084,
+      "sha256": "acb6a9dcaf74e71a265fb37c394a579e0e5448c0804a0be6e34c09aa9eab779f"
+    },
+    "research/sources.csv": {
+      "bytes": 657,
+      "sha256": "a2ad6790754e3aa588e5edb5476353b42515975ae382675b52512eceef765cee"
+    },
+    "research/stages.csv": {
+      "bytes": 677,
+      "sha256": "c8b4019ffca3781d8e2445e3af2f99ea7c1f6d5fadcc51b0ed0eea7096adc78d"
+    }
+  }
+}

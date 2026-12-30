@@ -3,6 +3,11 @@ import { ShadowCasters, createShadowLayout, createBuildingShadows } from "./buil
 import { createAdaptiveQuality } from "./adaptive-quality.js";
 import { createGraphicsSettings } from "./graphics-settings.js?v=2";
 import { cities, cityId, studyBounds, viewBounds } from "./cities.js";
+import { overviewExtent, overviewBounds, overviewPan, overviewZoomLimit, orbitExtent, compactPart, compactLayout, CityGeometry } from "./city-overview.js";
+import { streamOptions } from "./stream-options.js";
+import { startLog } from "./stream-log.js";
+import { geometryWriter } from "./geometry-upload.js";
+import { createGpuTimings } from "./mystery/gpu-timings.js";
 import { BuildingDrawRanges } from "./building-draw-ranges.js";
 import { createGround } from "./ground.js";
 import { createPavement } from "./pavement.js";
@@ -13,9 +18,21 @@ const QUALITY_NAMES = ["Performance", "Low", "Balanced", "High"];
 const RESOLUTION_DPR = [.64, .82, 1.1, 2];
 const PIXEL_BUDGETS = [450_000, 850_000, 1_450_000, 3_100_000];
 const params = new URLSearchParams(location.search);
+const options = streamOptions(params);
 const selectedCity = cityId(params.get("city"));
 const city = cities[selectedCity];
-const study = selectedCity !== "seattle" || params.get("dataset") === "study";
+const simulation = window.cityReconstruction;
+const study = params.get("dataset") === "study";
+const side = Number(params.get("side"));
+const fixedSide = side >= 100 && side <= 20000;
+// Keep benchmark queries, upload strategies and legacy Seattle on their
+// original single-window path. Plain city browsing can grow as the camera moves.
+const overview = selectedCity !== "seattle" && !study && !fixedSide &&
+    !options.request.trace && !options.request.index && !options.request.exact &&
+    options.request.res === 7 && !params.has("upload") && !params.has("compare") &&
+    options.request.coverage === "viewport";
+// A simulation has a fixed study query but reuses the paged overview mesh.
+const compact = overview || Boolean(simulation);
 const loadingMessage = `Loading ${city.name.split(",")[0]} buildings…`;
 
 function graphicsProfile(preferences, autoLevel) {
@@ -101,8 +118,14 @@ async function initializeMap(reportStatus) {
     }
 
     const device = await adapter.requestDevice({
+        requiredFeatures: options.request.trace && adapter.features.has("timestamp-query") ? ["timestamp-query"] : [],
         requiredLimits: { maxBufferSize: Math.min(512 * 1024 * 1024, adapter.limits.maxBufferSize) },
     });
+    const gpuScene = simulation?.initGPU(device);
+    const timings = options.request.trace ? createGpuTimings(device) : null;
+    let trace;
+    let firstFramePending = false;
+    let completeFramePending = false;
     const format_canvas = navigator.gpu.getPreferredCanvasFormat();
     const alphaMode = "premultiplied";
     const adaptiveQuality = createAdaptiveQuality(3);
@@ -129,6 +152,7 @@ async function initializeMap(reportStatus) {
 
     function applyGraphics(preferences = settings.preferences) {
         graphics = graphicsProfile(preferences, adaptiveQuality.level);
+        if (simulation) graphics = { ...graphics, shadows:0, blur:false, facades:0, surfaces:0, sky:0 };
         graphicsChanged = true;
         canvas.parentElement.classList.toggle("map-simple-shadows", graphics.shadows === 0);
         resetTiming();
@@ -203,6 +227,9 @@ async function initializeMap(reportStatus) {
         });
     }
 
+    const cityGeometry = compact ? new CityGeometry(createGeometryBuffer,
+        (buffer, offset, data) => device.queue.writeBuffer(buffer, offset, data)) : null;
+
     function ensureGeometryCapacity(name, usedBytes, additionalBytes) {
         const previous = GPUResources.buffer[name];
         const required = usedBytes + additionalBytes;
@@ -237,13 +264,15 @@ async function initializeMap(reportStatus) {
                 size: 64, // 1 x mat4x4 = 64 bytes
                 usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
             })
-            GPUResources.buffer.vertex = createGeometryBuffer("vertex", 8 * 1024 * 1024);
-            GPUResources.buffer.indices = createGeometryBuffer("indices", 2 * 1024 * 1024);
+            if (!compact) {
+                GPUResources.buffer.vertex = createGeometryBuffer("vertex", 8 * 1024 * 1024);
+                GPUResources.buffer.indices = createGeometryBuffer("indices", 2 * 1024 * 1024);
+                GPUResources.buffer.vertexId = createGeometryBuffer("vertexId", 2 * 1024 * 1024);
+            }
             GPUResources.buffer.interaction = device.createBuffer({
                 size: 16, // 4 * u32
                 usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
             })
-            GPUResources.buffer.vertexId = createGeometryBuffer("vertexId", 2 * 1024 * 1024);
             GPUResources.buffer.hover = device.createBuffer({
                 size: 256, // ✅ 1x1 + bytesPerRow=256 的最小安全值
                 usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
@@ -254,6 +283,7 @@ async function initializeMap(reportStatus) {
         {
             GPUResources.bindGroupLayout.global = device.createBindGroupLayout({
                 entries: [
+                    ...(gpuScene ? [gpuScene.layout] : []),
                     {
                         binding: 0,
                         visibility: GPUShaderStage.VERTEX,
@@ -296,6 +326,7 @@ async function initializeMap(reportStatus) {
             GPUResources.bindGroup.global = device.createBindGroup({
                 layout: GPUResources.bindGroupLayout.global,
                 entries: [
+                    ...(gpuScene ? [gpuScene.binding] : []),
                     {
                         binding: 0,
                         resource: {
@@ -332,7 +363,7 @@ async function initializeMap(reportStatus) {
         // bufferLayout
         {
             GPUResources.bufferLayout.vertex = {
-                position: {
+                position: compact ? compactLayout : {
                     arrayStride: 24, // 3 x 4 x 2 bytes = 24 bytes
                     attributes: [
                         {
@@ -473,12 +504,19 @@ async function initializeMap(reportStatus) {
         log.quality.textContent = preferences.mode === "auto" ? `Auto · ${QUALITY_NAMES[level]}`
             : Object.keys(preferences.effects).length ? "Custom" : QUALITY_NAMES[level];
     }
-    const ws = new WebSocket(wsUrl);
+    const writer = geometryWriter(options.upload, (name, offset, data) => {
+        const before = trace && performance.now();
+        device.queue.writeBuffer(GPUResources.buffer[name], offset, data);
+        if (trace) trace.log.writeBufferMs += performance.now() - before;
+    });
+    let ws = new WebSocket(wsUrl);
     let streamCompleted = false;
     let streamFailed = false;
     let streamTimer;
     let streamFraction = null;
     let mapReady = false;
+    let requestedExtent, desiredExtent;
+    let expansionTimer;
 
     function failStream(message, error) {
         if (streamFailed || gpuFailed) return;
@@ -500,6 +538,7 @@ async function initializeMap(reportStatus) {
         /* === Model Data === */
         ws.onmessage = (e) => {
             if (streamFailed || streamCompleted || gpuFailed) return;
+            const arrival = trace?.elapsed();
             let msg;
             try {
                 msg = JSON.parse(e.data);
@@ -518,6 +557,7 @@ async function initializeMap(reportStatus) {
             }
 
             if (msg.type === "batch") {
+                if (trace) trace.batch(msg, arrival, trace.elapsed() - arrival, new Blob([e.data]).size);
                 if (Array.isArray(msg.features)) {
                     for (const feature of msg.features) handleFeature(feature);
                 }
@@ -549,6 +589,10 @@ async function initializeMap(reportStatus) {
                 (msg.type === "status" && msg.message === "completed")) {
                 clearTimeout(streamTimer);
                 streamCompleted = true;
+                if (trace) {
+                    trace.log.server = msg.metrics;
+                    trace.log.streamEndMs = trace.elapsed();
+                }
                 reportStatus("loading", "Drawing buildings…");
             }
         };
@@ -592,7 +636,7 @@ async function initializeMap(reportStatus) {
             if (pool.length === 0) return;
 
             // sort: near -> far
-            pool.sort((a, b) => a._d2 - b._d2);
+            if (params.get("order") !== "stream") pool.sort((a, b) => a._d2 - b._d2);
 
             for (const building of pool) GPUResources.data.pending.push(building);
 
@@ -758,6 +802,11 @@ async function initializeMap(reportStatus) {
                 shadowBounds[3] = Math.max(shadowBounds[3], y);
             }
 
+            if (compact) {
+                return compactPart(part, ringENU, height, shadowBounds, STYLE.seed,
+                    simulation ? simulation.outline : (a, b) => facadeIndex.add(a, b, height, buildingId, STYLE.seed));
+            }
+
             // =========================
             // ROOF (original, no random point)
             // =========================
@@ -893,7 +942,13 @@ async function initializeMap(reportStatus) {
                 }
 
                 const key_building = key_building_get(building?.id?.osm);
+                // Older servers may ignore the exclusion box on a second request.
+                if (compact && keyToId.has(key_building)) {
+                    stats.processed++;
+                    continue;
+                }
                 const id_building = id_building_get_create(key_building);
+                if (simulation) simulation.record(key_building, id_building, building);
                 if (BUILDING_MODE === "flat") {
                     building.parts = building.parts.map(p => part_flat(p, 0));
                 } else {
@@ -928,8 +983,16 @@ async function initializeMap(reportStatus) {
                         null
                 });
 
+                if (trace) trace.log.offsets.push(buildingDrawRanges.total);
                 for (const part of building.parts) {
-                    // const idArray = new Uint32Array(part.meta.vertexCount)
+                    if (compact) {
+                        cityGeometry.add(part, surfaceId(id_building, part.meta.seed));
+                        shadowCasters.add(part.meta.shadowBounds, part.meta.height);
+                        data.rendering.vertexByteOffset += part.positions_and_normals.byteLength;
+                        data.rendering.vertexIdByteOffset += part.meta.vertexCount * 4;
+                        data.rendering.indexByteOffset += part.indices.byteLength;
+                        continue;
+                    }
                     const vertexCountReal = (part.positions_and_normals.byteLength / 24) | 0;
                     const idArray = new Uint32Array(vertexCountReal)
                     const indexArray = new Uint32Array(part.indices.length)
@@ -943,25 +1006,12 @@ async function initializeMap(reportStatus) {
                     ensureGeometryCapacity("vertexId", data.rendering.vertexIdByteOffset, idArray.byteLength);
                     ensureGeometryCapacity("indices", data.rendering.indexByteOffset, indexArray.byteLength);
 
-                    device.queue.writeBuffer(
-                        GPUResources.buffer.vertex,
-                        GPUResources.data.rendering.vertexByteOffset,
-                        part.positions_and_normals
-                    )
-                    const vc = part.positions_and_normals.length / 24; // 24 bytes per vertex = 6 floats
+                    writer.add("vertex", data.rendering.vertexByteOffset, part.positions_and_normals);
                     if (part.meta?.vertexCount !== undefined && part.meta.vertexCount !== vertexCountReal) {
                         console.warn("vertexCount mismatch", vertexCountReal, part.meta.vertexCount, part.meta);
                     }
-                    device.queue.writeBuffer(
-                        GPUResources.buffer.vertexId,
-                        GPUResources.data.rendering.vertexIdByteOffset,
-                        idArray
-                    )
-                    device.queue.writeBuffer(
-                        GPUResources.buffer.indices,
-                        GPUResources.data.rendering.indexByteOffset,
-                        indexArray
-                    )
+                    writer.add("vertexId", data.rendering.vertexIdByteOffset, idArray);
+                    writer.add("indices", data.rendering.indexByteOffset, indexArray);
 
                     if (part.meta.shadowBounds) {
                         shadowCasters.add(part.meta.shadowBounds, part.meta.height);
@@ -973,7 +1023,11 @@ async function initializeMap(reportStatus) {
                 }
 
                 stats.processed++;
+                if (trace) trace.log.uploadedIds.push(building.id?.osm ?? null);
             }
+            cityGeometry?.flush();
+            writer.flush();
+            if (trace) trace.log.uploadMs += performance.now() - t0;
 
             if (data.pendingHead === data.pending.length) {
                 data.pending.length = 0;
@@ -1121,9 +1175,14 @@ async function initializeMap(reportStatus) {
 
             // Calculate the bbox
             {
-                // A common, bounded load keeps dense cities within the GPU buffer
-                // limit. The original Seattle entry still uses the canvas aspect.
-                bbox = study ? studyBounds(city) : viewBounds(city.center, dist, aspect, fov);
+                if (overview) {
+                    requestedExtent = desiredExtent = overviewExtent(1400, aspect);
+                    bbox = overviewBounds(city.center, requestedExtent);
+                } else if (fixedSide) {
+                    bbox = viewBounds(city.center, side / (2 * Math.tan(Math.PI / 12)), 1);
+                } else {
+                    bbox = study || selectedCity !== "seattle" ? studyBounds(city) : viewBounds(city.center, dist, aspect, fov);
+                }
 
                 window.currentMapBbox = { ...bbox };
 
@@ -1145,11 +1204,13 @@ async function initializeMap(reportStatus) {
     /* == Shader == */
     async function loadShader(name, ...parts) {
         const sources = await Promise.all([name, ...parts].map(async part => {
-            const response = await fetch(`./shader/${part}.wgsl`);
+            const version = ["vertex", "fragment", "interaction"].includes(part) ? "?v=2" : "";
+            const response = await fetch(`./shader/${part}.wgsl${version}`);
             if (!response.ok) throw new Error(`Could not load the ${part} shader (HTTP ${response.status})`);
             return response.text();
         }));
-        return device.createShaderModule({ label: `${name} shader`, code: sources.join("\n") });
+        const code = sources.join("\n");
+        return device.createShaderModule({ label: `${name} shader`, code: gpuScene ? gpuScene.shader(name, code) : code });
     }
     const [vertexShader, fragmentShader, interactionShader, facadeShader, compositeShader, shadowShader, pavingShader, surfaces] = await Promise.all([
         loadShader("vertex"),
@@ -1184,6 +1245,7 @@ async function initializeMap(reportStatus) {
         })
     }
 
+    gpuScene?.initLines(format_canvas, GPUResources.pipelineLayout);
     const shadowLayout = createShadowLayout(device);
     const colorLayout = device.createPipelineLayout({
         bindGroupLayouts: [GPUResources.bindGroupLayout.global, shadowLayout, surfaces.walls.layout],
@@ -1197,7 +1259,7 @@ async function initializeMap(reportStatus) {
             layout: colorLayout,
             vertex: {
                 module: vertexShader,
-                entryPoint: `vertexMain`,
+                entryPoint: compact ? "compactMain" : "vertexMain",
                 buffers: [
                     GPUResources.bufferLayout.vertex.position,
                     GPUResources.bufferLayout.vertex.id_building,
@@ -1205,7 +1267,7 @@ async function initializeMap(reportStatus) {
             },
             fragment: {
                 module: fragmentShader,
-                entryPoint: `fragmentMain`,
+                entryPoint: compact ? "compactFragment" : "fragmentMain",
                 targets: [{ format: format_canvas }]
             },
             primitive: {
@@ -1690,7 +1752,7 @@ async function initializeMap(reportStatus) {
     (() => {
         // -------- State --------
         window.pitch = -1.15;
-        window.zoom = 1400;
+        window.zoom = simulation?.zoom ?? 1400;
         let panX = 0, panY = 0;
 
         // 鼠标在 canvas 上的像素位置（用于“按鼠标位置缩放”）
@@ -1700,6 +1762,7 @@ async function initializeMap(reportStatus) {
         // -------- Limits --------
         const MIN_ZOOM = 10;
         const MAX_ZOOM = 19300;
+        let zoomLimit = MAX_ZOOM, lastAspect;
         const VIEW_CHANGE_ZOOM = 150; // 从这里开始视角变化，同时停止跟随鼠标缩放
 
         const MIN_PITCH = -1.15; // 远处俯视
@@ -1850,7 +1913,7 @@ async function initializeMap(reportStatus) {
         }
 
         function getZoomTarget(distance, delta) {
-            return clamp(distance / Math.exp(delta * WHEEL_ZOOM_K), MIN_ZOOM, MAX_ZOOM);
+            return clamp(distance / Math.exp(delta * WHEEL_ZOOM_K), MIN_ZOOM, zoomLimit);
         }
 
         function applyZoom(newZoom, px, py) {
@@ -2163,7 +2226,7 @@ async function initializeMap(reportStatus) {
             orbitTransition = null;
             orbitSavedState = null;
             pitch = MIN_PITCH;
-            zoom = 1400;
+            zoom = simulation?.zoom ?? 1400;
             panX = 0;
             panY = 0;
             lastMousePx = canvas.width / 2;
@@ -2184,15 +2247,32 @@ async function initializeMap(reportStatus) {
                 orbitAngle += deltaTime * ORBIT_ROT_SPEED;
             }
 
+            const currentAspect = canvas.width / canvas.height;
+            if (overview && !orbitRequested) {
+                if (currentAspect !== lastAspect) {
+                    lastAspect = currentAspect;
+                    zoomLimit = overviewZoomLimit(currentAspect, MAX_ZOOM);
+                }
+                if (zoom > zoomLimit) {
+                    zoom = zoomLimit;
+                    window.updateDashboardFromZoom?.(zoom);
+                }
+                [panX, panY] = overviewPan(zoom, currentAspect, panX, panY);
+            }
             const cam = sampleCameraState(now);
 
             pitch = cam.pitch;
 
-            const currentAspect = canvas.width / canvas.height;
             const cameraState = [cam.fov, canvas.width, canvas.height, ...cam.eye, ...cam.target, ...cam.up];
             if (previousCamera && cameraState.every((value, index) => value === previousCamera[index])) return false;
             previousCamera = cameraState;
             cameraEye = cam.eye;
+            if (overview) {
+                desiredExtent = orbitRequested
+                    ? orbitExtent(orbitCenter, orbitRadius, orbitHeight, ORBIT_FOV, currentAspect, requestedExtent)
+                    : overviewExtent(zoom, currentAspect, panX, panY, requestedExtent);
+                scheduleExpansion();
+            }
             mat4.perspectiveZO(matrix.projection, cam.fov, currentAspect, near, far);
             device.queue.writeBuffer(GPUResources.buffer.camera, 0, matrix.projection);
 
@@ -2307,12 +2387,9 @@ async function initializeMap(reportStatus) {
 
         renderPass.setPipeline(GPUResources.renderPipeline.interaction);
         renderPass.setBindGroup(0, GPUResources.bindGroup.global);
-        renderPass.setVertexBuffer(0, GPUResources.buffer.vertex);
-        renderPass.setVertexBuffer(1, GPUResources.buffer.vertexId);
-        renderPass.setIndexBuffer(GPUResources.buffer.indices, "uint32");
         renderPass.setScissorRect(px, py, 1, 1);
-        buildingDrawRanges.draw(renderPass);
-        facades.draw(renderPass, true);
+        drawBuildings(renderPass);
+        if (!simulation) facades.draw(renderPass, true);
         renderPass.end();
 
         const readback = GPUResources.buffer.hover;
@@ -2386,6 +2463,14 @@ async function initializeMap(reportStatus) {
         return blurTarget;
     }
 
+    function drawBuildings(pass) {
+        if (compact) return cityGeometry.draw(pass);
+        pass.setVertexBuffer(0, GPUResources.buffer.vertex);
+        pass.setVertexBuffer(1, GPUResources.buffer.vertexId);
+        pass.setIndexBuffer(GPUResources.buffer.indices, "uint32");
+        buildingDrawRanges.draw(pass);
+    }
+
     /* == Render Loop == */
     const render = (now, streamDone) => {
         if (!ready.GPU || !ready.buildings) return
@@ -2393,9 +2478,11 @@ async function initializeMap(reportStatus) {
         encoder = device.createCommandEncoder()
         const target = getBlurTarget();
         const displayView = context.getCurrentTexture().createView();
+        const profile = timings?.begin(encoder, "buildings");
         shadows.prepare(encoder, cameraEye, matrix.view, now, streamDone);
 
         renderPass = encoder.beginRenderPass({
+            timestampWrites: profile?.stamp("scene"),
             colorAttachments: [
                 {
                     view: target?.colorView ?? displayView,
@@ -2412,19 +2499,17 @@ async function initializeMap(reportStatus) {
             }
         });
 
+        if (gpuScene) gpuScene.drawLines(renderPass, GPUResources.bindGroup.global);
         renderPass.setPipeline(GPUResources.renderPipeline.model)
         renderPass.setBindGroup(0, GPUResources.bindGroup.global)
         renderPass.setBindGroup(1, shadows.bindGroup);
         renderPass.setBindGroup(2, surfaces.walls.bindGroup);
 
         if (GPUResources.data.rendering.indexByteOffset > 0) {
-            renderPass.setVertexBuffer(0, GPUResources.buffer.vertex)
-            renderPass.setVertexBuffer(1, GPUResources.buffer.vertexId)
-            renderPass.setIndexBuffer(GPUResources.buffer.indices, `uint32`)
-            buildingDrawRanges.draw(renderPass);
+            drawBuildings(renderPass);
         }
 
-        facades.draw(renderPass);
+        if (!simulation) facades.draw(renderPass);
         shadows.drawGround(renderPass);
         pavement.draw(renderPass);
         renderPass.end()
@@ -2443,9 +2528,10 @@ async function initializeMap(reportStatus) {
             composite.draw(3);
             composite.end();
         }
-        device.queue.submit([encoder.finish()])
+        profile?.resolve();
+        device.queue.submit([encoder.finish()]);
+        profile?.read();
     }
-
 
     /* == FPS statistics == */
     let activeFrames = 0;
@@ -2497,6 +2583,7 @@ async function initializeMap(reportStatus) {
     let deltaTime = 0;
     let frameDuration = 0;
     let drawnCount = 0;
+    let lastOverviewDraw = -Infinity;
     let drawPercent = -1;
     let wasActive = false;
     let wasSampling = false;
@@ -2511,13 +2598,18 @@ async function initializeMap(reportStatus) {
         try {
             const started = performance.now();
             const cameraChanged = window.camera(mat4, GPUResources, device, matrix);
-            const sceneChanged = cameraChanged || stats.processed !== drawnCount;
+            const streamDone = streamCompleted && stats.processed >= stats.received;
+            // Keep interaction at full cadence. Coalesce background redraws of
+            // large, stationary scenes while the next pages are arriving.
+            const deferUploadDraw = compact && !streamDone && !needsRender && !graphicsChanged &&
+                drawnCount > 50000 && now - lastOverviewDraw < 120;
+            const sceneChanged = cameraChanged || (stats.processed !== drawnCount && !deferUploadDraw);
             if (sceneChanged) {
                 mat4.multiply(viewProjection, matrix.projection, matrix.view);
-                buildingDrawRanges.update(viewProjection);
+                (cityGeometry ?? buildingDrawRanges).update(viewProjection);
             }
             if (sceneChanged || graphicsChanged) {
-                facades.update(cameraEye, matrix.view, matrix.projection, graphics.facades);
+                if (!simulation) facades.update(cameraEye, matrix.view, matrix.projection, graphics.facades);
                 pavement.update(cameraEye);
                 surfaces.ground.update(cameraEye, viewProjection, canvas.clientWidth, canvas.clientHeight, graphics.surfaces);
             }
@@ -2530,11 +2622,55 @@ async function initializeMap(reportStatus) {
                 needsRender = true;
                 graphicsChanged = false;
             }
-            const streamDone = streamCompleted && stats.processed >= stats.received;
-            const redraw = ready.buildings && (sceneChanged || needsRender || shadows.needsRefresh(now, streamDone));
+            const redraw = ready.buildings && (sceneChanged || needsRender || (!deferUploadDraw && shadows.needsRefresh(now, streamDone))
+                || (trace && streamDone && !completeFramePending));
             if (redraw) {
                 render(now, streamDone);
                 drawnCount = stats.processed;
+                lastOverviewDraw = now;
+                if (trace && !completeFramePending) {
+                    const count = drawnCount;
+                    const first = !firstFramePending;
+                    firstFramePending = true;
+                    completeFramePending = streamDone;
+                    const memory = { ...writer.stats, vertexBytes: GPUResources.data.rendering.vertexByteOffset,
+                        indexBytes: GPUResources.data.rendering.indexByteOffset,
+                        idBytes: GPUResources.data.rendering.vertexIdByteOffset };
+                    trace.log.submittedFrames ??= [];
+                    trace.log.submittedFrames.push({ at: trace.elapsed(), count });
+                    const milestone = count >= 512 && !trace.log.prefixSubmitted;
+                    if (milestone) trace.log.prefixSubmitted = count;
+                    if (first || streamDone || milestone) {
+                        const final = streamDone;
+                        if (final) {
+                            trace.log.drawnIndices = buildingDrawRanges.visibleIndexCount;
+                            trace.log.totalIndices = buildingDrawRanges.total;
+                            trace.log.quality = log.quality.textContent;
+                            trace.log.submittedIds = trace.log.uploadedIds.filter((id, i) =>
+                                buildingDrawRanges.includes(trace.log.offsets[i], trace.log.offsets[i + 1] ?? buildingDrawRanges.total));
+                            delete trace.log.offsets;
+                            trace.log.camera = Array.from(viewProjection);
+                            if (params.get("compare") === "three") {
+                                window.compareGeometry = async () => {
+                                    const { compareRenderers } = await import("../tools/compare-renderers.js");
+                                    return compareRenderers({
+                                        device, resources: GPUResources, ranges: buildingDrawRanges, canvas,
+                                        matrix: { shader: interactionShader, viewProjection },
+                                        contexts: buildingContextByGpuId,
+                                    });
+                                };
+                            }
+                            trace.log.screen = [canvas.width, canvas.height];
+                            trace.log.adapter = adapter.info?.description;
+                        }
+                        device.queue.onSubmittedWorkDone().then(() => {
+                            if (milestone) trace.log.prefixFrameMs = trace.elapsed();
+                            trace.frame(count, final, timings?.latest, memory);
+                        }, handleGpuFailure);
+                    } else if (timings?.latest && trace.log.gpu.at(-1) !== timings.latest) {
+                        trace.log.gpu.push(timings.latest);
+                    }
+                }
                 needsRender = false;
             }
             const active = redraw && cameraChanged && !document.hidden && streamDone;
@@ -2561,7 +2697,12 @@ async function initializeMap(reportStatus) {
             if (streamCompleted && !mapReady && !streamFailed) {
                 if (drawnCount === stats.received) {
                     mapReady = true;
-                    if (ready.buildings) reportStatus("ready", "Map ready.");
+                    writer.release();
+                    if (ready.buildings) {
+                        reportStatus("ready", "Map ready.");
+                        simulation?.loaded(bbox);
+                        scheduleExpansion();
+                    }
                     else failStream("No building data was available. Try loading the map again.");
                 } else {
                     const percent = Math.floor(100 * drawnCount / stats.received);
@@ -2578,27 +2719,76 @@ async function initializeMap(reportStatus) {
         requestAnimationFrame(frame);
     }
 
-    function startStream() {
+    function scheduleExpansion() {
+        if (!overview || !mapReady || expansionTimer || gpuFailed || streamFailed) return;
+        const growing = () => desiredExtent.some((n, axis) => n > requestedExtent[axis]);
+        if (!growing()) return;
+        // Collapse a burst of wheel/button input into one larger window.
+        expansionTimer = setTimeout(() => {
+            expansionTimer = null;
+            if (!growing() || gpuFailed || streamFailed) return;
+            const exclude = bbox;
+            requestedExtent = desiredExtent;
+            bbox = overviewBounds(city.center, requestedExtent);
+            window.currentMapBbox = { ...bbox };
+            mapReady = streamCompleted = false;
+            streamFraction = null;
+            drawPercent = -1;
+            // A reverse proxy may have retired the idle WebSocket.
+            if (ws.readyState !== WebSocket.OPEN) {
+                const receive = ws.onmessage;
+                ws = new WebSocket(wsUrl);
+                ws.onmessage = receive;
+                watchSocket(ws);
+                monitorStream();
+                ws.addEventListener("open", () => startStream(exclude), { once: true });
+            } else {
+                startStream(exclude);
+            }
+        }, 180);
+    }
+
+    function startStream(exclude) {
         if (gpuFailed || streamFailed) return;
+        if (ws.readyState !== WebSocket.OPEN) {
+            failStream("The building connection closed. Try loading the map again.");
+            return;
+        }
         reportStatus("loading", loadingMessage);
         monitorStream();
-        ws.send(JSON.stringify({
+        const request = {
+            ...options.request,
             type: "start",
             city: selectedCity,
             dataset: params.get("dataset"),
-            coverage: study && params.get("coverage") !== "classic" ? "viewport" : undefined,
+            coverage: selectedCity !== "seattle" || study || params.has("coverage") ? options.request.coverage : undefined,
+            ...(overview && { overview: true, exclude }),
             bbox,
             layer: "gis_osm_buildings_a_free_1",
-            res: 7,
-        }));
-        requestAnimationFrame(frame);
+        };
+        if (request.trace) request.requestId = crypto.randomUUID();
+        trace = startLog(options, request, "classic", canvas);
+        if (trace) {
+            trace.log.offsets = [];
+            trace.log.writeBufferMs = 0;
+        }
+        ws.send(JSON.stringify(request));
+        if (!exclude) requestAnimationFrame(frame);
     }
 
-    ws.addEventListener("error", () => {
-        if (!streamCompleted) failStream("The building server could not be reached. Try loading the map again.");
-    });
-    ws.addEventListener("close", () => {
-        if (!streamCompleted) failStream("The building connection closed. Try loading the map again.");
+    function watchSocket(socket) {
+        socket.addEventListener("error", () => {
+            if (socket === ws && !streamCompleted) failStream("The building server could not be reached. Try loading the map again.");
+        });
+        socket.addEventListener("close", () => {
+            if (socket === ws && !streamCompleted) failStream("The building connection closed. Try loading the map again.");
+        });
+    }
+    watchSocket(ws);
+    simulation?.attach(() => { needsRender = true; }, () => {
+        gpuFailed = true;
+        ws.close();
+        device.destroy();
     });
     if (gpuFailed) return;
     if (ws.readyState === WebSocket.OPEN) {
@@ -2606,7 +2796,7 @@ async function initializeMap(reportStatus) {
     } else if (ws.readyState === WebSocket.CONNECTING) {
         reportStatus("loading", "Connecting to the building server…");
         monitorStream();
-        ws.addEventListener("open", startStream, { once: true });
+        ws.addEventListener("open", () => startStream(), { once: true });
     } else {
         failStream("The building server could not be reached. Try loading the map again.");
     }

@@ -324,6 +324,14 @@ button:focus-visible, a:focus-visible, summary:focus-visible, .city-select:focus
   font: inherit;
   cursor: pointer;
 }
+#researchMode {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 16px; padding: 11px 14px; width: 100%; text-align: left;
+  color: #20575e; background: #e0efef; border: 1px solid #b8d6da;
+  border-radius: 12px; cursor: pointer; font: inherit; font-weight: 650;
+}
+#researchMode small { display: block; font-size: 13px; font-weight: 400; margin-top: 2px; }
+#researchMode:hover { background: #cde6e6; }
 #graphicsDialog footer { margin-top: 14px; }
 #graphicsReset { border: 0; background: transparent; padding: 8px 0; color: var(--action); }
 #graphicsReset:hover { text-decoration: underline; }

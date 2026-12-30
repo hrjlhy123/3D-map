@@ -109,6 +109,19 @@ export class BuildingDrawRanges {
         }
     }
 
+    includes(first, end) {
+        if (end <= first) return false;
+        let low = 0, high = this.drawCount;
+        while (low < high) {
+            const midpoint = (low + high) >> 1;
+            const offset = this.ranges[midpoint * 2];
+            if (offset + this.ranges[midpoint * 2 + 1] <= first) low = midpoint + 1;
+            else high = midpoint;
+        }
+        return low < this.drawCount && this.ranges[low * 2] <= first &&
+            this.ranges[low * 2] + this.ranges[low * 2 + 1] >= end;
+    }
+
     draw(pass) {
         for (let i = 0; i < this.drawCount * 2; i += 2) {
             pass.drawIndexed(this.ranges[i + 1], 1, this.ranges[i]);

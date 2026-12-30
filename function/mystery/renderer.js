@@ -433,7 +433,7 @@ async function createRenderer(canvas, device, context) {
     }
 
     let activeEffects = {};
-    function render({ camera, buildings, pieces, reflectors, reflectionOrigin, now, quality, selectedId, revision, effects = {} }) {
+    function render({ camera, buildings, submitted, pieces, reflectors, reflectionOrigin, now, quality, selectedId, revision, effects = {} }) {
         const { eye, target, viewProjection, inverseViewProjection, zoom } = camera;
         const shadows = quality > 0 || zoom < 220;
         const useSSAO = effects.ssao !== false && quality > 0 && eye[2] < 66;
@@ -549,7 +549,10 @@ async function createRenderer(canvas, device, context) {
         for (const building of buildings) {
             const b = building.bounds;
             if (b[0] <= target[0] + reach && b[1] <= target[1] + reach &&
-                b[2] >= target[0] - reach && b[3] >= target[1] - reach) building.draw(pass);
+                b[2] >= target[0] - reach && b[3] >= target[1] - reach) {
+                building.draw(pass);
+                if (submitted) for (const id of building.ids) submitted.push(id);
+            }
         }
         for (const piece of pieces) piece.draw(pass);
         // Fill only the street pixels left visible by buildings and street furniture.

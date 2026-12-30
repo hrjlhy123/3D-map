@@ -1,5 +1,7 @@
 import { mat4, vec3 } from "../../node_modules/gl-matrix/esm/index.js";
 import { createMysteryRenderer } from "./renderer.js";
+import { streamOptions } from "../stream-options.js";
+import { startLog } from "../stream-log.js";
 import { cityById } from "../cities.js";
 
 const zoomMin = 8;
@@ -19,6 +21,9 @@ function buildingSocketUrl() {
 
 export async function startMysteryMap({ settings, cityId = "seattle", dataset = null } = {}) {
     const city = cityById(cityId);
+    const options = streamOptions(new URLSearchParams(location.search));
+    let trace;
+    let finalFrame = false;
     const canvas = document.getElementById("building");
     const map = document.getElementById("map");
     const status = document.getElementById("mapStatus");
@@ -69,7 +74,7 @@ export async function startMysteryMap({ settings, cityId = "seattle", dataset = 
             if (label !== element.textContent) element.textContent = label;
         }
     }
-    const worker = new Worker(new URL("./stream-worker.js?v=3", import.meta.url), { type: "module" });
+    const worker = new Worker(new URL("./stream-worker.js?v=4", import.meta.url), { type: "module" });
     const events = new AbortController();
     const on = (target, type, callback, options) =>
         target.addEventListener(type, callback, { ...options, signal: events.signal });
@@ -173,7 +178,12 @@ export async function startMysteryMap({ settings, cityId = "seattle", dataset = 
         regionY = Math.round(view.y / 480) * 480;
         detailX = detailY = NaN;
         if (!hasBuildings) setStatus("loading", `Loading ${city.name.split(",")[0]} buildings…`);
-        worker.postMessage({ type: "start", city: cityId, dataset, generation, x: regionX, y: regionY, url: buildingSocketUrl() });
+        const query = { ...options.request };
+        if (query.trace) query.requestId = crypto.randomUUID();
+        trace = null;
+        finalFrame = false;
+        worker.postMessage({ type: "start", city: cityId, dataset, generation, x: regionX, y: regionY,
+            url: buildingSocketUrl(), options: query });
     }
 
     function scheduleDetails(delay = 140) {
@@ -200,6 +210,7 @@ export async function startMysteryMap({ settings, cityId = "seattle", dataset = 
             switch (data.type) {
                 case "region":
                     window.currentMapBbox = data.bbox;
+                    trace = startLog(options, data.query, "mystery", canvas);
                     break;
                 case "mesh": {
                     // Drop the previous region before allocating its replacement.
@@ -208,8 +219,10 @@ export async function startMysteryMap({ settings, cityId = "seattle", dataset = 
                         replacePieces([]);
                         meshGeneration = generation;
                     }
+                    const before = performance.now();
                     const mesh = renderer.mesh(data.vertices, data.indices);
-                    if (mesh) chunkList.push(Object.assign(mesh, { bounds: data.bounds }));
+                    if (trace) trace.log.uploadMs += performance.now() - before;
+                    if (mesh) chunkList.push(Object.assign(mesh, { bounds: data.bounds, ids: data.ids }));
                     received = data.received;
                     processed = data.count;
                     shadowRevision++;
@@ -218,6 +231,7 @@ export async function startMysteryMap({ settings, cityId = "seattle", dataset = 
                 }
                 case "complete":
                     complete = true;
+                    if (trace) Object.assign(trace.log, data.metrics);
                     sampleUntil = performance.now() + 1400;
                     received = data.received;
                     processed = data.count;
@@ -474,11 +488,27 @@ export async function startMysteryMap({ settings, cityId = "seattle", dataset = 
             window.updateDashboardFromZoom?.(view.zoom);
             framePending = true;
             const submitAt = performance.now();
+            const frameLog = trace;
+            const frameCount = processed;
+            const done = complete;
+            const submitted = trace && done ? [] : null;
             renderer.render({
-                camera: matrix, buildings: chunkList, pieces, reflectors, reflectionOrigin, quality, revision: shadowRevision,
+                camera: matrix, buildings: chunkList, pieces, reflectors, reflectionOrigin, quality, revision: shadowRevision, submitted,
                 now: reducedMotion.matches ? 0 : cloudTime, selectedId, effects,
             }).then(() => {
                 framePending = false;
+                if (frameLog && trace === frameLog && !finalFrame && frameCount) {
+                    finalFrame = done;
+                    if (done) {
+                        trace.log.submittedIds = submitted;
+                        trace.log.screen = [canvas.width, canvas.height];
+                        trace.log.quality = quality;
+                    }
+                    trace.frame(frameCount, done, renderer.gpuTimings, {
+                        renderTargets: renderer.attachmentBytes,
+                        meshBytes: chunkList.reduce((n, mesh) => n + mesh.vertexBytes + mesh.indexBytes, 0),
+                    });
+                }
                 if (reportedAttachmentBytes !== renderer.attachmentBytes) reportResources();
                 if (active && interval < 500) queueTimes.push(performance.now() - submitAt);
                 if (!hasBuildings && chunkList.length) {

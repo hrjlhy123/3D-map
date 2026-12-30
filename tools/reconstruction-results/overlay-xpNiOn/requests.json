@@ -1,0 +1,13 @@
+{
+  "id": "overlay-xpNiOn",
+  "started": "2026-12-30T04:18:02.888Z",
+  "ended": "2026-12-30T04:19:44.747Z",
+  "code": 0,
+  "channel": "http.server.request.start",
+  "requests": {
+    "root": 30,
+    "index": 30,
+    "browser": 30,
+    "reconstruction": []
+  }
+}

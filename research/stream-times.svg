@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="740" viewBox="0 0 1120 740">
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial,sans-serif" fill="#1c2f40" font-size="14">
+<text x="30" y="34" font-size="21">Complete GPU frame after stream request (ms)</text>
+<text x="30" y="60">First batch 64 · 60 ms flush threshold · 2.52 km square · one run per configuration</text>
+<text x="760" y="34" fill="#126287">scatter</text>
+<text x="870" y="34" fill="#158051">append</text>
+<text x="980" y="34" fill="#ba4d29">rewrite</text>
+<g transform="translate(32,100)"><text x="0" y="0" font-weight="bold">barcelona</text>
+<text x="0" y="154" font-size="11">0</text><path stroke="#d0d9e0" d="M40 150H340"/>
+<text x="0" y="91.5" font-size="11">2100</text><path stroke="#d0d9e0" d="M40 87.5H340"/>
+<text x="0" y="29" font-size="11">4200</text><path stroke="#d0d9e0" d="M40 25H340"/>
+<text x="65" y="170" text-anchor="middle" font-size="11">64</text>
+<rect x="47" y="122.40178571393093" width="11" height="27.598214286069073" fill="#126287"><title>matched/barcelona-scatter-64.json.gz 927.3 ms</title></rect>
+<rect x="59" y="125.14880952380952" width="11" height="24.851190476190474" fill="#158051"><title>matched/barcelona-append-64.json.gz 835.0 ms</title></rect>
+<rect x="71" y="68.48511904832863" width="11" height="81.51488095167137" fill="#ba4d29"><title>matched/barcelona-rewrite-64.json.gz 2738.9 ms</title></rect>
+<text x="114" y="170" text-anchor="middle" font-size="11">128</text>
+<rect x="96" y="110.53571428571428" width="11" height="39.464285714285715" fill="#126287"><title>matched/barcelona-scatter-128.json.gz 1326.0 ms</title></rect>
+<rect x="108" y="110.35416666684407" width="11" height="39.64583333315594" fill="#158051"><title>matched/barcelona-append-128.json.gz 1332.1 ms</title></rect>
+<rect x="120" y="25.898809523454744" width="11" height="124.10119047654526" fill="#ba4d29"><title>matched/barcelona-rewrite-128.json.gz 4169.8 ms</title></rect>
+<text x="163" y="170" text-anchor="middle" font-size="11">256</text>
+<rect x="145" y="115.01488095238095" width="11" height="34.98511904761905" fill="#126287"><title>matched/barcelona-scatter-256.json.gz 1175.5 ms</title></rect>
+<rect x="157" y="114.0922619047619" width="11" height="35.907738095238095" fill="#158051"><title>matched/barcelona-append-256.json.gz 1206.5 ms</title></rect>
+<rect x="169" y="62.73809523809524" width="11" height="87.26190476190476" fill="#ba4d29"><title>matched/barcelona-rewrite-256.json.gz 2932.0 ms</title></rect>
+<text x="212" y="170" text-anchor="middle" font-size="11">512</text>
+<rect x="194" y="117.00892857142858" width="11" height="32.99107142857142" fill="#126287"><title>matched/barcelona-scatter-512.json.gz 1108.5 ms</title></rect>
+<rect x="206" y="127.07142857125118" width="11" height="22.928571428748825" fill="#158051"><title>matched/barcelona-append-512.json.gz 770.4 ms</title></rect>
+<rect x="218" y="72.66369047619047" width="11" height="77.33630952380953" fill="#ba4d29"><title>matched/barcelona-rewrite-512.json.gz 2598.5 ms</title></rect>
+<text x="261" y="170" text-anchor="middle" font-size="11">1024</text>
+<rect x="243" y="125.05952380952381" width="11" height="24.94047619047619" fill="#126287"><title>matched/barcelona-scatter-1024.json.gz 838.0 ms</title></rect>
+<rect x="255" y="123.55952380934642" width="11" height="26.440476190653584" fill="#158051"><title>matched/barcelona-append-1024.json.gz 888.4 ms</title></rect>
+<rect x="267" y="48.43154761940241" width="11" height="101.56845238059759" fill="#ba4d29"><title>matched/barcelona-rewrite-1024.json.gz 3412.7 ms</title></rect>
+<text x="310" y="170" text-anchor="middle" font-size="11">2048</text>
+<rect x="292" y="120.09821428606908" width="11" height="29.901785713930924" fill="#126287"><title>matched/barcelona-scatter-2048.json.gz 1004.7 ms</title></rect>
+<rect x="304" y="122.4761904758357" width="11" height="27.523809524164314" fill="#158051"><title>matched/barcelona-append-2048.json.gz 924.8 ms</title></rect>
+<rect x="316" y="84.04166666613449" width="11" height="65.95833333386551" fill="#ba4d29"><title>matched/barcelona-rewrite-2048.json.gz 2216.2 ms</title></rect>
+</g>
+<g transform="translate(397,100)"><text x="0" y="0" font-weight="bold">boston</text>
+<text x="0" y="154" font-size="11">0</text><path stroke="#d0d9e0" d="M40 150H340"/>
+<text x="0" y="91.5" font-size="11">300</text><path stroke="#d0d9e0" d="M40 87.5H340"/>
+<text x="0" y="29" font-size="11">600</text><path stroke="#d0d9e0" d="M40 25H340"/>
+<text x="65" y="170" text-anchor="middle" font-size="11">64</text>
+<rect x="47" y="65.52083333333334" width="11" height="84.47916666666666" fill="#126287"><title>matched/boston-scatter-64.json.gz 405.5 ms</title></rect>
+<rect x="59" y="50.06249999627471" width="11" height="99.93750000372529" fill="#158051"><title>matched/boston-append-64.json.gz 479.7 ms</title></rect>
+<rect x="71" y="51.60416666418314" width="11" height="98.39583333581686" fill="#ba4d29"><title>matched/boston-rewrite-64.json.gz 472.3 ms</title></rect>
+<text x="114" y="170" text-anchor="middle" font-size="11">128</text>
+<rect x="96" y="72.43749999751647" width="11" height="77.56250000248353" fill="#126287"><title>matched/boston-scatter-128.json.gz 372.3 ms</title></rect>
+<rect x="108" y="70.33333333209157" width="11" height="79.66666666790843" fill="#158051"><title>matched/boston-append-128.json.gz 382.4 ms</title></rect>
+<rect x="120" y="59.33333333581686" width="11" height="90.66666666418314" fill="#ba4d29"><title>matched/boston-rewrite-128.json.gz 435.2 ms</title></rect>
+<text x="163" y="170" text-anchor="middle" font-size="11">256</text>
+<rect x="145" y="41.97916666666667" width="11" height="108.02083333333333" fill="#126287"><title>matched/boston-scatter-256.json.gz 518.5 ms</title></rect>
+<rect x="157" y="77.43750000372529" width="11" height="72.56249999627471" fill="#158051"><title>matched/boston-append-256.json.gz 348.3 ms</title></rect>
+<rect x="169" y="38.18750000248353" width="11" height="111.81249999751647" fill="#ba4d29"><title>matched/boston-rewrite-256.json.gz 536.7 ms</title></rect>
+<text x="212" y="170" text-anchor="middle" font-size="11">512</text>
+<rect x="194" y="43.04166666542491" width="11" height="106.95833333457509" fill="#126287"><title>matched/boston-scatter-512.json.gz 513.4 ms</title></rect>
+<rect x="206" y="89.79166666666666" width="11" height="60.208333333333336" fill="#158051"><title>matched/boston-append-512.json.gz 289.0 ms</title></rect>
+<rect x="218" y="54.47916666666667" width="11" height="95.52083333333333" fill="#ba4d29"><title>matched/boston-rewrite-512.json.gz 458.5 ms</title></rect>
+<text x="261" y="170" text-anchor="middle" font-size="11">1024</text>
+<rect x="243" y="60.37500000248353" width="11" height="89.62499999751647" fill="#126287"><title>matched/boston-scatter-1024.json.gz 430.2 ms</title></rect>
+<rect x="255" y="91.875" width="11" height="58.125" fill="#158051"><title>matched/boston-append-1024.json.gz 279.0 ms</title></rect>
+<rect x="267" y="63.31250000124177" width="11" height="86.68749999875823" fill="#ba4d29"><title>matched/boston-rewrite-1024.json.gz 416.1 ms</title></rect>
+<text x="310" y="170" text-anchor="middle" font-size="11">2048</text>
+<rect x="292" y="77.74999999751648" width="11" height="72.25000000248352" fill="#126287"><title>matched/boston-scatter-2048.json.gz 346.8 ms</title></rect>
+<rect x="304" y="40.10416666666667" width="11" height="109.89583333333333" fill="#158051"><title>matched/boston-append-2048.json.gz 527.5 ms</title></rect>
+<rect x="316" y="42.33333333084981" width="11" height="107.66666666915019" fill="#ba4d29"><title>matched/boston-rewrite-2048.json.gz 516.8 ms</title></rect>
+</g>
+<g transform="translate(762,100)"><text x="0" y="0" font-weight="bold">detroit</text>
+<text x="0" y="154" font-size="11">0</text><path stroke="#d0d9e0" d="M40 150H340"/>
+<text x="0" y="91.5" font-size="11">150</text><path stroke="#d0d9e0" d="M40 87.5H340"/>
+<text x="0" y="29" font-size="11">300</text><path stroke="#d0d9e0" d="M40 25H340"/>
+<text x="65" y="170" text-anchor="middle" font-size="11">64</text>
+<rect x="47" y="102.24999999006589" width="11" height="47.75000000993411" fill="#126287"><title>matched/detroit-scatter-64.json.gz 114.6 ms</title></rect>
+<rect x="59" y="100.45833334326744" width="11" height="49.54166665673256" fill="#158051"><title>matched/detroit-append-64.json.gz 118.9 ms</title></rect>
+<rect x="71" y="75.91666666169961" width="11" height="74.08333333830039" fill="#ba4d29"><title>matched/detroit-rewrite-64.json.gz 177.8 ms</title></rect>
+<text x="114" y="170" text-anchor="middle" font-size="11">128</text>
+<rect x="96" y="84.41666667660077" width="11" height="65.58333332339923" fill="#126287"><title>matched/detroit-scatter-128.json.gz 157.4 ms</title></rect>
+<rect x="108" y="83.37499999751647" width="11" height="66.62500000248353" fill="#158051"><title>matched/detroit-append-128.json.gz 159.9 ms</title></rect>
+<rect x="120" y="89.54166665673256" width="11" height="60.45833334326744" fill="#ba4d29"><title>matched/detroit-rewrite-128.json.gz 145.1 ms</title></rect>
+<text x="163" y="170" text-anchor="middle" font-size="11">256</text>
+<rect x="145" y="44.66666667411725" width="11" height="105.33333332588275" fill="#126287"><title>matched/detroit-scatter-256.json.gz 252.8 ms</title></rect>
+<rect x="157" y="62.12500000993411" width="11" height="87.87499999006589" fill="#158051"><title>matched/detroit-append-256.json.gz 210.9 ms</title></rect>
+<rect x="169" y="84.20833333084981" width="11" height="65.79166666915019" fill="#ba4d29"><title>matched/detroit-rewrite-256.json.gz 157.9 ms</title></rect>
+<text x="212" y="170" text-anchor="middle" font-size="11">512</text>
+<rect x="194" y="91.875" width="11" height="58.125" fill="#126287"><title>matched/detroit-scatter-512.json.gz 139.5 ms</title></rect>
+<rect x="206" y="98.00000000745058" width="11" height="51.99999999254942" fill="#158051"><title>matched/detroit-append-512.json.gz 124.8 ms</title></rect>
+<rect x="218" y="96.91666666418314" width="11" height="53.08333333581686" fill="#ba4d29"><title>matched/detroit-rewrite-512.json.gz 127.4 ms</title></rect>
+<text x="261" y="170" text-anchor="middle" font-size="11">1024</text>
+<rect x="243" y="99.91666667163372" width="11" height="50.08333332836628" fill="#126287"><title>matched/detroit-scatter-1024.json.gz 120.2 ms</title></rect>
+<rect x="255" y="91.33333332836628" width="11" height="58.66666667163372" fill="#158051"><title>matched/detroit-append-1024.json.gz 140.8 ms</title></rect>
+<rect x="267" y="97.87500000248353" width="11" height="52.12499999751647" fill="#ba4d29"><title>matched/detroit-rewrite-1024.json.gz 125.1 ms</title></rect>
+<text x="310" y="170" text-anchor="middle" font-size="11">2048</text>
+<rect x="292" y="101.29166666418314" width="11" height="48.70833333581686" fill="#126287"><title>matched/detroit-scatter-2048.json.gz 116.9 ms</title></rect>
+<rect x="304" y="88.79166666418314" width="11" height="61.20833333581686" fill="#158051"><title>matched/detroit-append-2048.json.gz 146.9 ms</title></rect>
+<rect x="316" y="87.79166667411724" width="11" height="62.208333325882755" fill="#ba4d29"><title>matched/detroit-rewrite-2048.json.gz 149.3 ms</title></rect>
+</g>
+<g transform="translate(32,310)"><text x="0" y="0" font-weight="bold">new-york</text>
+<text x="0" y="154" font-size="11">0</text><path stroke="#d0d9e0" d="M40 150H340"/>
+<text x="0" y="91.5" font-size="11">400</text><path stroke="#d0d9e0" d="M40 87.5H340"/>
+<text x="0" y="29" font-size="11">800</text><path stroke="#d0d9e0" d="M40 25H340"/>
+<text x="65" y="170" text-anchor="middle" font-size="11">64</text>
+<rect x="47" y="97.43749999906868" width="11" height="52.56250000093132" fill="#126287"><title>matched/new-york-scatter-64.json.gz 336.4 ms</title></rect>
+<rect x="59" y="93.54687500279397" width="11" height="56.45312499720603" fill="#158051"><title>matched/new-york-append-64.json.gz 361.3 ms</title></rect>
+<rect x="71" y="78.87500000186265" width="11" height="71.12499999813735" fill="#ba4d29"><title>matched/new-york-rewrite-64.json.gz 455.2 ms</title></rect>
+<text x="114" y="170" text-anchor="middle" font-size="11">128</text>
+<rect x="96" y="92.67187499906868" width="11" height="57.32812500093132" fill="#126287"><title>matched/new-york-scatter-128.json.gz 366.9 ms</title></rect>
+<rect x="108" y="90.87500000372529" width="11" height="59.12499999627471" fill="#158051"><title>matched/new-york-append-128.json.gz 378.4 ms</title></rect>
+<rect x="120" y="93.59375" width="11" height="56.40625" fill="#ba4d29"><title>matched/new-york-rewrite-128.json.gz 361.0 ms</title></rect>
+<text x="163" y="170" text-anchor="middle" font-size="11">256</text>
+<rect x="145" y="82.56249999627471" width="11" height="67.43750000372529" fill="#126287"><title>matched/new-york-scatter-256.json.gz 431.6 ms</title></rect>
+<rect x="157" y="102.06250000279397" width="11" height="47.93749999720603" fill="#158051"><title>matched/new-york-append-256.json.gz 306.8 ms</title></rect>
+<rect x="169" y="73.84375000372529" width="11" height="76.15624999627471" fill="#ba4d29"><title>matched/new-york-rewrite-256.json.gz 487.4 ms</title></rect>
+<text x="212" y="170" text-anchor="middle" font-size="11">512</text>
+<rect x="194" y="32.67187499906868" width="11" height="117.32812500093132" fill="#126287"><title>matched/new-york-scatter-512.json.gz 750.9 ms</title></rect>
+<rect x="206" y="70.90624999720603" width="11" height="79.09375000279397" fill="#158051"><title>matched/new-york-append-512.json.gz 506.2 ms</title></rect>
+<rect x="218" y="70.89062499813735" width="11" height="79.10937500186265" fill="#ba4d29"><title>matched/new-york-rewrite-512.json.gz 506.3 ms</title></rect>
+<text x="261" y="170" text-anchor="middle" font-size="11">1024</text>
+<rect x="243" y="46.99999999720603" width="11" height="103.00000000279397" fill="#126287"><title>matched/new-york-scatter-1024.json.gz 659.2 ms</title></rect>
+<rect x="255" y="96.10937499906868" width="11" height="53.89062500093132" fill="#158051"><title>matched/new-york-append-1024.json.gz 344.9 ms</title></rect>
+<rect x="267" y="80.53125000093132" width="11" height="69.46874999906868" fill="#ba4d29"><title>matched/new-york-rewrite-1024.json.gz 444.6 ms</title></rect>
+<text x="310" y="170" text-anchor="middle" font-size="11">2048</text>
+<rect x="292" y="84.62500000372529" width="11" height="65.37499999627471" fill="#126287"><title>matched/new-york-scatter-2048.json.gz 418.4 ms</title></rect>
+<rect x="304" y="96.43749999813735" width="11" height="53.562500001862645" fill="#158051"><title>matched/new-york-append-2048.json.gz 342.8 ms</title></rect>
+<rect x="316" y="71.875" width="11" height="78.125" fill="#ba4d29"><title>matched/new-york-rewrite-2048.json.gz 500.0 ms</title></rect>
+</g>
+<g transform="translate(397,310)"><text x="0" y="0" font-weight="bold">phoenix</text>
+<text x="0" y="154" font-size="11">0</text><path stroke="#d0d9e0" d="M40 150H340"/>
+<text x="0" y="91.5" font-size="11">300</text><path stroke="#d0d9e0" d="M40 87.5H340"/>
+<text x="0" y="29" font-size="11">600</text><path stroke="#d0d9e0" d="M40 25H340"/>
+<text x="65" y="170" text-anchor="middle" font-size="11">64</text>
+<rect x="47" y="57.22916666418314" width="11" height="92.77083333581686" fill="#126287"><title>matched/phoenix-scatter-64.json.gz 445.3 ms</title></rect>
+<rect x="59" y="65.04166666418314" width="11" height="84.95833333581686" fill="#158051"><title>matched/phoenix-append-64.json.gz 407.8 ms</title></rect>
+<rect x="71" y="72.29166666666666" width="11" height="77.70833333333334" fill="#ba4d29"><title>matched/phoenix-rewrite-64.json.gz 373.0 ms</title></rect>
+<text x="114" y="170" text-anchor="middle" font-size="11">128</text>
+<rect x="96" y="100.37499999627471" width="11" height="49.62500000372529" fill="#126287"><title>matched/phoenix-scatter-128.json.gz 238.2 ms</title></rect>
+<rect x="108" y="91.6458333345751" width="11" height="58.3541666654249" fill="#158051"><title>matched/phoenix-append-128.json.gz 280.1 ms</title></rect>
+<rect x="120" y="69.87500000124177" width="11" height="80.12499999875823" fill="#ba4d29"><title>matched/phoenix-rewrite-128.json.gz 384.6 ms</title></rect>
+<text x="163" y="170" text-anchor="middle" font-size="11">256</text>
+<rect x="145" y="94.39583333209157" width="11" height="55.60416666790843" fill="#126287"><title>matched/phoenix-scatter-256.json.gz 266.9 ms</title></rect>
+<rect x="157" y="103.06249999751648" width="11" height="46.937500002483524" fill="#158051"><title>matched/phoenix-append-256.json.gz 225.3 ms</title></rect>
+<rect x="169" y="89.10416667039195" width="11" height="60.895833329608045" fill="#ba4d29"><title>matched/phoenix-rewrite-256.json.gz 292.3 ms</title></rect>
+<text x="212" y="170" text-anchor="middle" font-size="11">512</text>
+<rect x="194" y="101.70833333084981" width="11" height="48.29166666915019" fill="#126287"><title>matched/phoenix-scatter-512.json.gz 231.8 ms</title></rect>
+<rect x="206" y="105.3125" width="11" height="44.6875" fill="#158051"><title>matched/phoenix-append-512.json.gz 214.5 ms</title></rect>
+<rect x="218" y="55.81250000124176" width="11" height="94.18749999875824" fill="#ba4d29"><title>matched/phoenix-rewrite-512.json.gz 452.1 ms</title></rect>
+<text x="261" y="170" text-anchor="middle" font-size="11">1024</text>
+<rect x="243" y="47.45833333581686" width="11" height="102.54166666418314" fill="#126287"><title>matched/phoenix-scatter-1024.json.gz 492.2 ms</title></rect>
+<rect x="255" y="95.06250000248352" width="11" height="54.937499997516476" fill="#158051"><title>matched/phoenix-append-1024.json.gz 263.7 ms</title></rect>
+<rect x="267" y="50.22916667163372" width="11" height="99.77083332836628" fill="#ba4d29"><title>matched/phoenix-rewrite-1024.json.gz 478.9 ms</title></rect>
+<text x="310" y="170" text-anchor="middle" font-size="11">2048</text>
+<rect x="292" y="52.64583333705862" width="11" height="97.35416666294138" fill="#126287"><title>matched/phoenix-scatter-2048.json.gz 467.3 ms</title></rect>
+<rect x="304" y="73.70833333581686" width="11" height="76.29166666418314" fill="#158051"><title>matched/phoenix-append-2048.json.gz 366.2 ms</title></rect>
+<rect x="316" y="40.91666666169961" width="11" height="109.08333333830039" fill="#ba4d29"><title>matched/phoenix-rewrite-2048.json.gz 523.6 ms</title></rect>
+</g>
+<g transform="translate(762,310)"><text x="0" y="0" font-weight="bold">seattle</text>
+<text x="0" y="154" font-size="11">0</text><path stroke="#d0d9e0" d="M40 150H340"/>
+<text x="0" y="91.5" font-size="11">700</text><path stroke="#d0d9e0" d="M40 87.5H340"/>
+<text x="0" y="29" font-size="11">1400</text><path stroke="#d0d9e0" d="M40 25H340"/>
+<text x="65" y="170" text-anchor="middle" font-size="11">64</text>
+<rect x="47" y="104.65178571641445" width="11" height="45.34821428358555" fill="#126287"><title>matched/seattle-scatter-64.json.gz 507.9 ms</title></rect>
+<rect x="59" y="113.5535714296358" width="11" height="36.446428570364205" fill="#158051"><title>matched/seattle-append-64.json.gz 408.2 ms</title></rect>
+<rect x="71" y="109.41071428624647" width="11" height="40.58928571375353" fill="#ba4d29"><title>matched/seattle-rewrite-64.json.gz 454.6 ms</title></rect>
+<text x="114" y="170" text-anchor="middle" font-size="11">128</text>
+<rect x="96" y="88.11607142910361" width="11" height="61.88392857089639" fill="#126287"><title>matched/seattle-scatter-128.json.gz 693.1 ms</title></rect>
+<rect x="108" y="116.07142857142858" width="11" height="33.92857142857142" fill="#158051"><title>matched/seattle-append-128.json.gz 380.0 ms</title></rect>
+<rect x="120" y="106.79464285927159" width="11" height="43.20535714072841" fill="#ba4d29"><title>matched/seattle-rewrite-128.json.gz 483.9 ms</title></rect>
+<text x="163" y="170" text-anchor="middle" font-size="11">256</text>
+<rect x="145" y="46.66071428784302" width="11" height="103.33928571215698" fill="#126287"><title>matched/seattle-scatter-256.json.gz 1157.4 ms</title></rect>
+<rect x="157" y="97.54464285714286" width="11" height="52.455357142857146" fill="#158051"><title>matched/seattle-append-256.json.gz 587.5 ms</title></rect>
+<rect x="169" y="26.705357142324956" width="11" height="123.29464285767504" fill="#ba4d29"><title>matched/seattle-rewrite-256.json.gz 1380.9 ms</title></rect>
+<text x="212" y="170" text-anchor="middle" font-size="11">512</text>
+<rect x="194" y="93.52678571428572" width="11" height="56.473214285714285" fill="#126287"><title>matched/seattle-scatter-512.json.gz 632.5 ms</title></rect>
+<rect x="206" y="91.85714285820723" width="11" height="58.142857141792774" fill="#158051"><title>matched/seattle-append-512.json.gz 651.2 ms</title></rect>
+<rect x="218" y="26.080357144985868" width="11" height="123.91964285501413" fill="#ba4d29"><title>matched/seattle-rewrite-512.json.gz 1387.9 ms</title></rect>
+<text x="261" y="170" text-anchor="middle" font-size="11">1024</text>
+<rect x="243" y="99.20535714232496" width="11" height="50.79464285767504" fill="#126287"><title>matched/seattle-scatter-1024.json.gz 568.9 ms</title></rect>
+<rect x="255" y="79.13392856983201" width="11" height="70.86607143016799" fill="#158051"><title>matched/seattle-append-1024.json.gz 793.7 ms</title></rect>
+<rect x="267" y="76.16964285661068" width="11" height="73.83035714338932" fill="#ba4d29"><title>matched/seattle-rewrite-1024.json.gz 826.9 ms</title></rect>
+<text x="310" y="170" text-anchor="middle" font-size="11">2048</text>
+<rect x="292" y="113.37499999840344" width="11" height="36.625000001596554" fill="#126287"><title>matched/seattle-scatter-2048.json.gz 410.2 ms</title></rect>
+<rect x="304" y="116.91964285714286" width="11" height="33.08035714285714" fill="#158051"><title>matched/seattle-append-2048.json.gz 370.5 ms</title></rect>
+<rect x="316" y="101.03571428784302" width="11" height="48.96428571215698" fill="#ba4d29"><title>matched/seattle-rewrite-2048.json.gz 548.4 ms</title></rect>
+</g>
+<g transform="translate(32,520)"><text x="0" y="0" font-weight="bold">tokyo</text>
+<text x="0" y="154" font-size="11">0</text><path stroke="#d0d9e0" d="M40 150H340"/>
+<text x="0" y="91.5" font-size="11">750</text><path stroke="#d0d9e0" d="M40 87.5H340"/>
+<text x="0" y="29" font-size="11">1500</text><path stroke="#d0d9e0" d="M40 25H340"/>
+<text x="65" y="170" text-anchor="middle" font-size="11">64</text>
+<rect x="47" y="84.33333333333333" width="11" height="65.66666666666667" fill="#126287"><title>matched/tokyo-scatter-64.json.gz 788.0 ms</title></rect>
+<rect x="59" y="57.2000000004967" width="11" height="92.7999999995033" fill="#158051"><title>matched/tokyo-append-64.json.gz 1113.6 ms</title></rect>
+<rect x="71" y="51.06666666766009" width="11" height="98.93333333233991" fill="#ba4d29"><title>matched/tokyo-rewrite-64.json.gz 1187.2 ms</title></rect>
+<text x="114" y="170" text-anchor="middle" font-size="11">128</text>
+<rect x="96" y="30.450000000496715" width="11" height="119.54999999950329" fill="#126287"><title>matched/tokyo-scatter-128.json.gz 1434.6 ms</title></rect>
+<rect x="108" y="46.40833333383003" width="11" height="103.59166666616997" fill="#158051"><title>matched/tokyo-append-128.json.gz 1243.1 ms</title></rect>
+<rect x="120" y="40.13333333283663" width="11" height="109.86666666716337" fill="#ba4d29"><title>matched/tokyo-rewrite-128.json.gz 1318.4 ms</title></rect>
+<text x="163" y="170" text-anchor="middle" font-size="11">256</text>
+<rect x="145" y="76.5499999995033" width="11" height="73.4500000004967" fill="#126287"><title>matched/tokyo-scatter-256.json.gz 881.4 ms</title></rect>
+<rect x="157" y="64.5750000004967" width="11" height="85.4249999995033" fill="#158051"><title>matched/tokyo-append-256.json.gz 1025.1 ms</title></rect>
+<rect x="169" y="47.69166666766007" width="11" height="102.30833333233993" fill="#ba4d29"><title>matched/tokyo-rewrite-256.json.gz 1227.7 ms</title></rect>
+<text x="212" y="170" text-anchor="middle" font-size="11">512</text>
+<rect x="194" y="82.06666666517656" width="11" height="67.93333333482344" fill="#126287"><title>matched/tokyo-scatter-512.json.gz 815.2 ms</title></rect>
+<rect x="206" y="79.44999999801318" width="11" height="70.55000000198682" fill="#158051"><title>matched/tokyo-append-512.json.gz 846.6 ms</title></rect>
+<rect x="218" y="88.73333333184321" width="11" height="61.26666666815679" fill="#ba4d29"><title>matched/tokyo-rewrite-512.json.gz 735.2 ms</title></rect>
+<text x="261" y="170" text-anchor="middle" font-size="11">1024</text>
+<rect x="243" y="92.89166666567326" width="11" height="57.108333334326744" fill="#126287"><title>matched/tokyo-scatter-1024.json.gz 685.3 ms</title></rect>
+<rect x="255" y="82.91666666666667" width="11" height="67.08333333333333" fill="#158051"><title>matched/tokyo-append-1024.json.gz 805.0 ms</title></rect>
+<rect x="267" y="80.69166666766009" width="11" height="69.30833333233991" fill="#ba4d29"><title>matched/tokyo-rewrite-1024.json.gz 831.7 ms</title></rect>
+<text x="310" y="170" text-anchor="middle" font-size="11">2048</text>
+<rect x="292" y="91.79166666666666" width="11" height="58.208333333333336" fill="#126287"><title>matched/tokyo-scatter-2048.json.gz 698.5 ms</title></rect>
+<rect x="304" y="90.20000000049671" width="11" height="59.79999999950329" fill="#158051"><title>matched/tokyo-append-2048.json.gz 717.6 ms</title></rect>
+<rect x="316" y="68.9500000004967" width="11" height="81.0499999995033" fill="#ba4d29"><title>matched/tokyo-rewrite-2048.json.gz 972.6 ms</title></rect>
+</g>
+</g></svg>

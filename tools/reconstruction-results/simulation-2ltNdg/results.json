@@ -1,0 +1,100 @@
+{
+  "date": "2026-12-30T04:15:35.295Z",
+  "viewport": [
+    1440,
+    900
+  ],
+  "checks": [
+    {
+      "check": "Default reconstruction requests",
+      "value": []
+    },
+    {
+      "check": "Seattle",
+      "value": {
+        "inventory": 6051,
+        "uploads": 1,
+        "clockWrites": 1,
+        "roadSegments": 38757,
+        "outlineSegments": 51211
+      }
+    },
+    {
+      "check": "current",
+      "value": {
+        "day": 293.4,
+        "playing": false,
+        "stats": {
+          "total": 6051,
+          "eligible": 6051,
+          "unknown": 0,
+          "infeasible": 0,
+          "types": {
+            "house": 200,
+            "school": 5,
+            "apartments": 22,
+            "unknown": 5447,
+            "roof": 25,
+            "residential": 6,
+            "terrace": 12,
+            "detached": 275,
+            "commercial": 2,
+            "retail": 10,
+            "industrial": 2,
+            "garage": 23,
+            "church": 2,
+            "train_station": 2,
+            "semidetached_house": 3,
+            "garages": 10,
+            "shed": 1,
+            "allotment_house": 1,
+            "fire_station": 1,
+            "civic": 1,
+            "office": 1
+          },
+          "methods": {
+            "original": 6051
+          },
+          "completed": 6033,
+          "active": 18,
+          "spent": 1738477132.1209912,
+          "materials": {
+            "concrete": 502226.73292825406,
+            "steel": 43461.92881109884,
+            "other": 86923.85762219768
+          },
+          "skilled": 360,
+          "helpers": 477,
+          "equipment": 78,
+          "factory": 0,
+          "skilledHours": 4829103.201233209,
+          "helperHours": 6277834.161603156,
+          "equipmentDays": 282695.2
+        },
+        "comparison": null
+      }
+    }
+  ],
+  "shots": [
+    "entry",
+    "start",
+    "active"
+  ],
+  "dir": "tools/reconstruction-results/simulation-2ltNdg",
+  "browser": "Chrome/159.0.8154.113",
+  "args": [
+    "--headless=new",
+    "--use-angle=d3d11",
+    "--disable-gpu-sandbox",
+    "--no-sandbox",
+    "--enable-unsafe-webgpu",
+    "--ignore-gpu-blocklist",
+    "--enable-webgpu-developer-features",
+    "--disable-background-networking",
+    "--no-first-run",
+    "--remote-debugging-port=0",
+    "--window-size=1440,900",
+    "about:blank"
+  ],
+  "errors": []
+}

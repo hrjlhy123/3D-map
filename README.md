@@ -594,7 +594,23 @@ All seven archives report OSM data as of 2026-12-28T21:21:02Z. Each study extrac
 
 The seven sets occupy about 1.73 GiB. Each city's `summary.json` records its source, bounds, feature counts and import errors. The verifier checks the tile assignments, file sizes and Earcut output, then writes `data_hex_tiles/cities/comparison.json`. It compares both tile selection strategies against a full scan of the local extract using the same footprint bounding-box overlap rule.
 
-The study view uses a fixed 16:9 request at 10,000 m and a 30° field of view, approximately 9.53 × 5.36 km. This keeps Tokyo within the renderer's GPU buffer limit. Its default query selects overlapping H3 cells and filters by footprint bounds. Add `&coverage=classic` to use the original padded cell-center selection with the same study bounds. Mystery streams a smaller region around the camera.
+### Browsing and study windows
+
+In the classic dashboard, the six cities outside Seattle now load the area under the camera. Pan, zoom out or resize to stream additional buildings. At a map aspect ratio of 2.31 and the original maximum distance of 19,300 m, the request covers 28 × 13 km including a margin. The width depends on the canvas and the north and south margins differ because of the camera tilt. Pan stays inside the 30 × 30 km source extract. On unusually wide canvases the maximum distance adjusts to keep both far corners inside the extract. The client retains loaded areas until navigation or reload. A large Tokyo view can take time and substantial memory even with paged GPU buffers.
+
+For the fixed study view use `?city=tokyo&dataset=study`. Its 16:9 request at 10,000 m and a 30° field of view covers approximately 9.53 × 5.36 km. Its default query selects overlapping H3 cells and filters by footprint bounds. Add `&coverage=classic` to use the original padded cell-center selection. Explicit index, trace, resolution 8, exact filtering, fixed side or upload experiments also keep single-window streaming. Seattle retains its original default tiles and camera. Mystery streams a smaller region around the camera.
+
+### Cross-border buildings for browsing
+
+The optional `neighbors` directory adds 156,350 records from [New Jersey](https://download.geofabrik.de/north-america/us/new-jersey.html) for New York and 94,986 from [Ontario](https://download.geofabrik.de/north-america/canada/ontario.html) for Detroit. The importer checks the snapshot and excludes OSM IDs already in the base city. Study requests never include these extra files. To regenerate the supplements after importing the matching base cities, run
+
+```bash
+node tools/import-buildings.js new-york detroit --neighbors --snapshot 261228
+```
+
+For an existing seven-city installation, transfer `data_hex_tiles/neighbors` alongside `data_hex_tiles/cities` and update the application code including the WebSocket server, browser modules and WGSL files. Keep each base and supplemental `summary.json` in place. The server checks their snapshot and as-of date before merging the tiles. Restart the GIS process and reload the page. The existing Seattle files and study extracts can stay where they are.
+
+To reproduce the zoom checks locally, run `node tools/stream-benchmark.js overview` with Chrome available (set `CHROME_PATH` if needed). This writes screenshots and status records under `data_hex_tiles/overview-preview`. The Detroit check also selects a building in the expanded area and repeats an off-centre wheel zoom. The elapsed times include polling and a settling delay.
 
 The server reads `TILE_ROOT/cities/<city>/gis_osm_buildings_a_free_1/r7/<h3>.ndjson`. The original Seattle path is `TILE_ROOT/gis_osm_buildings_a_free_1/r7/`. The default root is `data_hex_tiles`. Git ignores these datasets. For deployment, generate the tiles on the server or transfer the `cities` directory to the server's tile root and restart the updated backend.
 

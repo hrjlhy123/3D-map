@@ -1,0 +1,91 @@
+{
+  "schema": "city-reconstruction/v1",
+  "city": "seattle",
+  "snapshot": "261228",
+  "bounds": {
+    "minLon": -122.31174557031942,
+    "minLat": 47.56414483291471,
+    "maxLon": -122.27825076757121,
+    "maxLat": 47.586810367280606
+  },
+  "epoch": "2027-01-01",
+  "currency": "USD",
+  "method": "hybrid",
+  "demo": true,
+  "source": "Demonstration / Simulated data · two unverified assignments · OSM snapshot 261228",
+  "rows": [
+    {
+      "id": "4712941",
+      "type": "fire_station",
+      "method": "original",
+      "status": "feasible",
+      "reason": "Assumed baseline for interaction testing only",
+      "source": "Demonstration / Simulated data · two unverified assignments · OSM snapshot 261228",
+      "start": 0,
+      "end": 180,
+      "stages": [
+        {
+          "name": "Preparation",
+          "end": 30,
+          "progress": 0.1
+        },
+        {
+          "name": "Assembly",
+          "end": 120,
+          "progress": 0.8
+        },
+        {
+          "name": "Finishing",
+          "end": 180,
+          "progress": 1
+        }
+      ],
+      "cost": 980000,
+      "materials": {
+        "concrete": 330,
+        "steel": 28,
+        "other": 50
+      },
+      "skilled": 5,
+      "helpers": 8,
+      "equipment": 2,
+      "skilledHours": 5100,
+      "helperHours": 7100,
+      "factoryM2": 0
+    },
+    {
+      "id": "233322269",
+      "type": "unknown",
+      "method": "standard",
+      "status": "feasible",
+      "reason": "Assumed work package with unknown structure and actual use",
+      "source": "Demonstration / Simulated data · two unverified assignments · OSM snapshot 261228",
+      "start": 60,
+      "end": 255,
+      "stages": [
+        {
+          "name": "Assembly",
+          "end": 215,
+          "progress": 0.8
+        },
+        {
+          "name": "Finishing",
+          "end": 255,
+          "progress": 1
+        }
+      ],
+      "cost": 620000,
+      "materials": {
+        "concrete": 210,
+        "steel": 19,
+        "other": 35
+      },
+      "skilled": 4,
+      "helpers": 6,
+      "equipment": 2,
+      "skilledHours": 2850,
+      "helperHours": 3550,
+      "factoryM2": 0
+    }
+  ]
+}

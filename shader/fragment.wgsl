@@ -17,7 +17,17 @@ struct Interaction {
 
 @fragment
 fn fragmentMain(input: FSIn) -> @location(0) vec4<f32> {
-    let n = normalize(input.normal);
+    return shadeBuilding(input, normalize(input.normal));
+}
+
+@fragment
+fn compactFragment(input: FSIn) -> @location(0) vec4f {
+    // Screen Y points down. The reversed cross product faces the viewer.
+    let face = cross(dpdy(input.worldPoint), dpdx(input.worldPoint));
+    return shadeBuilding(input, normalize(face));
+}
+
+fn shadeBuilding(input: FSIn, n: vec3f) -> vec4f {
     let sun = dot(n, normalize(vec3<f32>(-0.7, -0.55, 0.85)));
     let skylight = smoothstep(-0.78, 0.82, sun);
     let roof = smoothstep(0.5, 0.95, n.z);

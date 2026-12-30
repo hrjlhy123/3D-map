@@ -46,3 +46,16 @@ fn vertexMain(input: VSIn) -> VSOut {
 
     return out;
 }
+
+// Shared corner pairs store wall texture distance in the fourth float.
+// The face normal is reconstructed from worldPoint in compactFragment.
+@vertex
+fn compactMain(@location(0) position: vec3f, @location(1) wallU: f32, @location(2) id: u32) -> VSOut {
+    var out: VSOut;
+    let wp = world.m * vec4f(position, 1.);
+    out.clipPos = camera.proj * camera.view * wp;
+    out.id = id;
+    out.wallU = wallU;
+    out.worldPoint = wp.xyz;
+    return out;
+}

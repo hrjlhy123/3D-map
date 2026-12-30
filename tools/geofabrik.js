@@ -10,6 +10,8 @@ const cache = path.resolve("node_modules/.cache/osm-buildings");
 const regions = {
     seattle: "north-america/us/washington",
     detroit: "north-america/us/michigan",
+    ontario: "north-america/canada/ontario",
+    "new-jersey": "north-america/us/new-jersey",
     phoenix: "north-america/us/arizona",
     "new-york": "north-america/us/new-york",
     boston: "north-america/us/massachusetts",
