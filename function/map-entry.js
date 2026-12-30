@@ -21,14 +21,14 @@ document.getElementById("building").setAttribute("aria-label",
 
 const host = window.frameElement;
 if (host?.dataset.reconstruction && host.exitSimulation) {
-    const { mount } = await import("./reconstruction/app.js");
+    const { mount } = await import("./reconstruction/app.js?v=2");
     window.cityReconstruction = await mount({ host, city: selectedCity, cities });
 } else {
     document.getElementById("researchMode").addEventListener("click", async event => {
         const button = event.currentTarget;
         button.disabled = true;
         try {
-            const { launch } = await import("./reconstruction/launch.js");
+            const { launch } = await import("./reconstruction/launch.js?v=2");
             document.getElementById("graphicsDialog").close();
             launch(selectedCity);
         } catch (error) {
@@ -52,7 +52,7 @@ try {
         const { startMysteryMap } = await import("./mystery/map.js?v=5");
         await startMysteryMap({ settings, cityId: selectedCity, dataset });
     } else {
-        await import("./map.js?v=7");
+        await import("./map.js?v=8");
     }
 } catch (error) {
     console.error("Map startup failed:", error);

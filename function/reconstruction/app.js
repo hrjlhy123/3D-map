@@ -1,6 +1,7 @@
 import { metersPerDegree } from "../cities.js";
-import { createScene, capacity } from "./gpu.js";
-import { createPanel } from "./panel.js";
+import { createScene, capacity } from "./gpu.js?v=2";
+import { createPanel } from "./panel.js?v=2";
+import { studyArea, addRoad, boundary } from "./area.js";
 import { METHODS, DEFAULTS } from "./plan-model.js";
 
 // Sum the same triangulated parts that are actually on the map, excluding holes.
@@ -17,9 +18,12 @@ export function footprint(parts, [mx,my]) {
 
 export async function mount({host,city,cities}) {
     const extent=host.dataset.reconstruction;
+    const area=studyArea(cities[city],extent);
+    const region=area.regional ? (await import("./region.js")).regionMesh(city,area) : null;
+    let basemap=host.dataset.basemap!=="off", view="A";
     const css=document.createElement("link");
     css.rel="stylesheet";
-    css.href=new URL("./panel.css",import.meta.url);
+    css.href=new URL("./panel.css?v=2",import.meta.url);
     await new Promise((resolve,reject)=>{
         css.onload=resolve;
         css.onerror=reject;
@@ -30,16 +34,31 @@ export async function mount({host,city,cities}) {
     for (const el of document.body.children) el.style.display="none";
     const controller=new AbortController();
     const {signal}=controller;
-    const planner=new Worker(new URL("./worker.js",import.meta.url),{type:"module"});
+    const planner=new Worker(new URL("./worker.js?v=2",import.meta.url),{type:"module"});
     const scale=metersPerDegree(cities[city].center[1]);
     let inventory=[], segments=[], scene, redraw, stop, device;
     let info, horizon=0, current, day=0, speed=30, playing=false, last=0, raf=0;
     let lastReport=0, token=0, busy=false;
     const stats={inventory:0,uploads:0,clockWrites:0,draws:0,roadSegments:0,outlineSegments:0};
+    let selectedRows;
     const selected=document.createElement("p");
     selected.id="rsBuilding";
     document.getElementById("buildingCard").append(selected);
+    function showRow() {
+        if (!selectedRows) return;
+        const labels=selectedRows.map((row,i)=>{
+            const side=i ? "B" : "A";
+            if (row.status!=="feasible") return side+" · "+row.status+" · "+row.reason;
+            const label=METHODS.find(item=>item.id===row.method)?.label;
+            const stage=day<row.start ? "Planned" : day>=row.end ? "Complete" : "Building";
+            return side+" · "+label+" · "+stage+" · Days "+row.start+"–"+row.end+
+                " · "+row.cost.toLocaleString("en-US",{style:"currency",currency:"USD"});
+        });
+        const description=labels.join("\n");
+        if (selected.textContent!==description) selected.textContent=description;
+    }
     function select() {
+        selectedRows=null;
         selected.textContent="";
         if (window.selectedBuilding && info) planner.postMessage({type:"select",id:window.selectedBuilding.buildingId});
     }
@@ -76,15 +95,26 @@ export async function mount({host,city,cities}) {
         pause();
         token++;
         busy=false;
-        panel.loading("Preparing schedule…");
-        planner.postMessage(message);
+        panel.loading(region ? "Scheduling the regional inventory…" : "Preparing schedule…");
+        planner.postMessage(message,message.region ? [message.region.bytes] : []);
     }
     const actions={
         exit:host.exitSimulation,
         city:id=>host.changeSimulation(id,extent),
         extent:next=>host.changeSimulation(city,next),
-        plan:(method,resources)=>prepare({type:"plan",method,resources,compare:info?.comparison?.method,fixedB:info?.fixedB}),
-        compare:(compare,fixedB)=>prepare({type:"compare",compare,fixedB}),
+        configure:params=>prepare({type:"configure",...params}),
+        view(mode) {
+            view=info?.comparison ? mode : "A";
+            scene?.view(view);
+            panel.view(view);
+            redraw?.();
+        },
+        basemap(visible) {
+            basemap=visible;
+            host.dataset.basemap=visible ? "on" : "off";
+            scene?.basemap(visible);
+            redraw?.();
+        },
         speed:value=>{speed=value;},
         play(on) {
             pause();
@@ -105,9 +135,9 @@ export async function mount({host,city,cities}) {
                 prepare({type:"import",text:await file.text()});
             } catch (e) { if (!signal.aborted) panel.error(e.message); }
         },
-        download:format=>planner.postMessage({type:"export",format}),
+        download:(format,side)=>planner.postMessage({type:"export",format,side}),
     };
-    const panel=createPanel({map,city,cities,methods:METHODS,defaults:DEFAULTS,extent,actions});
+    const panel=createPanel({map,city,cities,methods:METHODS,defaults:DEFAULTS,extent,area,basemap,actions});
     host.panelReady();
     window.addEventListener("keydown",e=>{
         if (e.key==="Escape" && !document.querySelector("dialog[open]")) actions.exit();
@@ -120,29 +150,35 @@ export async function mount({host,city,cities}) {
             panel.error(m.message);
             if (info) update(true);
         } else if (m.type==="plan") {
+            const hadComparison=Boolean(info?.comparison);
             info=m.info;
             horizon=m.horizon;
             if (m.schedule) {
                 scene.install(m.schedule);
                 stats.uploads++;
             }
+            if (m.scheduleB) {
+                scene.install(m.scheduleB,"B");
+                stats.uploadsB=(stats.uploadsB ?? 0)+1;
+            }
             panel.ready(info);
+            actions.view(!hadComparison && info.comparison ? "difference" : view);
             seek(m.reset ? 0 : day);
             select();
         } else if (m.type==="stats" && m.token===token) {
             busy=false;
             current={day:m.day,playing,stats:m.stats,comparison:m.comparison};
             panel.update(current);
+            showRow();
         } else if (m.type==="row" && m.row?.id===window.selectedBuilding?.buildingId && m.row) {
-            const row=m.row;
-            const label=METHODS.find(item=>item.id===row.method)?.label;
-            selected.textContent=row.status==="feasible" ?
-                label+" · Days "+row.start+"–"+row.end+" · "+row.cost.toLocaleString("en-US",{style:"currency",currency:"USD"}) :
-                row.status+" · "+row.reason;
-            selected.title=row.source;
+            selectedRows=[m.row,m.other].filter(Boolean);
+            showRow();
+            selected.title=selectedRows.map(row=>row.source).join("\n");
         } else if (m.type==="file") {
             const link=document.createElement("a");
-            link.download=[city,extent,"261228",info.method,info.demo?"demo":"imported"].join("-")+"."+m.format;
+            const source=m.side==="B" ? info.comparison : info;
+            link.download=[city,extent,"261228",source.method,source.demo?"demo":"imported"].join("-")+
+                (m.side==="B" ? "-B" : "")+"."+m.format;
             link.href=URL.createObjectURL(m.blob);
             link.click();
             setTimeout(()=>URL.revokeObjectURL(link.href),30000);
@@ -171,14 +207,20 @@ export async function mount({host,city,cities}) {
     }
     window.addEventListener("pagehide",dispose,{once:true});
     return {
-        zoom:extent==="study" ? 9350 : Number(extent)*1.52,
+        bounds:area.bounds,
+        get zoom() {
+            const aspect=map.clientWidth/Math.max(1,map.clientHeight);
+            return Math.min(region ? 115000 : 19300,2.1*Math.max(area.height,area.width/Math.max(.5,aspect)));
+        },
         initGPU(d) {
             if (signal.aborted) {
                 d.destroy();
                 throw new DOMException("Closed study","AbortError");
             }
             device=d;
-            return scene=createScene(d,stats);
+            scene=createScene(d,stats,region,area);
+            scene.basemap(basemap);
+            return scene;
         },
         attach(draw,release) {
             if (signal.aborted) return release();
@@ -193,28 +235,36 @@ export async function mount({host,city,cities}) {
         },
         outline(a,b) {
             // At regional scale the tinted roof footprint alone is clearer.
-            if (extent!=="study") segments.push(a[0],a[1],b[0],b[1],-.85);
+            if (area.width<7200) {
+                if (Math.max(Math.abs(a[0]),Math.abs(b[0]))<=area.width/2 &&
+                    Math.max(Math.abs(a[1]),Math.abs(b[1]))<=area.height/2) {
+                    segments.push(a[0],a[1],b[0],b[1],-.85);
+                } else addRoad(segments,area,a[0],a[1],b[0],b[1],-.85);
+            }
         },
         async loaded(bounds) {
             const lines=await roads;
             if (signal.aborted) return;
+            boundary(segments,area);
             stats.outlineSegments=segments.length/5;
             for (const line of lines) {
                 const width=[3.2,5,8,12][line[0]];
                 for (let i=3;i<line.length;i+=2) {
                     if (line[i-2]===line[i] && line[i-1]===line[i+1]) continue;
-                    segments.push(line[i-2]/10,line[i-1]/10,line[i]/10,line[i+1]/10,width);
+                    addRoad(segments,area,line[i-2]/10,line[i-1]/10,line[i]/10,line[i+1]/10,width);
                 }
             }
             stats.roadSegments=segments.length/5-stats.outlineSegments;
-            scene.setLines(segments);
+            segments.push(-area.width/2,0,area.width/2,0,area.height);
+            scene.setLines(segments,stats.outlineSegments);
             segments=null;
             redraw();
-            stats.inventory=inventory.length;
-            prepare({type:"init",buildings:inventory,method:"original",resources:DEFAULTS,meta:{city,snapshot:"261228",bounds}});
+            const records=region?.takeInventory();
+            stats.inventory=records ? records.bytes.byteLength/32 : inventory.length;
+            prepare({type:"init",buildings:inventory,region:records,method:"original",resources:DEFAULTS,meta:{city,snapshot:"261228",bounds}});
             inventory=null;
         },
         dispose,
-        get state() { return {city,extent,info,current,day,playing,horizon,speed,stats,disposed:signal.aborted}; },
+        get state() { return {city,extent,basemap,view,info,current,day,playing,horizon,speed,stats,disposed:signal.aborted}; },
     };
 }

@@ -132,7 +132,7 @@ export function encodePlan(plan,format) {
     return lines.join("\r\n")+"\r\n";
 }
 
-export function decodePlan(text,buildings,meta) {
+export function decodePlan(text,buildings,meta,readInventory=(visit,missing)=>checkedBuildings(buildings).map(b=>visit(b) ?? missing(b))) {
     validateMeta(meta);
     expect(typeof text==="string" && text.trim(),"empty file");
     text=text.trim();
@@ -152,12 +152,12 @@ export function decodePlan(text,buildings,meta) {
         expect(r && typeof r.id==="string" && !input.has(r.id),"missing or duplicate id");
         input.set(r.id,r);
     }
-    const rows=checkedBuildings(buildings).map(b=>{
+    const rows=readInventory(b=>{
         const row=input.get(b.id);
-        if (!row) return blocked(b,buildingType(b),method,"unknown","No imported record","Local study inventory");
+        if (!row) return null;
         input.delete(b.id);
         return checkRow(row,b,method);
-    });
+    }, b=>blocked(b,buildingType(b),method,"unknown","No imported record","Local study inventory"));
     expect(!input.size,"ID outside inventory " + input.keys().next().value);
     const header={schema,city,snapshot,bounds:{...meta.bounds},epoch,method,demo,source,currency,
         imported:true,missingRows:buildings.length-obj.rows.length};

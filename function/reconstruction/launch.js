@@ -27,7 +27,7 @@ export function launch(city) {
         frame.dataset.reconstruction = extent;
         const url = new URL("./index.html", location.href);
         url.search = new URLSearchParams({city:id,dataset:"study",order:"stream"});
-        if (extent !== "study") url.searchParams.set("side", extent);
+        url.searchParams.set("area", extent);
         if (frame.contentWindow) frame.contentWindow.location.replace(url);
         else frame.src = url;
     };

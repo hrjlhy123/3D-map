@@ -263,7 +263,7 @@ wss.on("connection", ws => {
             ws.send(JSON.stringify({ type: "status", message: "stopped" }));
             return;
         }
-        if (request?.type !== "start") {
+        if (request?.type !== "start" && request?.type !== "study-region-v1") {
             ws.send(JSON.stringify({ type: "error", message: "Unknown message type" }));
             return;
         }
@@ -299,6 +299,11 @@ wss.on("connection", ws => {
         const task = new AbortController();
         current = task;
         try {
+            if (request.type === "study-region-v1") {
+                const { streamRegion } = await import("./reconstruction/region-stream.js");
+                await streamRegion(ws, request, TILE_ROOT, readNdjsonTile, task.signal);
+                return;
+            }
             const result = await streamTiles(ws, request, task.signal, priorStream);
             if (current === task) priorStream = result;
         } catch (error) {

@@ -1,3 +1,5 @@
+import { AREAS } from "./area.js";
+
 // This panel belongs to the reconstruction document only. Map controls stay in #map.
 const icon = (path, size = 17) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
 const play = icon("M6 4 20 12 6 20Z"), pause = icon("M8 5v14M16 5v14");
@@ -36,9 +38,7 @@ function layout() {
         <div class="rs-location">
             <label>City / region<select class="city-select" id="rsCity"></select></label>
             <label>Study area<select id="rsExtent">
-                <option value="900">900 × 900 m</option>
-                <option value="2520">2.52 × 2.52 km</option>
-                <option value="study">9.53 × 5.36 km</option>
+                ${AREAS.map(({id,label},i)=>`<option value="${id}">${id==="all" ? label : (i+1)+" · "+label}</option>`).join("")}
             </select></label>
         </div>
         <button id="rsExit">${icon("M10 4H4v16h6M9 12h12m-5-5 5 5-5 5")} Exit</button>
@@ -47,26 +47,35 @@ function layout() {
         <section class="rs-card rs-scenarios">
             <label><span><b class="rs-a">A</b> Construction method</span><select id="rsMethod"></select></label>
             <label><span><b class="rs-b">B</b> Compare with</span><select id="rsCompare"><option value="">No comparison</option></select></label>
-            <label id="rsBOption" hidden><input id="rsFixedB" type="checkbox"> Use default limits for B</label>
             <p id="rsNotice">Simulated costs and feasibility. Original construction is a proxy.</p>
         </section>
         <form class="rs-card" id="rsResources">
-            <div class="rs-head"><h2 id="rsLimitTitle">Resource limits</h2><button type="button" class="rs-link" id="rsDefaults">Defaults</button></div>
+            <div class="rs-head"><h2 id="rsLimitTitle">Resource limits</h2>
+                <button type="button" class="rs-link" id="rsCopy" hidden>Copy A → B</button>
+            </div>
             <fieldset>
-                ${limits.map(([label, key, unit]) => `<label><span>${label} <small>${unit}</small></span>
-                <input id="${keyId(key)}" name="${key}" type="number" min="0" required step="${unit && key !== "equipment" ? "any" : "1"}"></label>`).join("")}
+                <legend hidden>Monthly supplies and available teams</legend>
+                <span class="rs-col-head">Capacity</span>
+                ${["","B"].map(side=>`<div class="rs-col-head" ${side ? "data-b hidden" : ""}>
+                    <b class="rs-${side ? "b":"a"}">${side||"A"}</b>
+                    <button type="button" class="rs-link" id="rs${side ? "FixedB":"Defaults"}" aria-label="Restore ${side||"A"} defaults">Reset</button>
+                </div>`).join("")}
+                ${limits.map(([label,key,unit])=>`<span class="rs-row-name">${label}<small>${unit}</small></span>
+                    ${["","B"].map(side=>`<input id="${keyId(key)+side}" name="${key+side}" aria-label="${side||"A"} · ${label} ${unit}"
+                        ${side ? "data-b hidden" : ""} type="number" min="0" required step="${unit && key!=="equipment" ? "any" : "1"}">`).join("")}`).join("")}
             </fieldset>
-            <button type="submit" id="rsApply">${icon("M4 9a8.5 8.5 0 0 1 14-3l2 2M20 3v5h-5M20 15a8.5 8.5 0 0 1-14 3l-2-2M4 21v-5h5")} Recalculate plan</button>
+            <button type="submit" id="rsApply">${icon("M4 9a8.5 8.5 0 0 1 14-3l2 2M20 3v5h-5M20 15a8.5 8.5 0 0 1-14 3l-2-2M4 21v-5h5")} <span id="rsCalculation">Recalculate plan</span></button>
         </form>
         <section class="rs-card rs-demand">
-            <div class="rs-head"><h2>Resource use</h2><button id="rsDetails" class="rs-link" aria-haspopup="dialog">Details ${icon("M6 18 18 6M7 6h11v11",14)}</button></div>
+            <div class="rs-head"><h2>Resource use <small id="rsUseKey" hidden>A / B</small></h2><button id="rsDetails" class="rs-link" aria-haspopup="dialog">Details ${icon("M6 18 18 6M7 6h11v11",14)}</button></div>
             <dl>${["Skilled workers","Helpers","Equipment units","Materials to date"].map((label,i) =>
-                `<div><dt>${label}</dt><dd id="rsUse${i}">—</dd></div>`).join("")}</dl>
+                `<div><dt>${label}</dt><dd><span id="rsUse${i}">—</span><span class="rs-use-b" id="rsUseB${i}"></span></dd></div>`).join("")}</dl>
             <p id="rsEligibility"></p>
         </section>
         <div class="rs-files">
             <input type="file" accept=".json,.csv,application/json,text/csv" hidden id="rsImport">
             <button id="rsOpenFile">${icon("M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6")} Import plan</button>
+            <select id="rsExportSide" aria-label="Plan to export" hidden><option>A</option><option>B</option></select>
             <button id="rsJson" aria-label="Export JSON" title="Export plan as JSON">JSON ↓</button>
             <button id="rsCsv" aria-label="Export CSV" title="Export plan as CSV">CSV ↓</button>
         </div>
@@ -78,10 +87,25 @@ function layout() {
             ${subtitle ? `<span id="${subtitle}"></span>` : ""}
             <span class="rs-reference" id="${id}B" hidden></span></div>`).join("")}
         </section>
-        <div id="rsMapSlot"></div>
+        <div id="rsMapSlot">
+            <div id="rsMapTools" hidden>
+                <button id="rsBasemap" aria-pressed="true" title="Show or hide the road basemap">
+                    ${icon("m3 8 9-5 9 5-9 5-9-5Zm0 4 9 5 9-5M3 16l9 5 9-5")} Basemap
+                    <span class="rs-switch"></span>
+                </button>
+                <div id="rsViews" role="group" aria-label="Map display" hidden>
+                    <button id="rsViewA" title="Show plan A">A</button>
+                    <button id="rsViewDiff" title="Compare progress on each building">A vs B</button>
+                    <button id="rsViewB" title="Show plan B">B</button>
+                </div>
+            </div>
+        </div>
         <section class="rs-card rs-timeline">
             <div class="rs-caption">
-                <div class="rs-legend">
+                <div class="rs-legend" id="rsDiffLegend" hidden>
+                    <span>A ahead</span><span>B ahead</span><span>Equal</span><span>One plan only</span><span>Unavailable</span>
+                </div>
+                <div class="rs-legend" id="rsStageLegend">
                     <span>Planned</span><span>Building</span><span>Complete</span><span title="Unknown or infeasible">Unavailable</span>
                 </div>
                 <span role="status" id="rsStatus">Loading study area…</span>
@@ -159,7 +183,7 @@ function plot(canvas,key,info,horizon,methodLabel) {
         } }],
     });
 }
-export function createPanel({map,city,cities,extent="2520",methods,defaults,actions}) {
+export function createPanel({map,city,cities,extent="2520",area,basemap,methods,defaults,actions}) {
     const root = document.createElement("main");
     root.id = "reconstructionPanel";
     root.innerHTML = layout(); // All plan and upload values are assigned as text after this.
@@ -177,6 +201,10 @@ export function createPanel({map,city,cities,extent="2520",methods,defaults,acti
     $("City").value=city;
     $("Extent").value=String(extent);
     $("Speed").value="30";
+    $("Basemap").setAttribute("aria-pressed",String(basemap));
+    if (area.regional) {
+        map.querySelector(".attribution").prepend("Regional proxies · Roads in central area · ");
+    }
     for (const {id,label} of methods) {
         $("Method").add(new Option(label,id));
         $("Compare").add(new Option(label,id));
@@ -185,21 +213,31 @@ export function createPanel({map,city,cities,extent="2520",methods,defaults,acti
     imported.hidden=imported.disabled=true;
     $("Method").add(imported);
     const methodLabel = id => methods.find(m=>m.id===id)?.label || "Imported plan";
-    let info, last, playing = false, horizon = 0;
+    let info, last, playing = false, horizon = 0, mode="A";
     const charts = [];
     const keys = chartKeys.slice();
-    function assignResources(resources) {
-        for (const [ ,key] of limits) nodes[keyId(key)].value=resources?.[key] ?? defaults[key];
+    function assignResources(resources,side="") {
+        for (const [ ,key] of limits) nodes[keyId(key)+side].value=resources?.[key] ?? defaults[key];
     }
     assignResources(defaults);
+    assignResources(defaults,"B");
 
     function enable(available) {
         for (const id of ["Compare","OpenFile","Json","Csv","Details"]) $(id).disabled=!available;
         for (const id of ["Play","Reset","Time","Day","Speed"]) $(id).disabled=!available || !horizon;
-        $("FixedB").disabled=$("Method").disabled=!available;
         const frozen = !available || info?.method==="imported";
-        $("Resources").querySelector("fieldset").disabled=frozen;
-        $("Apply").disabled=$("Defaults").disabled=frozen;
+        const paired = available && Boolean(info?.comparison);
+        $("Method").disabled=!available;
+        $("Defaults").disabled=frozen;
+        $("Apply").disabled=frozen && !paired;
+        $("FixedB").disabled=$("Copy").disabled=!paired;
+        $("Copy").hidden=!paired || (frozen && !info.resources);
+        $("ExportSide").disabled=!paired;
+        for (const [,key] of limits) {
+            nodes[keyId(key)].disabled=frozen;
+            nodes[keyId(key)+"B"].disabled=!paired;
+        }
+        for (const button of $("Views").children) button.disabled=!paired;
     }
     function playback(on) {
         const button=$("Play");
@@ -238,30 +276,50 @@ export function createPanel({map,city,cities,extent="2520",methods,defaults,acti
         imported.hidden=!importedPlan;
         $("Method").value=data.method;
         $("Compare").value=data.comparison?.method ?? "";
-        $("BOption").hidden=!data.comparison;
-        $("FixedB").checked=Boolean(data.fixedB);
+        const paired=Boolean(data.comparison);
+        $("MapTools").hidden=false;
+        $("Views").hidden=$("ExportSide").hidden=$("UseKey").hidden=!paired;
+        if (!paired) $("ExportSide").value="A";
+        $("Resources").classList.toggle("rs-pair",paired);
+        $("Resources").querySelectorAll("[data-b]").forEach(el=>el.hidden=!paired);
+        if (paired) assignResources(data.comparison.resources,"B");
         horizon=Math.max(data.duration, data.comparison?.duration ?? 0);
         $("Time").max=horizon||1;
         $("Day").max=horizon;
         assignResources(data.resources);
-        write("LimitTitle",importedPlan ? "Demo comparison limits" : "Resource limits");
+        write("LimitTitle",importedPlan ? "Limits · A locked" : "Resource limits");
+        write("Calculation",importedPlan && paired ? "Recalculate B" : paired ? "Recalculate plans" : "Recalculate plan");
+        if (importedPlan && !data.resources) for (const [,key] of limits) {
+            nodes[keyId(key)].value="";
+            nodes[keyId(key)].placeholder="—";
+        }
         write("Source",data.demo ? "Simulated data" : "Imported plan");
         const note=importedPlan ? "Imported schedule. Select a method to edit demo limits." :
             data.method==="hybrid" ? "Illustrative selection rules. Costs and feasibility are simulated." :
-            "Simulated eligibility only. Structure, site and original process unverified.";
+            "Simulated feasibility. Original methods and structures are unverified.";
         write("Notice",data.differentScope ?
-            "A and B schedule different buildings. Compare coverage before costs. B is simulated." : note);
+            "A and B schedule different buildings. Check coverage before comparing costs." : note);
         $("Duration").title="Duration of scheduled work";
         for (const id of ["Cost","Spent"]) $(id).title="USD · Scheduled buildings only";
         write("Cost",money(data.cost));
         write("Duration",data.duration ? number(data.duration)+" d" : "—");
         write("Finish",data.duration ? "Ends "+at(data.epoch,data.duration) : "No schedule");
         for (const marker of root.querySelectorAll(".rs-reference")) marker.hidden=!data.comparison;
-        status(data.comparison ? data.fixedB ? "A on map · B simulated with defaults" : "A on map · B simulated, same elapsed day" : "Costs and duration cover scheduled work");
+        view(mode);
         keys.forEach((_,i) => redraw(i));
         enable(true);
     }
 
+    function view(value) {
+        mode=value;
+        for (const [id,option] of [["A","A"],["B","B"],["Diff","difference"]]) {
+            $("View"+id).setAttribute("aria-pressed",String(value===option));
+        }
+        $("DiffLegend").hidden=value!=="difference";
+        $("StageLegend").hidden=value==="difference";
+        status(value==="difference" ? "Height follows the leading plan" :
+            info?.comparison ? value+" on map · Same elapsed day" : "Costs and duration cover scheduled work");
+    }
     function details() {
         if (!last || !$("Breakdown").open) return;
         const {day,stats,comparison}=last;
@@ -303,6 +361,8 @@ export function createPanel({map,city,cities,extent="2520",methods,defaults,acti
         row("Duration in days",(_,p)=>number(p.duration));
         row("Estimated cost (USD)",(_,p)=>number(p.cost));
         row("Spent to date (USD)",s=>number(s.spent));
+        row("Resource limits");
+        for (const [label,key,unit] of limits) row(label+(unit ? " ("+unit+")" : ""),(_,p)=>number(p.resources?.[key]));
         row("Resources");
         for (const [name,key] of [["Skilled workers","skilled"],["Helpers","helpers"],["Equipment units","equipment"],
             ["Factory (m²/month)","factory"],["Skilled hours to date","skilledHours"],["Helper hours to date","helperHours"],
@@ -339,10 +399,15 @@ export function createPanel({map,city,cities,extent="2520",methods,defaults,acti
         write("Total",number(stats.completed)+" / "+number(stats.total));
         write("Active",number(stats.active));
         write("Spent",money(stats.spent));
-        write("Eligibility",number(stats.unknown)+" unknown · "+number(stats.infeasible)+" infeasible");
-        [stats.skilled,stats.helpers,stats.equipment].forEach((value,i)=>write("Use"+i,number(value)));
-        const mass=Object.values(stats.materials).reduce((a,b)=>a+b,0);
-        write("Use3",compact(mass)+" t");
+        const exclusions=s=>number(s.unknown)+" unknown · "+number(s.infeasible)+" infeasible";
+        write("Eligibility",comparison ? "A · "+exclusions(stats)+"\nB · "+exclusions(comparison) : exclusions(stats));
+        const use=s=>[number(s.skilled),number(s.helpers),number(s.equipment),
+            compact(Object.values(s.materials).reduce((a,b)=>a+b,0))+" t"];
+        const bUse=comparison && use(comparison);
+        use(stats).forEach((value,i)=>{
+            write("Use"+i,value);
+            write("UseB"+i,bUse ? " / "+bUse[i] : "");
+        });
         if (comparison && info.comparison) {
             write("CompletedB","B · "+percent(comparison.completed,comparison.total));
             write("ActiveB","B · "+number(comparison.active));
@@ -362,18 +427,34 @@ export function createPanel({map,city,cities,extent="2520",methods,defaults,acti
     }
 
     const bind = (id,event,fn) => $(id).addEventListener(event,fn);
-    const recalculate = () => {
+    const resources=side=>Object.fromEntries(limits.map(([,key])=>[key,nodes[keyId(key)+side].valueAsNumber]));
+    const recalculate=()=>{
+        const compare=$("Compare").value;
+        if (!compare) for (const [,key] of limits) nodes[keyId(key)+"B"].disabled=true;
         if (!$("Resources").reportValidity()) {
             $("Method").value=info.method;
+            $("Compare").value=info.comparison?.method ?? "";
+            enable(true);
             return;
         }
-        const resources=Object.fromEntries(limits.map(([,key])=>[key,nodes[keyId(key)].valueAsNumber]));
-        actions.plan($("Method").value,resources);
+        const a=nodes.rsBudget.disabled ? info.resources ?? defaults : resources("");
+        if (compare && !info.comparison) assignResources(a,"B");
+        actions.configure({method:$("Method").value,resources:a,compare,resourcesB:resources("B")});
     };
     bind("Method","change",recalculate);
-    for (const key of ["Compare","FixedB"]) bind(key,"change",()=>actions.compare($("Compare").value || null,$("FixedB").checked));
+    bind("Compare","change",recalculate);
     bind("Resources","submit",e=>{e.preventDefault();recalculate();});
     bind("Defaults","click",()=>assignResources(defaults));
+    bind("FixedB","click",()=>assignResources(defaults,"B"));
+    bind("Copy","click",()=>assignResources(resources(""),"B"));
+    bind("Basemap","click",()=>{
+        basemap=!basemap;
+        $("Basemap").setAttribute("aria-pressed",String(basemap));
+        actions.basemap(basemap);
+    });
+    for (const [id,value] of [["A","A"],["B","B"],["Diff","difference"]]) {
+        bind("View"+id,"click",()=>actions.view(value));
+    }
     bind("City","change",()=>actions.city($("City").value));
     bind("Extent","change",()=>actions.extent($("Extent").value));
     bind("Speed","change",()=>actions.speed(Number($("Speed").value)));
@@ -401,8 +482,8 @@ export function createPanel({map,city,cities,extent="2520",methods,defaults,acti
         $("Import").value="";
         if (file) actions.importFile(file);
     });
-    bind("Json","click",()=>actions.download("json"));
-    bind("Csv","click",()=>actions.download("csv"));
+    bind("Json","click",()=>actions.download("json",$("ExportSide").value));
+    bind("Csv","click",()=>actions.download("csv",$("ExportSide").value));
     bind("Details","click",()=>{ $("Breakdown").showModal(); details(); });
     bind("CloseDetails","click",()=>$("Breakdown").close());
     bind("DemandChart","change",()=>{
@@ -411,7 +492,7 @@ export function createPanel({map,city,cities,extent="2520",methods,defaults,acti
         if (last) update(last);
     });
     enable(false);
-    return { loading,error,ready,update,destroy() {
+    return { loading,error,ready,update,view,destroy() {
         charts.forEach(c=>c.destroy());
         root.remove();
         document.body.classList.remove("rs-active");

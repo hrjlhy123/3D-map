@@ -122,6 +122,7 @@ async function initializeMap(reportStatus) {
         requiredLimits: { maxBufferSize: Math.min(512 * 1024 * 1024, adapter.limits.maxBufferSize) },
     });
     const gpuScene = simulation?.initGPU(device);
+    const region = gpuScene?.region;
     const timings = options.request.trace ? createGpuTimings(device) : null;
     let trace;
     let firstFramePending = false;
@@ -283,7 +284,7 @@ async function initializeMap(reportStatus) {
         {
             GPUResources.bindGroupLayout.global = device.createBindGroupLayout({
                 entries: [
-                    ...(gpuScene ? [gpuScene.layout] : []),
+                    ...(gpuScene?.layout ?? []),
                     {
                         binding: 0,
                         visibility: GPUShaderStage.VERTEX,
@@ -326,7 +327,7 @@ async function initializeMap(reportStatus) {
             GPUResources.bindGroup.global = device.createBindGroup({
                 layout: GPUResources.bindGroupLayout.global,
                 entries: [
-                    ...(gpuScene ? [gpuScene.binding] : []),
+                    ...(gpuScene?.binding ?? []),
                     {
                         binding: 0,
                         resource: {
@@ -1090,7 +1091,7 @@ async function initializeMap(reportStatus) {
                 aspect = canvas.width / canvas.height
                 // Retain centimetre-scale depth separation at street-view distances.
                 near = 0.5;
-                far = 60000.0;
+                far = region ? 160000 : 60000.0;
                 matrix.projection = mat4.create()
                 mat4.perspectiveZO(matrix.projection, fov, aspect, near, far)
                 resizeCamera = (fov, aspect, near, far) => {
@@ -1175,7 +1176,9 @@ async function initializeMap(reportStatus) {
 
             // Calculate the bbox
             {
-                if (overview) {
+                if (simulation) {
+                    bbox = simulation.bounds;
+                } else if (overview) {
                     requestedExtent = desiredExtent = overviewExtent(1400, aspect);
                     bbox = overviewBounds(city.center, requestedExtent);
                 } else if (fixedSide) {
@@ -1260,7 +1263,7 @@ async function initializeMap(reportStatus) {
             vertex: {
                 module: vertexShader,
                 entryPoint: compact ? "compactMain" : "vertexMain",
-                buffers: [
+                buffers: region?.buffers ?? [
                     GPUResources.bufferLayout.vertex.position,
                     GPUResources.bufferLayout.vertex.id_building,
                 ]
@@ -1289,7 +1292,7 @@ async function initializeMap(reportStatus) {
             vertex: {
                 module: interactionShader,
                 entryPoint: `vertexMain`,
-                buffers: [
+                buffers: region?.buffers ?? [
                     GPUResources.bufferLayout.vertex.position,
                     GPUResources.bufferLayout.vertex.id_building,
                 ]
@@ -1761,7 +1764,7 @@ async function initializeMap(reportStatus) {
 
         // -------- Limits --------
         const MIN_ZOOM = 10;
-        const MAX_ZOOM = 19300;
+        const MAX_ZOOM = region ? 115000 : 19300;
         let zoomLimit = MAX_ZOOM, lastAspect;
         const VIEW_CHANGE_ZOOM = 150; // 从这里开始视角变化，同时停止跟随鼠标缩放
 
@@ -2273,6 +2276,7 @@ async function initializeMap(reportStatus) {
                     : overviewExtent(zoom, currentAspect, panX, panY, requestedExtent);
                 scheduleExpansion();
             }
+            if (simulation) near = Math.max(.5, cam.eye[2] * .005);
             mat4.perspectiveZO(matrix.projection, cam.fov, currentAspect, near, far);
             device.queue.writeBuffer(GPUResources.buffer.camera, 0, matrix.projection);
 
@@ -2324,7 +2328,7 @@ async function initializeMap(reportStatus) {
     }
 
     function setSelection(id) {
-        const building = buildingContextByGpuId.get(id) ?? null;
+        const building = region?.selection(id) ?? buildingContextByGpuId.get(id) ?? null;
         writeInteraction(1, building ? id : 0);
         window.selectedBuilding = building;
 
@@ -2464,6 +2468,7 @@ async function initializeMap(reportStatus) {
     }
 
     function drawBuildings(pass) {
+        if (region) return region.draw(pass);
         if (compact) return cityGeometry.draw(pass);
         pass.setVertexBuffer(0, GPUResources.buffer.vertex);
         pass.setVertexBuffer(1, GPUResources.buffer.vertexId);
@@ -2756,6 +2761,24 @@ async function initializeMap(reportStatus) {
         }
         reportStatus("loading", loadingMessage);
         monitorStream();
+        if (region) {
+            region.load(ws, fraction => {
+                monitorStream();
+                reportStatus("loading", loadingMessage, fraction);
+            }).then(({count, vertexBytes, indexBytes}) => {
+                if (gpuFailed || streamFailed) return;
+                clearTimeout(streamTimer);
+                streamCompleted = ready.buildings = true;
+                stats.received = stats.processed = count;
+                GPUResources.data.rendering.vertexByteOffset = vertexBytes;
+                GPUResources.data.rendering.indexByteOffset = indexBytes;
+                requestAnimationFrame(frame);
+            }).catch(error => {
+                failStream("Regional study unavailable. Check the building server and dataset.", error);
+                ws.close();
+            });
+            return;
+        }
         const request = {
             ...options.request,
             type: "start",

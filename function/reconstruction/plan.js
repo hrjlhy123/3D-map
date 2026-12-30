@@ -1,6 +1,6 @@
 import { METHODS, DEFAULTS, DEMO_SOURCE, SCHEMA, MAX_DAY, MATERIALS, validateMeta, checkedBuildings,
     buildingType, config, blocked, choose } from "./plan-model.js";
-import { decodePlan, encodePlan } from "./plan-codec.js";
+import { decodePlan, encodePlan } from "./plan-codec.js?v=2";
 export { METHODS, DEFAULTS, DEMO_RATES, SCHEMA } from "./plan-model.js";
 
 // Earliest finish first. Reserve constant capacities for the whole [start,end)
@@ -50,16 +50,20 @@ function finalize(header,rows) {
 
 // Optional rates and selector are local hooks. An external optimizer may instead
 // send its own absolute schedules through parsePlan, with no JS execution.
-export function makePlan(buildings,method,resources,meta,{rates,selector}={}) {
+export function demoPlanner(method,resources,meta,{rates,selector}={}) {
     validateMeta(meta);
     if (!METHODS.some(m=>m.id===method)) throw Error("Unknown construction method");
     const settings = config(resources,rates);
     const dispatch = dispatcher(settings.capacity);
-    const rows = checkedBuildings(buildings).map(b => {
+    const header={schema:SCHEMA,city:meta.city,snapshot:meta.snapshot,bounds:{...meta.bounds},
+        epoch:"2027-01-01",method,demo:true,source:DEMO_SOURCE,currency:"USD",
+        resources:settings.capacity,rates:settings.model};
+    function schedule(b,previousStart) {
         const type = buildingType(b);
         const choice = choose(b,type,method,settings,selector);
         if (choice.problem) return blocked(b,type,method,...choice.problem);
-        const {start,end} = dispatch(choice);
+        const {start,end} = previousStart == null ? dispatch(choice) :
+            {start:previousStart,end:previousStart+choice.days};
         const {days,load,score,...values} = choice;
         return {
             id:b.id, gpuId:b.gpuId, type, ...values, start,end, status:"feasible",
@@ -71,10 +75,13 @@ export function makePlan(buildings,method,resources,meta,{rates,selector}={}) {
                 {name:"Finishing",end,progress:1},
             ],
         };
-    });
-    return finalize({schema:SCHEMA,city:meta.city,snapshot:meta.snapshot,bounds:{...meta.bounds},
-        epoch:"2027-01-01",method,demo:true,source:DEMO_SOURCE,currency:"USD",
-        resources:settings.capacity,rates:settings.model},rows);
+    }
+    return {header,schedule};
+}
+
+export function makePlan(buildings,method,resources,meta,options) {
+    const {header,schedule}=demoPlanner(method,resources,meta,options);
+    return finalize(header,checkedBuildings(buildings).map(b=>schedule(b)));
 }
 
 export function parsePlan(text,buildings,meta) {
@@ -101,7 +108,7 @@ export function progressAt(row,day) {
 // Build change points lazily once. The weak key lets a discarded plan release
 // its index. Coefficients are rates per elapsed day, independent of animation.
 const indexes = new WeakMap();
-function index(plan) {
+export function makeIndex() {
     const types = Object.create(null), methods = Object.create(null);
     let unknown=0, infeasible=0, eligible=0;
     const events = new Map();
@@ -112,10 +119,10 @@ function index(plan) {
         return e;
     };
     event(0);
-    for (const row of plan.rows) {
+    function add(row) {
         types[row.type] = (types[row.type] ?? 0)+1;
-        if (row.status==="unknown") { unknown++; continue; }
-        if (row.status==="infeasible") { infeasible++; continue; }
+        if (row.status==="unknown") { unknown++; return; }
+        if (row.status==="infeasible") { infeasible++; return; }
         eligible++;
         methods[row.method] = (methods[row.method] ?? 0)+1;
         const days = row.end - row.start;
@@ -132,24 +139,36 @@ function index(plan) {
             b.flow[i] -= totals[i]/days;
         }
     }
-    const points = [...events.values()].sort((a,b)=>a.day-b.day);
-    for (let i=1; i<points.length; i++) {
-        const a=points[i-1], b=points[i];
-        for (const k of ["completed","active","skilled","helpers","equipment","factory"]) b[k]+=a[k];
-        for (let j=0;j<b.flow.length;j++) {
-            b.cumulative[j]=a.cumulative[j]+(b.day-a.day)*a.flow[j];
-            b.flow[j]+=a.flow[j];
+    function finish(total) {
+        const points = [...events.values()].sort((a,b)=>a.day-b.day);
+        for (let i=1; i<points.length; i++) {
+            const a=points[i-1], b=points[i];
+            for (const k of ["completed","active","skilled","helpers","equipment","factory"]) b[k]+=a[k];
+            for (let j=0;j<b.flow.length;j++) {
+                b.cumulative[j]=a.cumulative[j]+(b.day-a.day)*a.flow[j];
+                b.flow[j]+=a.flow[j];
+            }
         }
+        return {points,base:{total,eligible,unknown,infeasible,types,methods}};
     }
-    const result = {points,base:{total:plan.rows.length,eligible,unknown,infeasible,types,methods}};
+    return { add, finish };
+}
+
+function index(plan) {
+    const builder=makeIndex();
+    for (const row of plan.rows) builder.add(row);
+    const result=builder.finish(plan.rows.length);
     indexes.set(plan,result);
     return result;
 }
 
 export function summarize(plan,day) {
+    return summarizeIndex(plan,indexes.get(plan) ?? index(plan),day);
+}
+
+export function summarizeIndex(plan,{points,base},day) {
     if (!Number.isFinite(day)) throw Error("Day must be finite");
     day = Math.max(0,Math.min(plan.duration,day));
-    const {points,base} = indexes.get(plan) ?? index(plan);
     let lo=0, hi=points.length;
     while (hi-lo>1) {
         const mid=(hi+lo)>>1;

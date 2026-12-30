@@ -1,0 +1,4426 @@
+{
+  "baseline": {
+    "id": "overlay-oJXhZA",
+    "sha256": "3e4444b99856ce92d6874c3d91b98fcdb5dfd2cafd99af4898c7219485eee39b",
+    "started": "2026-12-30T01:55:48.330Z",
+    "completed": "2026-12-30T01:57:01.890Z"
+  },
+  "current": {
+    "id": "overlay-ufyPca",
+    "sha256": "7ce216f5488ea35189789447186e3939ca98e08b9fb3a72d6a37f731940bf5c0",
+    "started": "2026-12-30T05:22:03.810Z",
+    "completed": "2026-12-30T05:23:25.732Z"
+  },
+  "mismatches": [],
+  "changedSources": [
+    "function/map.js",
+    "function/tessellate_geojson.js",
+    "index.html",
+    "css/style.css"
+  ],
+  "http": {
+    "id": "overlay-ufyPca",
+    "started": "2026-12-30T05:22:03.757Z",
+    "ended": "2026-12-30T05:23:26.013Z",
+    "code": 0,
+    "channel": "http.server.request.start",
+    "requests": {
+      "root": 30,
+      "index": 30,
+      "browser": 30,
+      "reconstruction": []
+    }
+  },
+  "conditions": {
+    "before": {
+      "scene": {
+        "city": "seattle",
+        "dataset": "study",
+        "side": 900,
+        "snapshot": "261228",
+        "targets": [
+          "4712941",
+          "233322269"
+        ],
+        "seed": 271828,
+        "viewport": [
+          1440,
+          900
+        ],
+        "dpr": 1,
+        "button": [
+          44,
+          32
+        ],
+        "distance": 500
+      },
+      "scales": [
+        0.7,
+        1,
+        1.3
+      ],
+      "strategies": [
+        "sync",
+        "priority",
+        "delay-1",
+        "delay-2",
+        "delay-3"
+      ],
+      "asOf": "2026-12-28T21:21:02Z",
+      "node": "v24.22.3",
+      "browser": "Chrome/159.0.8154.113",
+      "launchArgs": [
+        "--headless=new",
+        "--use-angle=d3d11",
+        "--disable-gpu-sandbox",
+        "--no-sandbox",
+        "--enable-unsafe-webgpu",
+        "--ignore-gpu-blocklist",
+        "--enable-webgpu-developer-features",
+        "--disable-background-networking",
+        "--no-first-run",
+        "--remote-debugging-port=0",
+        "--window-size=1440,900",
+        "about:blank"
+      ],
+      "sceneHash": "10c5516959c11cf641c54994acefbebea77f872054337452ceacfcca44285925",
+      "gpu": {
+        "vendor": "nvidia",
+        "architecture": "ampere",
+        "description": "NVIDIA GeForce RTX 3080 Laptop GPU",
+        "fallback": false,
+        "timestampQuery": true
+      },
+      "canvas": {
+        "x": 340.171875,
+        "y": 248.375,
+        "width": 1083.640625,
+        "height": 635.4375,
+        "top": 248.375,
+        "right": 1423.8125,
+        "bottom": 883.8125,
+        "left": 340.171875
+      },
+      "texture": [
+        1192,
+        698
+      ],
+      "buildings": 854,
+      "targets": [
+        "4712941",
+        "233322269"
+      ]
+    },
+    "after": {
+      "scene": {
+        "city": "seattle",
+        "dataset": "study",
+        "side": 900,
+        "snapshot": "261228",
+        "targets": [
+          "4712941",
+          "233322269"
+        ],
+        "seed": 271828,
+        "viewport": [
+          1440,
+          900
+        ],
+        "dpr": 1,
+        "button": [
+          44,
+          32
+        ],
+        "distance": 500
+      },
+      "scales": [
+        0.7,
+        1,
+        1.3
+      ],
+      "strategies": [
+        "sync",
+        "priority",
+        "delay-1",
+        "delay-2",
+        "delay-3"
+      ],
+      "asOf": "2026-12-28T21:21:02Z",
+      "node": "v24.22.3",
+      "browser": "Chrome/159.0.8154.113",
+      "launchArgs": [
+        "--headless=new",
+        "--use-angle=d3d11",
+        "--disable-gpu-sandbox",
+        "--no-sandbox",
+        "--enable-unsafe-webgpu",
+        "--ignore-gpu-blocklist",
+        "--enable-webgpu-developer-features",
+        "--disable-background-networking",
+        "--no-first-run",
+        "--remote-debugging-port=0",
+        "--window-size=1440,900",
+        "about:blank"
+      ],
+      "sceneHash": "10c5516959c11cf641c54994acefbebea77f872054337452ceacfcca44285925",
+      "gpu": {
+        "vendor": "nvidia",
+        "architecture": "ampere",
+        "description": "NVIDIA GeForce RTX 3080 Laptop GPU",
+        "fallback": false,
+        "timestampQuery": true
+      },
+      "canvas": {
+        "x": 340.171875,
+        "y": 248.375,
+        "width": 1083.640625,
+        "height": 635.4375,
+        "top": 248.375,
+        "right": 1423.8125,
+        "bottom": 883.8125,
+        "left": 340.171875
+      },
+      "texture": [
+        1192,
+        698
+      ],
+      "buildings": 854,
+      "targets": [
+        "4712941",
+        "233322269"
+      ]
+    }
+  },
+  "groups": [
+    {
+      "id": "seattle-12-sync",
+      "before": {
+        "query": {
+          "uncovered": {
+            "n": 396,
+            "hits": 253,
+            "wrong": 0,
+            "misses": 143,
+            "hitPct": 63.888888888888886,
+            "medianPx": 0.000027366159202536518,
+            "p95Px": 0.000035740199510796135
+          },
+          "motion": {
+            "n": 360,
+            "hits": 229,
+            "wrong": 0,
+            "misses": 131,
+            "hitPct": 63.611111111111114,
+            "medianPx": 0.000027366159202536518,
+            "p95Px": 0.0000359838721514435
+          },
+          "rest": {
+            "n": 36,
+            "hits": 24,
+            "wrong": 0,
+            "misses": 12,
+            "hitPct": 66.66666666666667,
+            "medianPx": 0.00003079884938349801,
+            "p95Px": 0.000034567025650489677
+          },
+          "motionCentre": {
+            "n": 120,
+            "hits": 120,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": 0.000027366159202536518,
+            "p95Px": 0.00003598387215144343
+          },
+          "motionEdge": {
+            "n": 240,
+            "hits": 109,
+            "wrong": 0,
+            "misses": 131,
+            "hitPct": 45.416666666666664,
+            "medianPx": 0.000027366159202536518,
+            "p95Px": 0.00003598387215144336
+          },
+          "covered": {
+            "n": 396,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 396,
+            "hitPct": 0,
+            "medianPx": 0.000027366159202536518,
+            "p95Px": 0.000035740199510796135
+          }
+        },
+        "input": {
+          "rest": {
+            "n": 3,
+            "hits": 3,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 3,
+              "median": 2.800000011920929,
+              "p95": 4.959999990463256
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "covered": {
+            "n": 3,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 3,
+            "hitPct": 0,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "moving": {
+            "n": 3,
+            "hits": 3,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 3,
+              "median": 2.300000011920929,
+              "p95": 3.1099999904632565
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.00003334052398370245,
+              "p95": 0.00003334052398370245
+            }
+          },
+          "late": {
+            "n": 0,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": null,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "downDistancePx": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            }
+          }
+        },
+        "timing": {
+          "intervalMs": {
+            "n": 12,
+            "median": 16.700000002980232,
+            "p95": 17.87000000476837
+          },
+          "versionGap": {
+            "n": 12,
+            "median": 0,
+            "p95": 0
+          },
+          "stateLagMs": {
+            "n": 12,
+            "median": 0,
+            "p95": 0
+          },
+          "submitToWriteMs": {
+            "n": 12,
+            "median": 0.3500000089406967,
+            "p95": 0.545000010728836
+          },
+          "enqueueToWriteMs": {
+            "n": 12,
+            "median": 16.600000008940697,
+            "p95": 17.54499999731779
+          },
+          "renderCpuMs": {
+            "n": 12,
+            "median": 0.45000000298023224,
+            "p95": 0.6900000184774397
+          },
+          "htmlWriteMs": {
+            "n": 12,
+            "median": 0.19999998807907104,
+            "p95": 0.24500001519918435
+          },
+          "decorationMs": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "projectionMs": {
+            "n": 12,
+            "median": 0.04999999701976776,
+            "p95": 0.19999998807907104
+          },
+          "gpuPassMs": {
+            "n": 1,
+            "median": 0.01536,
+            "p95": 0.01536
+          }
+        }
+      },
+      "after": {
+        "query": {
+          "uncovered": {
+            "n": 396,
+            "hits": 253,
+            "wrong": 0,
+            "misses": 143,
+            "hitPct": 63.888888888888886,
+            "medianPx": 0.000027366159202536518,
+            "p95Px": 0.000035740199510796135
+          },
+          "motion": {
+            "n": 360,
+            "hits": 229,
+            "wrong": 0,
+            "misses": 131,
+            "hitPct": 63.611111111111114,
+            "medianPx": 0.000027366159202536518,
+            "p95Px": 0.0000359838721514435
+          },
+          "rest": {
+            "n": 36,
+            "hits": 24,
+            "wrong": 0,
+            "misses": 12,
+            "hitPct": 66.66666666666667,
+            "medianPx": 0.00003079884938349801,
+            "p95Px": 0.000034567025650489677
+          },
+          "motionCentre": {
+            "n": 120,
+            "hits": 120,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": 0.000027366159202536518,
+            "p95Px": 0.00003598387215144343
+          },
+          "motionEdge": {
+            "n": 240,
+            "hits": 109,
+            "wrong": 0,
+            "misses": 131,
+            "hitPct": 45.416666666666664,
+            "medianPx": 0.000027366159202536518,
+            "p95Px": 0.00003598387215144336
+          },
+          "covered": {
+            "n": 396,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 396,
+            "hitPct": 0,
+            "medianPx": 0.000027366159202536518,
+            "p95Px": 0.000035740199510796135
+          }
+        },
+        "input": {
+          "rest": {
+            "n": 3,
+            "hits": 3,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 3,
+              "median": 3,
+              "p95": 3.989999994635582
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "covered": {
+            "n": 3,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 3,
+            "hitPct": 0,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "moving": {
+            "n": 3,
+            "hits": 3,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 3,
+              "median": 4.5,
+              "p95": 4.5
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.00003334052398370245,
+              "p95": 0.00003334052398370245
+            }
+          },
+          "late": {
+            "n": 0,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": null,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "downDistancePx": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            }
+          }
+        },
+        "timing": {
+          "intervalMs": {
+            "n": 12,
+            "median": 16.650000005960464,
+            "p95": 17.349999992549417
+          },
+          "versionGap": {
+            "n": 12,
+            "median": 0,
+            "p95": 0
+          },
+          "stateLagMs": {
+            "n": 12,
+            "median": 0,
+            "p95": 0
+          },
+          "submitToWriteMs": {
+            "n": 12,
+            "median": 0.29999999701976776,
+            "p95": 0.4450000032782554
+          },
+          "enqueueToWriteMs": {
+            "n": 12,
+            "median": 16.650000005960464,
+            "p95": 17.485000011324882
+          },
+          "renderCpuMs": {
+            "n": 12,
+            "median": 0.29999999701976776,
+            "p95": 0.5899999946355818
+          },
+          "htmlWriteMs": {
+            "n": 12,
+            "median": 0.15000000596046448,
+            "p95": 0.24500001519918435
+          },
+          "decorationMs": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "projectionMs": {
+            "n": 12,
+            "median": 0.09999999403953552,
+            "p95": 0.10000002384185791
+          },
+          "gpuPassMs": {
+            "n": 1,
+            "median": 0.012288,
+            "p95": 0.012288
+          }
+        }
+      },
+      "discrepancy": {
+        "query": [],
+        "input": []
+      }
+    },
+    {
+      "id": "seattle-12-priority",
+      "before": {
+        "query": {
+          "uncovered": {
+            "n": 396,
+            "hits": 253,
+            "wrong": 0,
+            "misses": 143,
+            "hitPct": 63.888888888888886,
+            "medianPx": 0.000027366159202536518,
+            "p95Px": 0.000035740199510796135
+          },
+          "motion": {
+            "n": 360,
+            "hits": 229,
+            "wrong": 0,
+            "misses": 131,
+            "hitPct": 63.611111111111114,
+            "medianPx": 0.000027366159202536518,
+            "p95Px": 0.0000359838721514435
+          },
+          "rest": {
+            "n": 36,
+            "hits": 24,
+            "wrong": 0,
+            "misses": 12,
+            "hitPct": 66.66666666666667,
+            "medianPx": 0.00003079884938349801,
+            "p95Px": 0.000034567025650489677
+          },
+          "motionCentre": {
+            "n": 120,
+            "hits": 120,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": 0.000027366159202536518,
+            "p95Px": 0.00003598387215144343
+          },
+          "motionEdge": {
+            "n": 240,
+            "hits": 109,
+            "wrong": 0,
+            "misses": 131,
+            "hitPct": 45.416666666666664,
+            "medianPx": 0.000027366159202536518,
+            "p95Px": 0.00003598387215144336
+          },
+          "covered": {
+            "n": 396,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 396,
+            "hitPct": 0,
+            "medianPx": 0.000027366159202536518,
+            "p95Px": 0.000035740199510796135
+          }
+        },
+        "input": {
+          "rest": {
+            "n": 3,
+            "hits": 3,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 3,
+              "median": 3,
+              "p95": 4.259999978542328
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "covered": {
+            "n": 3,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 3,
+            "hitPct": 0,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "moving": {
+            "n": 3,
+            "hits": 3,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 3,
+              "median": 4.100000023841858,
+              "p95": 5.360000002384186
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.00003334052398370245,
+              "p95": 0.00003334052398370245
+            }
+          },
+          "late": {
+            "n": 0,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": null,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "downDistancePx": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            }
+          }
+        },
+        "timing": {
+          "intervalMs": {
+            "n": 12,
+            "median": 16.69999998807907,
+            "p95": 16.89999998956919
+          },
+          "versionGap": {
+            "n": 12,
+            "median": 0,
+            "p95": 0
+          },
+          "stateLagMs": {
+            "n": 12,
+            "median": 0,
+            "p95": 0
+          },
+          "submitToWriteMs": {
+            "n": 12,
+            "median": 0.19999998807907104,
+            "p95": 0.3450000092387199
+          },
+          "enqueueToWriteMs": {
+            "n": 12,
+            "median": 16.549999997019768,
+            "p95": 16.945000003278256
+          },
+          "renderCpuMs": {
+            "n": 12,
+            "median": 0.29999999701976776,
+            "p95": 0.5449999973177909
+          },
+          "htmlWriteMs": {
+            "n": 12,
+            "median": 0.09999999403953552,
+            "p95": 0.19999998807907104
+          },
+          "decorationMs": {
+            "n": 12,
+            "median": 0.09999999403953552,
+            "p95": 0.19999998807907104
+          },
+          "projectionMs": {
+            "n": 12,
+            "median": 0.04999999701976776,
+            "p95": 0.10000002384185791
+          },
+          "gpuPassMs": {
+            "n": 1,
+            "median": 0.074752,
+            "p95": 0.074752
+          }
+        }
+      },
+      "after": {
+        "query": {
+          "uncovered": {
+            "n": 396,
+            "hits": 253,
+            "wrong": 0,
+            "misses": 143,
+            "hitPct": 63.888888888888886,
+            "medianPx": 0.000027366159202536518,
+            "p95Px": 0.000035740199510796135
+          },
+          "motion": {
+            "n": 360,
+            "hits": 229,
+            "wrong": 0,
+            "misses": 131,
+            "hitPct": 63.611111111111114,
+            "medianPx": 0.000027366159202536518,
+            "p95Px": 0.0000359838721514435
+          },
+          "rest": {
+            "n": 36,
+            "hits": 24,
+            "wrong": 0,
+            "misses": 12,
+            "hitPct": 66.66666666666667,
+            "medianPx": 0.00003079884938349801,
+            "p95Px": 0.000034567025650489677
+          },
+          "motionCentre": {
+            "n": 120,
+            "hits": 120,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": 0.000027366159202536518,
+            "p95Px": 0.00003598387215144343
+          },
+          "motionEdge": {
+            "n": 240,
+            "hits": 109,
+            "wrong": 0,
+            "misses": 131,
+            "hitPct": 45.416666666666664,
+            "medianPx": 0.000027366159202536518,
+            "p95Px": 0.00003598387215144336
+          },
+          "covered": {
+            "n": 396,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 396,
+            "hitPct": 0,
+            "medianPx": 0.000027366159202536518,
+            "p95Px": 0.000035740199510796135
+          }
+        },
+        "input": {
+          "rest": {
+            "n": 3,
+            "hits": 3,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 3,
+              "median": 2.800000011920929,
+              "p95": 2.980000001192093
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "covered": {
+            "n": 3,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 3,
+            "hitPct": 0,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "moving": {
+            "n": 3,
+            "hits": 3,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 3,
+              "median": 2.699999988079071,
+              "p95": 4.859999993443489
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.00003334052398370245,
+              "p95": 0.00003334052398370245
+            }
+          },
+          "late": {
+            "n": 0,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": null,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "downDistancePx": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            }
+          }
+        },
+        "timing": {
+          "intervalMs": {
+            "n": 12,
+            "median": 16.75,
+            "p95": 17
+          },
+          "versionGap": {
+            "n": 12,
+            "median": 0,
+            "p95": 0
+          },
+          "stateLagMs": {
+            "n": 12,
+            "median": 0,
+            "p95": 0
+          },
+          "submitToWriteMs": {
+            "n": 12,
+            "median": 0.20000000298023224,
+            "p95": 0.38999999016523346
+          },
+          "enqueueToWriteMs": {
+            "n": 12,
+            "median": 16.5,
+            "p95": 16.799999995529653
+          },
+          "renderCpuMs": {
+            "n": 12,
+            "median": 0.20000000298023224,
+            "p95": 0.3449999958276748
+          },
+          "htmlWriteMs": {
+            "n": 12,
+            "median": 0.10000002384185791,
+            "p95": 0.28999999612569793
+          },
+          "decorationMs": {
+            "n": 12,
+            "median": 0.09999999403953552,
+            "p95": 0.20000000149011612
+          },
+          "projectionMs": {
+            "n": 12,
+            "median": 0,
+            "p95": 0.1000000074505806
+          },
+          "gpuPassMs": {
+            "n": 1,
+            "median": 0.013312,
+            "p95": 0.013312
+          }
+        }
+      },
+      "discrepancy": {
+        "query": [],
+        "input": []
+      }
+    },
+    {
+      "id": "seattle-12-delay-1",
+      "before": {
+        "query": {
+          "uncovered": {
+            "n": 396,
+            "hits": 248,
+            "wrong": 0,
+            "misses": 148,
+            "hitPct": 62.62626262626262,
+            "medianPx": 11.79142410218332,
+            "p95Px": 18.898012937563305
+          },
+          "motion": {
+            "n": 360,
+            "hits": 224,
+            "wrong": 0,
+            "misses": 136,
+            "hitPct": 62.22222222222222,
+            "medianPx": 11.980918279675347,
+            "p95Px": 18.904467051376468
+          },
+          "rest": {
+            "n": 36,
+            "hits": 24,
+            "wrong": 0,
+            "misses": 12,
+            "hitPct": 66.66666666666667,
+            "medianPx": 0.00003079884938349801,
+            "p95Px": 0.000034567025650489677
+          },
+          "motionCentre": {
+            "n": 120,
+            "hits": 112,
+            "wrong": 0,
+            "misses": 8,
+            "hitPct": 93.33333333333333,
+            "medianPx": 11.980918279675347,
+            "p95Px": 18.904467051376464
+          },
+          "motionEdge": {
+            "n": 240,
+            "hits": 112,
+            "wrong": 0,
+            "misses": 128,
+            "hitPct": 46.666666666666664,
+            "medianPx": 11.980918279675347,
+            "p95Px": 18.904467051376464
+          },
+          "covered": {
+            "n": 396,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 396,
+            "hitPct": 0,
+            "medianPx": 11.79142410218332,
+            "p95Px": 18.898012937563305
+          }
+        },
+        "input": {
+          "rest": {
+            "n": 3,
+            "hits": 3,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 3,
+              "median": 3.2999999821186066,
+              "p95": 3.5699999928474426
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "covered": {
+            "n": 3,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 3,
+            "hitPct": 0,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "moving": {
+            "n": 3,
+            "hits": 3,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 3,
+              "median": 5.199999988079071,
+              "p95": 5.830000004172325
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 12.177896731711366,
+              "p95": 12.177896731711366
+            }
+          },
+          "late": {
+            "n": 0,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": null,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "downDistancePx": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            }
+          }
+        },
+        "timing": {
+          "intervalMs": {
+            "n": 12,
+            "median": 16.75,
+            "p95": 18.269999991357324
+          },
+          "versionGap": {
+            "n": 12,
+            "median": 1,
+            "p95": 1
+          },
+          "stateLagMs": {
+            "n": 12,
+            "median": 16.5,
+            "p95": 18.28499999344349
+          },
+          "submitToWriteMs": {
+            "n": 12,
+            "median": 15.300000011920929,
+            "p95": 17.089999988675117
+          },
+          "enqueueToWriteMs": {
+            "n": 12,
+            "median": 31.849999994039536,
+            "p95": 33.634999985992906
+          },
+          "renderCpuMs": {
+            "n": 12,
+            "median": 0.29999998211860657,
+            "p95": 0.4000000059604645
+          },
+          "htmlWriteMs": {
+            "n": 12,
+            "median": 0.20000001788139343,
+            "p95": 0.3900000065565108
+          },
+          "decorationMs": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "projectionMs": {
+            "n": 12,
+            "median": 0,
+            "p95": 0.09999999403953552
+          },
+          "gpuPassMs": {
+            "n": 1,
+            "median": 0.021504,
+            "p95": 0.021504
+          }
+        }
+      },
+      "after": {
+        "query": {
+          "uncovered": {
+            "n": 396,
+            "hits": 248,
+            "wrong": 0,
+            "misses": 148,
+            "hitPct": 62.62626262626262,
+            "medianPx": 11.79142410218332,
+            "p95Px": 18.898012937563305
+          },
+          "motion": {
+            "n": 360,
+            "hits": 224,
+            "wrong": 0,
+            "misses": 136,
+            "hitPct": 62.22222222222222,
+            "medianPx": 11.980918279675347,
+            "p95Px": 18.904467051376468
+          },
+          "rest": {
+            "n": 36,
+            "hits": 24,
+            "wrong": 0,
+            "misses": 12,
+            "hitPct": 66.66666666666667,
+            "medianPx": 0.00003079884938349801,
+            "p95Px": 0.000034567025650489677
+          },
+          "motionCentre": {
+            "n": 120,
+            "hits": 112,
+            "wrong": 0,
+            "misses": 8,
+            "hitPct": 93.33333333333333,
+            "medianPx": 11.980918279675347,
+            "p95Px": 18.904467051376464
+          },
+          "motionEdge": {
+            "n": 240,
+            "hits": 112,
+            "wrong": 0,
+            "misses": 128,
+            "hitPct": 46.666666666666664,
+            "medianPx": 11.980918279675347,
+            "p95Px": 18.904467051376464
+          },
+          "covered": {
+            "n": 396,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 396,
+            "hitPct": 0,
+            "medianPx": 11.79142410218332,
+            "p95Px": 18.898012937563305
+          }
+        },
+        "input": {
+          "rest": {
+            "n": 3,
+            "hits": 3,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 3,
+              "median": 3.2999999821186066,
+              "p95": 4.200000008940696
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "covered": {
+            "n": 3,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 3,
+            "hitPct": 0,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "moving": {
+            "n": 3,
+            "hits": 3,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 3,
+              "median": 3.9000000059604645,
+              "p95": 4.16999998986721
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 12.177896731711366,
+              "p95": 12.177896731711366
+            }
+          },
+          "late": {
+            "n": 0,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": null,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "downDistancePx": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            }
+          }
+        },
+        "timing": {
+          "intervalMs": {
+            "n": 12,
+            "median": 16.599999994039536,
+            "p95": 17.035000011324883
+          },
+          "versionGap": {
+            "n": 12,
+            "median": 1,
+            "p95": 1
+          },
+          "stateLagMs": {
+            "n": 12,
+            "median": 16.400000005960464,
+            "p95": 17.95
+          },
+          "submitToWriteMs": {
+            "n": 12,
+            "median": 15.600000008940697,
+            "p95": 16.34500000923872
+          },
+          "enqueueToWriteMs": {
+            "n": 12,
+            "median": 32.099999994039536,
+            "p95": 32.74500001519918
+          },
+          "renderCpuMs": {
+            "n": 12,
+            "median": 0.20000001788139343,
+            "p95": 0.44499998688697806
+          },
+          "htmlWriteMs": {
+            "n": 12,
+            "median": 0.20000000298023224,
+            "p95": 0.24500001519918435
+          },
+          "decorationMs": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "projectionMs": {
+            "n": 12,
+            "median": 0,
+            "p95": 0.10000002384185791
+          },
+          "gpuPassMs": {
+            "n": 1,
+            "median": 0.013312,
+            "p95": 0.013312
+          }
+        }
+      },
+      "discrepancy": {
+        "query": [],
+        "input": []
+      }
+    },
+    {
+      "id": "seattle-12-delay-2",
+      "before": {
+        "query": {
+          "uncovered": {
+            "n": 396,
+            "hits": 205,
+            "wrong": 0,
+            "misses": 191,
+            "hitPct": 51.76767676767677,
+            "medianPx": 15.837804743402074,
+            "p95Px": 24.972229046123257
+          },
+          "motion": {
+            "n": 360,
+            "hits": 181,
+            "wrong": 0,
+            "misses": 179,
+            "hitPct": 50.27777777777778,
+            "medianPx": 19.961085251710685,
+            "p95Px": 25.61272513350506
+          },
+          "rest": {
+            "n": 36,
+            "hits": 24,
+            "wrong": 0,
+            "misses": 12,
+            "hitPct": 66.66666666666667,
+            "medianPx": 0.00003079884938349801,
+            "p95Px": 0.000034567025650489677
+          },
+          "motionCentre": {
+            "n": 120,
+            "hits": 76,
+            "wrong": 0,
+            "misses": 44,
+            "hitPct": 63.333333333333336,
+            "medianPx": 19.961085251710685,
+            "p95Px": 25.612725133504878
+          },
+          "motionEdge": {
+            "n": 240,
+            "hits": 105,
+            "wrong": 0,
+            "misses": 135,
+            "hitPct": 43.75,
+            "medianPx": 19.961085251710685,
+            "p95Px": 25.612725133504693
+          },
+          "covered": {
+            "n": 396,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 396,
+            "hitPct": 0,
+            "medianPx": 15.837804743402074,
+            "p95Px": 24.972229046123257
+          }
+        },
+        "input": {
+          "rest": {
+            "n": 3,
+            "hits": 3,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 3,
+              "median": 3.4000000059604645,
+              "p95": 4.029999995231629
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "covered": {
+            "n": 3,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 3,
+            "hitPct": 0,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "moving": {
+            "n": 3,
+            "hits": 1,
+            "wrong": 0,
+            "misses": 2,
+            "hitPct": 33.333333333333336,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 1,
+              "median": 2.300000011920929,
+              "p95": 2.300000011920929
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 24.460306399666074,
+              "p95": 24.460306399666074
+            }
+          },
+          "late": {
+            "n": 0,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": null,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "downDistancePx": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            }
+          }
+        },
+        "timing": {
+          "intervalMs": {
+            "n": 12,
+            "median": 16.700000017881393,
+            "p95": 19.100000011920926
+          },
+          "versionGap": {
+            "n": 12,
+            "median": 2,
+            "p95": 2
+          },
+          "stateLagMs": {
+            "n": 12,
+            "median": 33.44999998807907,
+            "p95": 35.4950000077486
+          },
+          "submitToWriteMs": {
+            "n": 12,
+            "median": 32.150000005960464,
+            "p95": 34.68499999344348
+          },
+          "enqueueToWriteMs": {
+            "n": 12,
+            "median": 48.74999998509884,
+            "p95": 51.32999999821186
+          },
+          "renderCpuMs": {
+            "n": 12,
+            "median": 0.20000001788139343,
+            "p95": 0.3900000065565108
+          },
+          "htmlWriteMs": {
+            "n": 12,
+            "median": 0.19999998807907104,
+            "p95": 0.30000001192092896
+          },
+          "decorationMs": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "projectionMs": {
+            "n": 12,
+            "median": 0,
+            "p95": 0.1000000074505806
+          },
+          "gpuPassMs": {
+            "n": 1,
+            "median": 0.021504,
+            "p95": 0.021504
+          }
+        }
+      },
+      "after": {
+        "query": {
+          "uncovered": {
+            "n": 396,
+            "hits": 205,
+            "wrong": 0,
+            "misses": 191,
+            "hitPct": 51.76767676767677,
+            "medianPx": 15.837804743402074,
+            "p95Px": 24.972229046123257
+          },
+          "motion": {
+            "n": 360,
+            "hits": 181,
+            "wrong": 0,
+            "misses": 179,
+            "hitPct": 50.27777777777778,
+            "medianPx": 19.961085251710685,
+            "p95Px": 25.61272513350506
+          },
+          "rest": {
+            "n": 36,
+            "hits": 24,
+            "wrong": 0,
+            "misses": 12,
+            "hitPct": 66.66666666666667,
+            "medianPx": 0.00003079884938349801,
+            "p95Px": 0.000034567025650489677
+          },
+          "motionCentre": {
+            "n": 120,
+            "hits": 76,
+            "wrong": 0,
+            "misses": 44,
+            "hitPct": 63.333333333333336,
+            "medianPx": 19.961085251710685,
+            "p95Px": 25.612725133504878
+          },
+          "motionEdge": {
+            "n": 240,
+            "hits": 105,
+            "wrong": 0,
+            "misses": 135,
+            "hitPct": 43.75,
+            "medianPx": 19.961085251710685,
+            "p95Px": 25.612725133504693
+          },
+          "covered": {
+            "n": 396,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 396,
+            "hitPct": 0,
+            "medianPx": 15.837804743402074,
+            "p95Px": 24.972229046123257
+          }
+        },
+        "input": {
+          "rest": {
+            "n": 3,
+            "hits": 3,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 3,
+              "median": 2.899999976158142,
+              "p95": 4.250000002980232
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "covered": {
+            "n": 3,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 3,
+            "hitPct": 0,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "moving": {
+            "n": 3,
+            "hits": 1,
+            "wrong": 0,
+            "misses": 2,
+            "hitPct": 33.333333333333336,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 1,
+              "median": 3.100000023841858,
+              "p95": 3.100000023841858
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 24.460306399666074,
+              "p95": 24.460306399666074
+            }
+          },
+          "late": {
+            "n": 0,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": null,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "downDistancePx": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            }
+          }
+        },
+        "timing": {
+          "intervalMs": {
+            "n": 12,
+            "median": 16.649999991059303,
+            "p95": 16.990000000596048
+          },
+          "versionGap": {
+            "n": 12,
+            "median": 2,
+            "p95": 2
+          },
+          "stateLagMs": {
+            "n": 12,
+            "median": 33.349999994039536,
+            "p95": 33.84500000923872
+          },
+          "submitToWriteMs": {
+            "n": 12,
+            "median": 32.6000000089407,
+            "p95": 32.900000005960464
+          },
+          "enqueueToWriteMs": {
+            "n": 12,
+            "median": 49.099999994039536,
+            "p95": 49.44500000327825
+          },
+          "renderCpuMs": {
+            "n": 12,
+            "median": 0.20000000298023224,
+            "p95": 0.30000001192092896
+          },
+          "htmlWriteMs": {
+            "n": 12,
+            "median": 0.10000000894069672,
+            "p95": 0.20000001788139343
+          },
+          "decorationMs": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "projectionMs": {
+            "n": 12,
+            "median": 0,
+            "p95": 0.1000000074505806
+          },
+          "gpuPassMs": {
+            "n": 1,
+            "median": 0.013312,
+            "p95": 0.013312
+          }
+        }
+      },
+      "discrepancy": {
+        "query": [],
+        "input": []
+      }
+    },
+    {
+      "id": "seattle-12-delay-3",
+      "before": {
+        "query": {
+          "uncovered": {
+            "n": 396,
+            "hits": 180,
+            "wrong": 0,
+            "misses": 216,
+            "hitPct": 45.45454545454545,
+            "medianPx": 20.66292908557999,
+            "p95Px": 38.21243328990803
+          },
+          "motion": {
+            "n": 360,
+            "hits": 156,
+            "wrong": 0,
+            "misses": 204,
+            "hitPct": 43.333333333333336,
+            "medianPx": 21.091796617240448,
+            "p95Px": 38.3976059477235
+          },
+          "rest": {
+            "n": 36,
+            "hits": 24,
+            "wrong": 0,
+            "misses": 12,
+            "hitPct": 66.66666666666667,
+            "medianPx": 0.00003079884938349801,
+            "p95Px": 0.000034567025650489677
+          },
+          "motionCentre": {
+            "n": 120,
+            "hits": 63,
+            "wrong": 0,
+            "misses": 57,
+            "hitPct": 52.5,
+            "medianPx": 21.091796617240448,
+            "p95Px": 38.39760594772345
+          },
+          "motionEdge": {
+            "n": 240,
+            "hits": 93,
+            "wrong": 0,
+            "misses": 147,
+            "hitPct": 38.75,
+            "medianPx": 21.091796617240448,
+            "p95Px": 38.39760594772339
+          },
+          "covered": {
+            "n": 396,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 396,
+            "hitPct": 0,
+            "medianPx": 20.66292908557999,
+            "p95Px": 38.21243328990803
+          }
+        },
+        "input": {
+          "rest": {
+            "n": 3,
+            "hits": 3,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 3,
+              "median": 2.2000000178813934,
+              "p95": 2.6500000178813936
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "covered": {
+            "n": 3,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 3,
+            "hitPct": 0,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "moving": {
+            "n": 3,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 3,
+            "hitPct": 0,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 36.74277710278642,
+              "p95": 36.74277710278642
+            }
+          },
+          "late": {
+            "n": 0,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": null,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "downDistancePx": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            }
+          }
+        },
+        "timing": {
+          "intervalMs": {
+            "n": 12,
+            "median": 16.650000005960464,
+            "p95": 17.26999999731779
+          },
+          "versionGap": {
+            "n": 12,
+            "median": 3,
+            "p95": 3
+          },
+          "stateLagMs": {
+            "n": 12,
+            "median": 49.75000001490116,
+            "p95": 51.354999989271164
+          },
+          "submitToWriteMs": {
+            "n": 12,
+            "median": 49.04999999701977,
+            "p95": 49.44499998688698
+          },
+          "enqueueToWriteMs": {
+            "n": 12,
+            "median": 65.49999998509884,
+            "p95": 65.94500000327825
+          },
+          "renderCpuMs": {
+            "n": 12,
+            "median": 0.20000001788139343,
+            "p95": 0.48000000119209263
+          },
+          "htmlWriteMs": {
+            "n": 12,
+            "median": 0.20000000298023224,
+            "p95": 0.30000001192092896
+          },
+          "decorationMs": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "projectionMs": {
+            "n": 12,
+            "median": 0,
+            "p95": 0.7849999934434881
+          },
+          "gpuPassMs": {
+            "n": 1,
+            "median": 0.0768,
+            "p95": 0.0768
+          }
+        }
+      },
+      "after": {
+        "query": {
+          "uncovered": {
+            "n": 396,
+            "hits": 180,
+            "wrong": 0,
+            "misses": 216,
+            "hitPct": 45.45454545454545,
+            "medianPx": 20.66292908557999,
+            "p95Px": 38.21243328990803
+          },
+          "motion": {
+            "n": 360,
+            "hits": 156,
+            "wrong": 0,
+            "misses": 204,
+            "hitPct": 43.333333333333336,
+            "medianPx": 21.091796617240448,
+            "p95Px": 38.3976059477235
+          },
+          "rest": {
+            "n": 36,
+            "hits": 24,
+            "wrong": 0,
+            "misses": 12,
+            "hitPct": 66.66666666666667,
+            "medianPx": 0.00003079884938349801,
+            "p95Px": 0.000034567025650489677
+          },
+          "motionCentre": {
+            "n": 120,
+            "hits": 63,
+            "wrong": 0,
+            "misses": 57,
+            "hitPct": 52.5,
+            "medianPx": 21.091796617240448,
+            "p95Px": 38.39760594772345
+          },
+          "motionEdge": {
+            "n": 240,
+            "hits": 93,
+            "wrong": 0,
+            "misses": 147,
+            "hitPct": 38.75,
+            "medianPx": 21.091796617240448,
+            "p95Px": 38.39760594772339
+          },
+          "covered": {
+            "n": 396,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 396,
+            "hitPct": 0,
+            "medianPx": 20.66292908557999,
+            "p95Px": 38.21243328990803
+          }
+        },
+        "input": {
+          "rest": {
+            "n": 3,
+            "hits": 3,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 3,
+              "median": 2.800000011920929,
+              "p95": 3.8800000011920925
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "covered": {
+            "n": 3,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 3,
+            "hitPct": 0,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "moving": {
+            "n": 3,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 3,
+            "hitPct": 0,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 36.74277710278642,
+              "p95": 36.74277710278642
+            }
+          },
+          "late": {
+            "n": 0,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": null,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "downDistancePx": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            }
+          }
+        },
+        "timing": {
+          "intervalMs": {
+            "n": 12,
+            "median": 16.649999991059303,
+            "p95": 16.799999995529653
+          },
+          "versionGap": {
+            "n": 12,
+            "median": 3,
+            "p95": 3
+          },
+          "stateLagMs": {
+            "n": 12,
+            "median": 49.8999999910593,
+            "p95": 50.190000002086165
+          },
+          "submitToWriteMs": {
+            "n": 12,
+            "median": 49.29999999701977,
+            "p95": 49.44500000327825
+          },
+          "enqueueToWriteMs": {
+            "n": 12,
+            "median": 65.6499999910593,
+            "p95": 66.13500000536442
+          },
+          "renderCpuMs": {
+            "n": 12,
+            "median": 0.20000000298023224,
+            "p95": 0.2999999955296516
+          },
+          "htmlWriteMs": {
+            "n": 12,
+            "median": 0.19999998807907104,
+            "p95": 0.20000001788139343
+          },
+          "decorationMs": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "projectionMs": {
+            "n": 12,
+            "median": 0,
+            "p95": 0.10000002384185791
+          },
+          "gpuPassMs": {
+            "n": 1,
+            "median": 0.012288,
+            "p95": 0.012288
+          }
+        }
+      },
+      "discrepancy": {
+        "query": [],
+        "input": []
+      }
+    },
+    {
+      "id": "seattle-90-sync",
+      "before": {
+        "query": {
+          "uncovered": {
+            "n": 396,
+            "hits": 282,
+            "wrong": 0,
+            "misses": 114,
+            "hitPct": 71.21212121212122,
+            "medianPx": 0.000021585516801622036,
+            "p95Px": 0.00004052198079326617
+          },
+          "motion": {
+            "n": 360,
+            "hits": 258,
+            "wrong": 0,
+            "misses": 102,
+            "hitPct": 71.66666666666667,
+            "medianPx": 0.000019826023311420258,
+            "p95Px": 0.00004059659226391066
+          },
+          "rest": {
+            "n": 36,
+            "hits": 24,
+            "wrong": 0,
+            "misses": 12,
+            "hitPct": 66.66666666666667,
+            "medianPx": 0.00003079884938349801,
+            "p95Px": 0.000034567025650489677
+          },
+          "motionCentre": {
+            "n": 120,
+            "hits": 120,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": 0.000019826023311420258,
+            "p95Px": 0.00004059659226391064
+          },
+          "motionEdge": {
+            "n": 240,
+            "hits": 138,
+            "wrong": 0,
+            "misses": 102,
+            "hitPct": 57.5,
+            "medianPx": 0.000019826023311420258,
+            "p95Px": 0.00004059659226391062
+          },
+          "covered": {
+            "n": 396,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 396,
+            "hitPct": 0,
+            "medianPx": 0.000021585516801622036,
+            "p95Px": 0.00004052198079326617
+          }
+        },
+        "input": {
+          "rest": {
+            "n": 3,
+            "hits": 3,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 3,
+              "median": 2.9000000059604645,
+              "p95": 3.0799999952316286
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "covered": {
+            "n": 3,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 3,
+            "hitPct": 0,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "moving": {
+            "n": 3,
+            "hits": 3,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 3,
+              "median": 3.699999988079071,
+              "p95": 3.789999982714653
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000036409154919685136,
+              "p95": 0.000036409154919685136
+            }
+          },
+          "late": {
+            "n": 0,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": null,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "downDistancePx": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            }
+          }
+        },
+        "timing": {
+          "intervalMs": {
+            "n": 12,
+            "median": 16.700000002980232,
+            "p95": 17.099999994039536
+          },
+          "versionGap": {
+            "n": 12,
+            "median": 0,
+            "p95": 0
+          },
+          "stateLagMs": {
+            "n": 12,
+            "median": 0,
+            "p95": 0
+          },
+          "submitToWriteMs": {
+            "n": 12,
+            "median": 0.25,
+            "p95": 0.5
+          },
+          "enqueueToWriteMs": {
+            "n": 12,
+            "median": 16.549999997019768,
+            "p95": 17.580000008642674
+          },
+          "renderCpuMs": {
+            "n": 12,
+            "median": 0.29999998211860657,
+            "p95": 0.545000010728836
+          },
+          "htmlWriteMs": {
+            "n": 12,
+            "median": 0.15000000596046448,
+            "p95": 0.3450000092387199
+          },
+          "decorationMs": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "projectionMs": {
+            "n": 12,
+            "median": 0.04999999701976776,
+            "p95": 0.14499999135732644
+          },
+          "gpuPassMs": {
+            "n": 1,
+            "median": 0.019456,
+            "p95": 0.019456
+          }
+        }
+      },
+      "after": {
+        "query": {
+          "uncovered": {
+            "n": 396,
+            "hits": 282,
+            "wrong": 0,
+            "misses": 114,
+            "hitPct": 71.21212121212122,
+            "medianPx": 0.000021585516801622036,
+            "p95Px": 0.00004052198079326617
+          },
+          "motion": {
+            "n": 360,
+            "hits": 258,
+            "wrong": 0,
+            "misses": 102,
+            "hitPct": 71.66666666666667,
+            "medianPx": 0.000019826023311420258,
+            "p95Px": 0.00004059659226391066
+          },
+          "rest": {
+            "n": 36,
+            "hits": 24,
+            "wrong": 0,
+            "misses": 12,
+            "hitPct": 66.66666666666667,
+            "medianPx": 0.00003079884938349801,
+            "p95Px": 0.000034567025650489677
+          },
+          "motionCentre": {
+            "n": 120,
+            "hits": 120,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": 0.000019826023311420258,
+            "p95Px": 0.00004059659226391064
+          },
+          "motionEdge": {
+            "n": 240,
+            "hits": 138,
+            "wrong": 0,
+            "misses": 102,
+            "hitPct": 57.5,
+            "medianPx": 0.000019826023311420258,
+            "p95Px": 0.00004059659226391062
+          },
+          "covered": {
+            "n": 396,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 396,
+            "hitPct": 0,
+            "medianPx": 0.000021585516801622036,
+            "p95Px": 0.00004052198079326617
+          }
+        },
+        "input": {
+          "rest": {
+            "n": 3,
+            "hits": 3,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 3,
+              "median": 3,
+              "p95": 3.810000005364418
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "covered": {
+            "n": 3,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 3,
+            "hitPct": 0,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "moving": {
+            "n": 3,
+            "hits": 3,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 3,
+              "median": 3.7000000178813934,
+              "p95": 3.970000001788139
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000036409154919685136,
+              "p95": 0.000036409154919685136
+            }
+          },
+          "late": {
+            "n": 0,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": null,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "downDistancePx": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            }
+          }
+        },
+        "timing": {
+          "intervalMs": {
+            "n": 12,
+            "median": 16.69999998807907,
+            "p95": 18.150000011920927
+          },
+          "versionGap": {
+            "n": 12,
+            "median": 0,
+            "p95": 0
+          },
+          "stateLagMs": {
+            "n": 12,
+            "median": 0,
+            "p95": 0
+          },
+          "submitToWriteMs": {
+            "n": 12,
+            "median": 0.15000000596046448,
+            "p95": 0.30000001192092896
+          },
+          "enqueueToWriteMs": {
+            "n": 12,
+            "median": 16.69999998807907,
+            "p95": 18.315000018477438
+          },
+          "renderCpuMs": {
+            "n": 12,
+            "median": 0.19999998807907104,
+            "p95": 0.30000001192092896
+          },
+          "htmlWriteMs": {
+            "n": 12,
+            "median": 0.09999999403953552,
+            "p95": 0.20000001788139343
+          },
+          "decorationMs": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "projectionMs": {
+            "n": 12,
+            "median": 0,
+            "p95": 0.09999999403953552
+          },
+          "gpuPassMs": {
+            "n": 1,
+            "median": 0.01024,
+            "p95": 0.01024
+          }
+        }
+      },
+      "discrepancy": {
+        "query": [],
+        "input": []
+      }
+    },
+    {
+      "id": "seattle-90-priority",
+      "before": {
+        "query": {
+          "uncovered": {
+            "n": 396,
+            "hits": 282,
+            "wrong": 0,
+            "misses": 114,
+            "hitPct": 71.21212121212122,
+            "medianPx": 0.000021585516801622036,
+            "p95Px": 0.00004052198079326617
+          },
+          "motion": {
+            "n": 360,
+            "hits": 258,
+            "wrong": 0,
+            "misses": 102,
+            "hitPct": 71.66666666666667,
+            "medianPx": 0.000019826023311420258,
+            "p95Px": 0.00004059659226391066
+          },
+          "rest": {
+            "n": 36,
+            "hits": 24,
+            "wrong": 0,
+            "misses": 12,
+            "hitPct": 66.66666666666667,
+            "medianPx": 0.00003079884938349801,
+            "p95Px": 0.000034567025650489677
+          },
+          "motionCentre": {
+            "n": 120,
+            "hits": 120,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": 0.000019826023311420258,
+            "p95Px": 0.00004059659226391064
+          },
+          "motionEdge": {
+            "n": 240,
+            "hits": 138,
+            "wrong": 0,
+            "misses": 102,
+            "hitPct": 57.5,
+            "medianPx": 0.000019826023311420258,
+            "p95Px": 0.00004059659226391062
+          },
+          "covered": {
+            "n": 396,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 396,
+            "hitPct": 0,
+            "medianPx": 0.000021585516801622036,
+            "p95Px": 0.00004052198079326617
+          }
+        },
+        "input": {
+          "rest": {
+            "n": 3,
+            "hits": 3,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 3,
+              "median": 2.4000000059604645,
+              "p95": 2.8500000059604647
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "covered": {
+            "n": 3,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 3,
+            "hitPct": 0,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "moving": {
+            "n": 3,
+            "hits": 3,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 3,
+              "median": 2.5,
+              "p95": 2.589999994635582
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000036409154919685136,
+              "p95": 0.000036409154919685136
+            }
+          },
+          "late": {
+            "n": 0,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": null,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "downDistancePx": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            }
+          }
+        },
+        "timing": {
+          "intervalMs": {
+            "n": 12,
+            "median": 16.69999998807907,
+            "p95": 17
+          },
+          "versionGap": {
+            "n": 12,
+            "median": 0,
+            "p95": 0
+          },
+          "stateLagMs": {
+            "n": 12,
+            "median": 0,
+            "p95": 0
+          },
+          "submitToWriteMs": {
+            "n": 12,
+            "median": 0.19999998807907104,
+            "p95": 0.20000001788139343
+          },
+          "enqueueToWriteMs": {
+            "n": 12,
+            "median": 16.600000008940697,
+            "p95": 17.26000001132488
+          },
+          "renderCpuMs": {
+            "n": 12,
+            "median": 0.19999998807907104,
+            "p95": 0.3900000065565108
+          },
+          "htmlWriteMs": {
+            "n": 12,
+            "median": 0.09999999403953552,
+            "p95": 0.1000000074505806
+          },
+          "decorationMs": {
+            "n": 12,
+            "median": 0.09999999403953552,
+            "p95": 0.14500002115964883
+          },
+          "projectionMs": {
+            "n": 12,
+            "median": 0,
+            "p95": 0.14499999135732644
+          },
+          "gpuPassMs": {
+            "n": 1,
+            "median": 0.018432,
+            "p95": 0.018432
+          }
+        }
+      },
+      "after": {
+        "query": {
+          "uncovered": {
+            "n": 396,
+            "hits": 282,
+            "wrong": 0,
+            "misses": 114,
+            "hitPct": 71.21212121212122,
+            "medianPx": 0.000021585516801622036,
+            "p95Px": 0.00004052198079326617
+          },
+          "motion": {
+            "n": 360,
+            "hits": 258,
+            "wrong": 0,
+            "misses": 102,
+            "hitPct": 71.66666666666667,
+            "medianPx": 0.000019826023311420258,
+            "p95Px": 0.00004059659226391066
+          },
+          "rest": {
+            "n": 36,
+            "hits": 24,
+            "wrong": 0,
+            "misses": 12,
+            "hitPct": 66.66666666666667,
+            "medianPx": 0.00003079884938349801,
+            "p95Px": 0.000034567025650489677
+          },
+          "motionCentre": {
+            "n": 120,
+            "hits": 120,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": 0.000019826023311420258,
+            "p95Px": 0.00004059659226391064
+          },
+          "motionEdge": {
+            "n": 240,
+            "hits": 138,
+            "wrong": 0,
+            "misses": 102,
+            "hitPct": 57.5,
+            "medianPx": 0.000019826023311420258,
+            "p95Px": 0.00004059659226391062
+          },
+          "covered": {
+            "n": 396,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 396,
+            "hitPct": 0,
+            "medianPx": 0.000021585516801622036,
+            "p95Px": 0.00004052198079326617
+          }
+        },
+        "input": {
+          "rest": {
+            "n": 3,
+            "hits": 3,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 3,
+              "median": 2.800000011920929,
+              "p95": 3.1599999904632567
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "covered": {
+            "n": 3,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 3,
+            "hitPct": 0,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "moving": {
+            "n": 3,
+            "hits": 3,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 3,
+              "median": 4.200000017881393,
+              "p95": 4.920000001788139
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000036409154919685136,
+              "p95": 0.000036409154919685136
+            }
+          },
+          "late": {
+            "n": 0,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": null,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "downDistancePx": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            }
+          }
+        },
+        "timing": {
+          "intervalMs": {
+            "n": 12,
+            "median": 16.700000002980232,
+            "p95": 16.80000001192093
+          },
+          "versionGap": {
+            "n": 12,
+            "median": 0,
+            "p95": 0
+          },
+          "stateLagMs": {
+            "n": 12,
+            "median": 0,
+            "p95": 0
+          },
+          "submitToWriteMs": {
+            "n": 12,
+            "median": 0.15000000596046448,
+            "p95": 0.24500001519918435
+          },
+          "enqueueToWriteMs": {
+            "n": 12,
+            "median": 16.5,
+            "p95": 17.190000002086162
+          },
+          "renderCpuMs": {
+            "n": 12,
+            "median": 0.19999998807907104,
+            "p95": 0.24500001519918435
+          },
+          "htmlWriteMs": {
+            "n": 12,
+            "median": 0.04999999701976776,
+            "p95": 0.14500002115964883
+          },
+          "decorationMs": {
+            "n": 12,
+            "median": 0.09999999403953552,
+            "p95": 0.20000000149011612
+          },
+          "projectionMs": {
+            "n": 12,
+            "median": 0.09999999403953552,
+            "p95": 0.14500000774860375
+          },
+          "gpuPassMs": {
+            "n": 1,
+            "median": 0.013312,
+            "p95": 0.013312
+          }
+        }
+      },
+      "discrepancy": {
+        "query": [],
+        "input": []
+      }
+    },
+    {
+      "id": "seattle-90-delay-1",
+      "before": {
+        "query": {
+          "uncovered": {
+            "n": 396,
+            "hits": 29,
+            "wrong": 9,
+            "misses": 358,
+            "hitPct": 7.3232323232323235,
+            "medianPx": 67.8201147348712,
+            "p95Px": 93.64571923469175
+          },
+          "motion": {
+            "n": 360,
+            "hits": 5,
+            "wrong": 9,
+            "misses": 346,
+            "hitPct": 1.3888888888888888,
+            "medianPx": 80.1495646331283,
+            "p95Px": 93.64572247667819
+          },
+          "rest": {
+            "n": 36,
+            "hits": 24,
+            "wrong": 0,
+            "misses": 12,
+            "hitPct": 66.66666666666667,
+            "medianPx": 0.00003079884938349801,
+            "p95Px": 0.000034567025650489677
+          },
+          "motionCentre": {
+            "n": 120,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 120,
+            "hitPct": 0,
+            "medianPx": 80.1495646331283,
+            "p95Px": 93.64572247667819
+          },
+          "motionEdge": {
+            "n": 240,
+            "hits": 5,
+            "wrong": 9,
+            "misses": 226,
+            "hitPct": 2.0833333333333335,
+            "medianPx": 80.1495646331283,
+            "p95Px": 93.64572247667819
+          },
+          "covered": {
+            "n": 396,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 396,
+            "hitPct": 0,
+            "medianPx": 67.8201147348712,
+            "p95Px": 93.64571923469175
+          }
+        },
+        "input": {
+          "rest": {
+            "n": 3,
+            "hits": 3,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 3,
+              "median": 2.9000000059604645,
+              "p95": 3.0799999952316286
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "covered": {
+            "n": 3,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 3,
+            "hitPct": 0,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "moving": {
+            "n": 3,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 3,
+            "hitPct": 0,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 91.1872915065828,
+              "p95": 91.1872915065828
+            }
+          },
+          "late": {
+            "n": 0,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": null,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "downDistancePx": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            }
+          }
+        },
+        "timing": {
+          "intervalMs": {
+            "n": 12,
+            "median": 16.650000005960464,
+            "p95": 17.279999996721745
+          },
+          "versionGap": {
+            "n": 12,
+            "median": 1,
+            "p95": 1
+          },
+          "stateLagMs": {
+            "n": 12,
+            "median": 16.650000005960464,
+            "p95": 17.57000000923872
+          },
+          "submitToWriteMs": {
+            "n": 12,
+            "median": 15.699999988079071,
+            "p95": 16.47999999821186
+          },
+          "enqueueToWriteMs": {
+            "n": 12,
+            "median": 32.150000005960464,
+            "p95": 32.84500000923872
+          },
+          "renderCpuMs": {
+            "n": 12,
+            "median": 0.25,
+            "p95": 0.39999998956918714
+          },
+          "htmlWriteMs": {
+            "n": 12,
+            "median": 0.20000001788139343,
+            "p95": 0.3999999761581421
+          },
+          "decorationMs": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "projectionMs": {
+            "n": 12,
+            "median": 0,
+            "p95": 0.1000000074505806
+          },
+          "gpuPassMs": {
+            "n": 1,
+            "median": 0.016384,
+            "p95": 0.016384
+          }
+        }
+      },
+      "after": {
+        "query": {
+          "uncovered": {
+            "n": 396,
+            "hits": 29,
+            "wrong": 9,
+            "misses": 358,
+            "hitPct": 7.3232323232323235,
+            "medianPx": 67.8201147348712,
+            "p95Px": 93.64571923469175
+          },
+          "motion": {
+            "n": 360,
+            "hits": 5,
+            "wrong": 9,
+            "misses": 346,
+            "hitPct": 1.3888888888888888,
+            "medianPx": 80.1495646331283,
+            "p95Px": 93.64572247667819
+          },
+          "rest": {
+            "n": 36,
+            "hits": 24,
+            "wrong": 0,
+            "misses": 12,
+            "hitPct": 66.66666666666667,
+            "medianPx": 0.00003079884938349801,
+            "p95Px": 0.000034567025650489677
+          },
+          "motionCentre": {
+            "n": 120,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 120,
+            "hitPct": 0,
+            "medianPx": 80.1495646331283,
+            "p95Px": 93.64572247667819
+          },
+          "motionEdge": {
+            "n": 240,
+            "hits": 5,
+            "wrong": 9,
+            "misses": 226,
+            "hitPct": 2.0833333333333335,
+            "medianPx": 80.1495646331283,
+            "p95Px": 93.64572247667819
+          },
+          "covered": {
+            "n": 396,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 396,
+            "hitPct": 0,
+            "medianPx": 67.8201147348712,
+            "p95Px": 93.64571923469175
+          }
+        },
+        "input": {
+          "rest": {
+            "n": 3,
+            "hits": 3,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 3,
+              "median": 3.5999999940395355,
+              "p95": 4.320000004768372
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "covered": {
+            "n": 3,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 3,
+            "hitPct": 0,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "moving": {
+            "n": 3,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 3,
+            "hitPct": 0,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 91.1872915065828,
+              "p95": 91.1872915065828
+            }
+          },
+          "late": {
+            "n": 0,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": null,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "downDistancePx": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            }
+          }
+        },
+        "timing": {
+          "intervalMs": {
+            "n": 12,
+            "median": 16.549999997019768,
+            "p95": 17.089999994635583
+          },
+          "versionGap": {
+            "n": 12,
+            "median": 1,
+            "p95": 1
+          },
+          "stateLagMs": {
+            "n": 12,
+            "median": 16.5,
+            "p95": 17.380000004172324
+          },
+          "submitToWriteMs": {
+            "n": 12,
+            "median": 15.800000011920929,
+            "p95": 16.54499999731779
+          },
+          "enqueueToWriteMs": {
+            "n": 12,
+            "median": 32.3500000089407,
+            "p95": 32.84499999284744
+          },
+          "renderCpuMs": {
+            "n": 12,
+            "median": 0.25,
+            "p95": 0.30000001192092896
+          },
+          "htmlWriteMs": {
+            "n": 12,
+            "median": 0.19999998807907104,
+            "p95": 0.24500001519918435
+          },
+          "decorationMs": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "projectionMs": {
+            "n": 12,
+            "median": 0,
+            "p95": 0.14500002115964883
+          },
+          "gpuPassMs": {
+            "n": 1,
+            "median": 0.011264,
+            "p95": 0.011264
+          }
+        }
+      },
+      "discrepancy": {
+        "query": [],
+        "input": []
+      }
+    },
+    {
+      "id": "seattle-90-delay-2",
+      "before": {
+        "query": {
+          "uncovered": {
+            "n": 396,
+            "hits": 53,
+            "wrong": 31,
+            "misses": 312,
+            "hitPct": 13.383838383838384,
+            "medianPx": 108.55987172908326,
+            "p95Px": 186.98311072136423
+          },
+          "motion": {
+            "n": 360,
+            "hits": 29,
+            "wrong": 31,
+            "misses": 300,
+            "hitPct": 8.055555555555555,
+            "medianPx": 114.04188639284814,
+            "p95Px": 186.99852871482986
+          },
+          "rest": {
+            "n": 36,
+            "hits": 24,
+            "wrong": 0,
+            "misses": 12,
+            "hitPct": 66.66666666666667,
+            "medianPx": 0.00003079884938349801,
+            "p95Px": 0.000034567025650489677
+          },
+          "motionCentre": {
+            "n": 120,
+            "hits": 10,
+            "wrong": 8,
+            "misses": 102,
+            "hitPct": 8.333333333333334,
+            "medianPx": 114.04188639284814,
+            "p95Px": 186.99852871482986
+          },
+          "motionEdge": {
+            "n": 240,
+            "hits": 19,
+            "wrong": 23,
+            "misses": 198,
+            "hitPct": 7.916666666666667,
+            "medianPx": 114.04188639284814,
+            "p95Px": 186.99852871482986
+          },
+          "covered": {
+            "n": 396,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 396,
+            "hitPct": 0,
+            "medianPx": 108.55987172908326,
+            "p95Px": 186.98311072136423
+          }
+        },
+        "input": {
+          "rest": {
+            "n": 3,
+            "hits": 3,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 3,
+              "median": 3,
+              "p95": 3.45
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "covered": {
+            "n": 3,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 3,
+            "hitPct": 0,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "moving": {
+            "n": 3,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 3,
+            "hitPct": 0,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 182.37454736595595,
+              "p95": 182.37454736595595
+            }
+          },
+          "late": {
+            "n": 0,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": null,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "downDistancePx": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            }
+          }
+        },
+        "timing": {
+          "intervalMs": {
+            "n": 12,
+            "median": 16.599999994039536,
+            "p95": 17.04499999731779
+          },
+          "versionGap": {
+            "n": 12,
+            "median": 2,
+            "p95": 2
+          },
+          "stateLagMs": {
+            "n": 12,
+            "median": 33.3999999910593,
+            "p95": 34.144999991357324
+          },
+          "submitToWriteMs": {
+            "n": 12,
+            "median": 31.69999998807907,
+            "p95": 32.225
+          },
+          "enqueueToWriteMs": {
+            "n": 12,
+            "median": 48.1000000089407,
+            "p95": 48.74500001519918
+          },
+          "renderCpuMs": {
+            "n": 12,
+            "median": 0.3499999940395355,
+            "p95": 0.5
+          },
+          "htmlWriteMs": {
+            "n": 12,
+            "median": 0.29999999701976776,
+            "p95": 0.4450000032782554
+          },
+          "decorationMs": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "projectionMs": {
+            "n": 12,
+            "median": 0.09999999403953552,
+            "p95": 0.20000000149011612
+          },
+          "gpuPassMs": {
+            "n": 1,
+            "median": 0.016384,
+            "p95": 0.016384
+          }
+        }
+      },
+      "after": {
+        "query": {
+          "uncovered": {
+            "n": 396,
+            "hits": 53,
+            "wrong": 31,
+            "misses": 312,
+            "hitPct": 13.383838383838384,
+            "medianPx": 108.55987172908326,
+            "p95Px": 186.98311072136423
+          },
+          "motion": {
+            "n": 360,
+            "hits": 29,
+            "wrong": 31,
+            "misses": 300,
+            "hitPct": 8.055555555555555,
+            "medianPx": 114.04188639284814,
+            "p95Px": 186.99852871482986
+          },
+          "rest": {
+            "n": 36,
+            "hits": 24,
+            "wrong": 0,
+            "misses": 12,
+            "hitPct": 66.66666666666667,
+            "medianPx": 0.00003079884938349801,
+            "p95Px": 0.000034567025650489677
+          },
+          "motionCentre": {
+            "n": 120,
+            "hits": 10,
+            "wrong": 8,
+            "misses": 102,
+            "hitPct": 8.333333333333334,
+            "medianPx": 114.04188639284814,
+            "p95Px": 186.99852871482986
+          },
+          "motionEdge": {
+            "n": 240,
+            "hits": 19,
+            "wrong": 23,
+            "misses": 198,
+            "hitPct": 7.916666666666667,
+            "medianPx": 114.04188639284814,
+            "p95Px": 186.99852871482986
+          },
+          "covered": {
+            "n": 396,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 396,
+            "hitPct": 0,
+            "medianPx": 108.55987172908326,
+            "p95Px": 186.98311072136423
+          }
+        },
+        "input": {
+          "rest": {
+            "n": 3,
+            "hits": 3,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 3,
+              "median": 2.7999999821186066,
+              "p95": 3.2499999821186067
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "covered": {
+            "n": 3,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 3,
+            "hitPct": 0,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "moving": {
+            "n": 3,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 3,
+            "hitPct": 0,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 182.37454736595595,
+              "p95": 182.37454736595595
+            }
+          },
+          "late": {
+            "n": 0,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": null,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "downDistancePx": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            }
+          }
+        },
+        "timing": {
+          "intervalMs": {
+            "n": 12,
+            "median": 16.649999991059303,
+            "p95": 17.589999994635583
+          },
+          "versionGap": {
+            "n": 12,
+            "median": 2,
+            "p95": 2
+          },
+          "stateLagMs": {
+            "n": 12,
+            "median": 33.150000005960464,
+            "p95": 34.21500001400709
+          },
+          "submitToWriteMs": {
+            "n": 12,
+            "median": 32.45000000298023,
+            "p95": 32.980000014603135
+          },
+          "enqueueToWriteMs": {
+            "n": 12,
+            "median": 48.94999998807907,
+            "p95": 49.599999994039536
+          },
+          "renderCpuMs": {
+            "n": 12,
+            "median": 0.20000000298023224,
+            "p95": 0.3450000092387199
+          },
+          "htmlWriteMs": {
+            "n": 12,
+            "median": 0.19999998807907104,
+            "p95": 0.24500001519918435
+          },
+          "decorationMs": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "projectionMs": {
+            "n": 12,
+            "median": 0,
+            "p95": 0.09999999403953552
+          },
+          "gpuPassMs": {
+            "n": 1,
+            "median": 0.011264,
+            "p95": 0.011264
+          }
+        }
+      },
+      "discrepancy": {
+        "query": [],
+        "input": []
+      }
+    },
+    {
+      "id": "seattle-90-delay-3",
+      "before": {
+        "query": {
+          "uncovered": {
+            "n": 396,
+            "hits": 39,
+            "wrong": 17,
+            "misses": 340,
+            "hitPct": 9.848484848484848,
+            "medianPx": 131.85273697153588,
+            "p95Px": 280.21527319694997
+          },
+          "motion": {
+            "n": 360,
+            "hits": 15,
+            "wrong": 17,
+            "misses": 328,
+            "hitPct": 4.166666666666667,
+            "medianPx": 133.7927833383812,
+            "p95Px": 280.23595040080977
+          },
+          "rest": {
+            "n": 36,
+            "hits": 24,
+            "wrong": 0,
+            "misses": 12,
+            "hitPct": 66.66666666666667,
+            "medianPx": 0.00003079884938349801,
+            "p95Px": 0.000034567025650489677
+          },
+          "motionCentre": {
+            "n": 120,
+            "hits": 6,
+            "wrong": 5,
+            "misses": 109,
+            "hitPct": 5,
+            "medianPx": 133.7927833383812,
+            "p95Px": 280.23595040080977
+          },
+          "motionEdge": {
+            "n": 240,
+            "hits": 9,
+            "wrong": 12,
+            "misses": 219,
+            "hitPct": 3.75,
+            "medianPx": 133.7927833383812,
+            "p95Px": 280.23595040080977
+          },
+          "covered": {
+            "n": 396,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 396,
+            "hitPct": 0,
+            "medianPx": 131.85273697153588,
+            "p95Px": 280.21527319694997
+          }
+        },
+        "input": {
+          "rest": {
+            "n": 3,
+            "hits": 3,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 3,
+              "median": 2,
+              "p95": 2.539999994635582
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "covered": {
+            "n": 3,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 3,
+            "hitPct": 0,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "moving": {
+            "n": 3,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 3,
+            "hitPct": 0,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 273.8665517604865,
+              "p95": 273.8665517604865
+            }
+          },
+          "late": {
+            "n": 0,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": null,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "downDistancePx": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            }
+          }
+        },
+        "timing": {
+          "intervalMs": {
+            "n": 12,
+            "median": 16.75,
+            "p95": 19.15000000596046
+          },
+          "versionGap": {
+            "n": 12,
+            "median": 3,
+            "p95": 3
+          },
+          "stateLagMs": {
+            "n": 12,
+            "median": 50.25,
+            "p95": 52.70000000596046
+          },
+          "submitToWriteMs": {
+            "n": 12,
+            "median": 48.900000005960464,
+            "p95": 51.71500000208616
+          },
+          "enqueueToWriteMs": {
+            "n": 12,
+            "median": 65.5,
+            "p95": 68.37000000923872
+          },
+          "renderCpuMs": {
+            "n": 12,
+            "median": 0.20000001788139343,
+            "p95": 0.4000000059604645
+          },
+          "htmlWriteMs": {
+            "n": 12,
+            "median": 0.20000000298023224,
+            "p95": 0.2999999955296516
+          },
+          "decorationMs": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "projectionMs": {
+            "n": 12,
+            "median": 0.04999999701976776,
+            "p95": 0.14499999135732644
+          },
+          "gpuPassMs": {
+            "n": 1,
+            "median": 0.017408,
+            "p95": 0.017408
+          }
+        }
+      },
+      "after": {
+        "query": {
+          "uncovered": {
+            "n": 396,
+            "hits": 39,
+            "wrong": 17,
+            "misses": 340,
+            "hitPct": 9.848484848484848,
+            "medianPx": 131.85273697153588,
+            "p95Px": 280.21527319694997
+          },
+          "motion": {
+            "n": 360,
+            "hits": 15,
+            "wrong": 17,
+            "misses": 328,
+            "hitPct": 4.166666666666667,
+            "medianPx": 133.7927833383812,
+            "p95Px": 280.23595040080977
+          },
+          "rest": {
+            "n": 36,
+            "hits": 24,
+            "wrong": 0,
+            "misses": 12,
+            "hitPct": 66.66666666666667,
+            "medianPx": 0.00003079884938349801,
+            "p95Px": 0.000034567025650489677
+          },
+          "motionCentre": {
+            "n": 120,
+            "hits": 6,
+            "wrong": 5,
+            "misses": 109,
+            "hitPct": 5,
+            "medianPx": 133.7927833383812,
+            "p95Px": 280.23595040080977
+          },
+          "motionEdge": {
+            "n": 240,
+            "hits": 9,
+            "wrong": 12,
+            "misses": 219,
+            "hitPct": 3.75,
+            "medianPx": 133.7927833383812,
+            "p95Px": 280.23595040080977
+          },
+          "covered": {
+            "n": 396,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 396,
+            "hitPct": 0,
+            "medianPx": 131.85273697153588,
+            "p95Px": 280.21527319694997
+          }
+        },
+        "input": {
+          "rest": {
+            "n": 3,
+            "hits": 3,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": 100,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 3,
+              "median": 3.399999976158142,
+              "p95": 3.75999998152256
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "covered": {
+            "n": 3,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 3,
+            "hitPct": 0,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 0.000027030673116506348,
+              "p95": 0.000027030673116506348
+            }
+          },
+          "moving": {
+            "n": 3,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 3,
+            "hitPct": 0,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 3,
+              "median": 0,
+              "p95": 0
+            },
+            "downDistancePx": {
+              "n": 3,
+              "median": 273.8665517604865,
+              "p95": 273.8665517604865
+            }
+          },
+          "late": {
+            "n": 0,
+            "hits": 0,
+            "wrong": 0,
+            "misses": 0,
+            "hitPct": null,
+            "medianPx": null,
+            "p95Px": null,
+            "responseMs": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "versionsToDown": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            },
+            "downDistancePx": {
+              "n": 0,
+              "median": null,
+              "p95": null
+            }
+          }
+        },
+        "timing": {
+          "intervalMs": {
+            "n": 12,
+            "median": 16.599999994039536,
+            "p95": 17.090000008046626
+          },
+          "versionGap": {
+            "n": 12,
+            "median": 3,
+            "p95": 3
+          },
+          "stateLagMs": {
+            "n": 12,
+            "median": 49.95000000298023,
+            "p95": 50.93999998420477
+          },
+          "submitToWriteMs": {
+            "n": 12,
+            "median": 48.95000000298023,
+            "p95": 49.38999999016524
+          },
+          "enqueueToWriteMs": {
+            "n": 12,
+            "median": 65.5,
+            "p95": 65.80000001192093
+          },
+          "renderCpuMs": {
+            "n": 12,
+            "median": 0.20000001788139343,
+            "p95": 0.3449999958276748
+          },
+          "htmlWriteMs": {
+            "n": 12,
+            "median": 0.14999999105930328,
+            "p95": 0.2999999955296516
+          },
+          "decorationMs": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "projectionMs": {
+            "n": 12,
+            "median": 0.09999999403953552,
+            "p95": 0.1000000074505806
+          },
+          "gpuPassMs": {
+            "n": 1,
+            "median": 0.011264,
+            "p95": 0.011264
+          }
+        }
+      },
+      "discrepancy": {
+        "query": [],
+        "input": []
+      }
+    }
+  ]
+}

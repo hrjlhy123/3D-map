@@ -1,0 +1,13 @@
+{
+  "id": "overlay-ufyPca",
+  "started": "2026-12-30T05:22:03.757Z",
+  "ended": "2026-12-30T05:23:26.013Z",
+  "code": 0,
+  "channel": "http.server.request.start",
+  "requests": {
+    "root": 30,
+    "index": 30,
+    "browser": 30,
+    "reconstruction": []
+  }
+}
