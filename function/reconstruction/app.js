@@ -1,6 +1,6 @@
 import { metersPerDegree } from "../cities.js";
-import { createScene, capacity } from "./gpu.js?v=2";
-import { createPanel } from "./panel.js?v=2";
+import { createScene, capacity } from "./gpu.js?v=3";
+import { createPanel } from "./panel.js?v=3";
 import { studyArea, addRoad, boundary } from "./area.js";
 import { METHODS, DEFAULTS } from "./plan-model.js";
 
@@ -20,10 +20,10 @@ export async function mount({host,city,cities}) {
     const extent=host.dataset.reconstruction;
     const area=studyArea(cities[city],extent);
     const region=area.regional ? (await import("./region.js")).regionMesh(city,area) : null;
-    let basemap=host.dataset.basemap!=="off", view="A";
+    let basemap=host.dataset.basemap!=="off", unbuilt=host.dataset.unbuilt!=="off", view="A";
     const css=document.createElement("link");
     css.rel="stylesheet";
-    css.href=new URL("./panel.css?v=2",import.meta.url);
+    css.href=new URL("./panel.css?v=3",import.meta.url);
     await new Promise((resolve,reject)=>{
         css.onload=resolve;
         css.onerror=reject;
@@ -36,7 +36,7 @@ export async function mount({host,city,cities}) {
     const {signal}=controller;
     const planner=new Worker(new URL("./worker.js?v=2",import.meta.url),{type:"module"});
     const scale=metersPerDegree(cities[city].center[1]);
-    let inventory=[], segments=[], scene, redraw, stop, device;
+    let inventory=[], segments=[], outlineIds=[], scene, redraw, stop, device;
     let info, horizon=0, current, day=0, speed=30, playing=false, last=0, raf=0;
     let lastReport=0, token=0, busy=false;
     const stats={inventory:0,uploads:0,clockWrites:0,draws:0,roadSegments:0,outlineSegments:0};
@@ -46,6 +46,11 @@ export async function mount({host,city,cities}) {
     document.getElementById("buildingCard").append(selected);
     function showRow() {
         if (!selectedRows) return;
+        if (!unbuilt && !selectedRows.some((row,i)=>
+            (view==="difference" || view===(i ? "B" : "A")) && row.status==="feasible" && day>=row.start)) {
+            document.getElementById("clearBuilding").click();
+            return;
+        }
         const labels=selectedRows.map((row,i)=>{
             const side=i ? "B" : "A";
             if (row.status!=="feasible") return side+" · "+row.status+" · "+row.reason;
@@ -107,12 +112,20 @@ export async function mount({host,city,cities}) {
             view=info?.comparison ? mode : "A";
             scene?.view(view);
             panel.view(view);
+            showRow();
             redraw?.();
         },
         basemap(visible) {
             basemap=visible;
             host.dataset.basemap=visible ? "on" : "off";
             scene?.basemap(visible);
+            redraw?.();
+        },
+        unbuilt(visible) {
+            unbuilt=visible;
+            host.dataset.unbuilt=visible ? "on" : "off";
+            scene?.unbuilt(visible);
+            showRow();
             redraw?.();
         },
         speed:value=>{speed=value;},
@@ -137,7 +150,7 @@ export async function mount({host,city,cities}) {
         },
         download:(format,side)=>planner.postMessage({type:"export",format,side}),
     };
-    const panel=createPanel({map,city,cities,methods:METHODS,defaults:DEFAULTS,extent,area,basemap,actions});
+    const panel=createPanel({map,city,cities,methods:METHODS,defaults:DEFAULTS,extent,area,basemap,unbuilt,actions});
     host.panelReady();
     window.addEventListener("keydown",e=>{
         if (e.key==="Escape" && !document.querySelector("dialog[open]")) actions.exit();
@@ -162,9 +175,9 @@ export async function mount({host,city,cities}) {
                 stats.uploadsB=(stats.uploadsB ?? 0)+1;
             }
             panel.ready(info);
+            select();
             actions.view(!hadComparison && info.comparison ? "difference" : view);
             seek(m.reset ? 0 : day);
-            select();
         } else if (m.type==="stats" && m.token===token) {
             busy=false;
             current={day:m.day,playing,stats:m.stats,comparison:m.comparison};
@@ -203,7 +216,7 @@ export async function mount({host,city,cities}) {
         panel.destroy();
         if (stop) stop();
         else device?.destroy();
-        inventory=segments=scene=device=info=current=null;
+        inventory=segments=outlineIds=scene=device=info=current=null;
     }
     window.addEventListener("pagehide",dispose,{once:true});
     return {
@@ -220,6 +233,7 @@ export async function mount({host,city,cities}) {
             device=d;
             scene=createScene(d,stats,region,area);
             scene.basemap(basemap);
+            if (!unbuilt) scene.unbuilt(false);
             return scene;
         },
         attach(draw,release) {
@@ -236,10 +250,13 @@ export async function mount({host,city,cities}) {
         outline(a,b) {
             // At regional scale the tinted roof footprint alone is clearer.
             if (area.width<7200) {
+                const before=segments.length;
                 if (Math.max(Math.abs(a[0]),Math.abs(b[0]))<=area.width/2 &&
                     Math.max(Math.abs(a[1]),Math.abs(b[1]))<=area.height/2) {
                     segments.push(a[0],a[1],b[0],b[1],-.85);
                 } else addRoad(segments,area,a[0],a[1],b[0],b[1],-.85);
+                // record() precedes synchronous extrusion of every part of this building.
+                if (segments.length>before) outlineIds.push(inventory.at(-1).gpuId);
             }
         },
         async loaded(bounds) {
@@ -256,8 +273,8 @@ export async function mount({host,city,cities}) {
             }
             stats.roadSegments=segments.length/5-stats.outlineSegments;
             segments.push(-area.width/2,0,area.width/2,0,area.height);
-            scene.setLines(segments,stats.outlineSegments);
-            segments=null;
+            scene.setLines(segments,stats.outlineSegments,outlineIds);
+            segments=outlineIds=null;
             redraw();
             const records=region?.takeInventory();
             stats.inventory=records ? records.bytes.byteLength/32 : inventory.length;
@@ -265,6 +282,6 @@ export async function mount({host,city,cities}) {
             inventory=null;
         },
         dispose,
-        get state() { return {city,extent,basemap,view,info,current,day,playing,horizon,speed,stats,disposed:signal.aborted}; },
+        get state() { return {city,extent,basemap,unbuilt,view,info,current,day,playing,horizon,speed,stats,disposed:signal.aborted}; },
     };
 }

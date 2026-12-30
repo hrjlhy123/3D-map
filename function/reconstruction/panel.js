@@ -89,10 +89,16 @@ function layout() {
         </section>
         <div id="rsMapSlot">
             <div id="rsMapTools" hidden>
-                <button id="rsBasemap" aria-pressed="true" title="Show or hide the road basemap">
-                    ${icon("m3 8 9-5 9 5-9 5-9-5Zm0 4 9 5 9-5M3 16l9 5 9-5")} Basemap
-                    <span class="rs-switch"></span>
-                </button>
+                <div id="rsLayers" role="group" aria-label="Map layers">
+                    <button id="rsBasemap" aria-pressed="true" title="Show or hide the road basemap">
+                        ${icon("m3 8 9-5 9 5-9 5-9-5Zm0 4 9 5 9-5M3 16l9 5 9-5")} Basemap
+                        <span class="rs-switch"></span>
+                    </button>
+                    <button id="rsUnbuilt" aria-pressed="true" title="Show or hide footprints of buildings that have not started, including unscheduled buildings">
+                        ${icon("M3 8V4h4m4 0h2m4 0h3v4m0 4v1m0 4v3h-4m-4 0h-2m-4 0H3v-3m0-4v-1")} Unbuilt
+                        <span class="rs-switch"></span>
+                    </button>
+                </div>
                 <div id="rsViews" role="group" aria-label="Map display" hidden>
                     <button id="rsViewA" title="Show plan A">A</button>
                     <button id="rsViewDiff" title="Compare progress on each building">A vs B</button>
@@ -103,10 +109,10 @@ function layout() {
         <section class="rs-card rs-timeline">
             <div class="rs-caption">
                 <div class="rs-legend" id="rsDiffLegend" hidden>
-                    <span>A ahead</span><span>B ahead</span><span>Equal</span><span>One plan only</span><span>Unavailable</span>
+                    <span>A ahead</span><span>B ahead</span><span>Equal</span><span>One plan only</span><span data-unbuilt>Unavailable</span>
                 </div>
                 <div class="rs-legend" id="rsStageLegend">
-                    <span>Planned</span><span>Building</span><span>Complete</span><span title="Unknown or infeasible">Unavailable</span>
+                    <span data-unbuilt>Planned</span><span>Building</span><span>Complete</span><span data-unbuilt title="Unknown or infeasible">Unavailable</span>
                 </div>
                 <span role="status" id="rsStatus">Loading study area…</span>
             </div>
@@ -183,7 +189,7 @@ function plot(canvas,key,info,horizon,methodLabel) {
         } }],
     });
 }
-export function createPanel({map,city,cities,extent="2520",area,basemap,methods,defaults,actions}) {
+export function createPanel({map,city,cities,extent="2520",area,basemap,unbuilt=true,methods,defaults,actions}) {
     const root = document.createElement("main");
     root.id = "reconstructionPanel";
     root.innerHTML = layout(); // All plan and upload values are assigned as text after this.
@@ -201,7 +207,12 @@ export function createPanel({map,city,cities,extent="2520",area,basemap,methods,
     $("City").value=city;
     $("Extent").value=String(extent);
     $("Speed").value="30";
-    $("Basemap").setAttribute("aria-pressed",String(basemap));
+    function updateLayers() {
+        $("Basemap").setAttribute("aria-pressed",String(basemap));
+        $("Unbuilt").setAttribute("aria-pressed",String(unbuilt));
+        for (const item of root.querySelectorAll("[data-unbuilt]")) item.hidden=!unbuilt;
+    }
+    updateLayers();
     if (area.regional) {
         map.querySelector(".attribution").prepend("Regional proxies · Roads in central area · ");
     }
@@ -449,8 +460,13 @@ export function createPanel({map,city,cities,extent="2520",area,basemap,methods,
     bind("Copy","click",()=>assignResources(resources(""),"B"));
     bind("Basemap","click",()=>{
         basemap=!basemap;
-        $("Basemap").setAttribute("aria-pressed",String(basemap));
+        updateLayers();
         actions.basemap(basemap);
+    });
+    bind("Unbuilt","click",()=>{
+        unbuilt=!unbuilt;
+        updateLayers();
+        actions.unbuilt(unbuilt);
     });
     for (const [id,value] of [["A","A"],["B","B"],["Diff","difference"]]) {
         bind("View"+id,"click",()=>actions.view(value));

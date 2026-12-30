@@ -49,18 +49,27 @@ await withFixture(async ({send,evaluate,origin,click,requests,browser,args,error
     const press=id=>inside(`$("${id}").click()`);
     const summary=()=>inside(`({city:s.city,extent:s.extent,view:s.view,day:s.day,total:s.current.stats.total,
         duration:s.info.duration,completed:s.current.stats.completed,completedB:s.current.comparison?.completed,
-        durationB:s.info.comparison?.duration,uploads:s.stats.uploads,uploadsB:s.stats.uploadsB,basemap:s.basemap})`);
+        durationB:s.info.comparison?.duration,uploads:s.stats.uploads,uploadsB:s.stats.uploadsB,basemap:s.basemap,unbuilt:s.unbuilt})`);
     const resize=async(width,height)=>{
         await send("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:false});
         await wait(300);
     };
     const crop=async()=>{
+        // Let the map submit the redraw before sampling the composited frame.
+        await inside("new Promise(done=>w.requestAnimationFrame(()=>w.requestAnimationFrame(()=>done(true))))");
         await wait(175);
         const {x,y,width,height}=await inside('d.getElementById("building").getBoundingClientRect().toJSON()');
         const clip={x:x+width*.31,y:y+height*.2,width:width*.38,height:height*.6,scale:1};
         const {data}=await send("Page.captureScreenshot",{format:"png",clip});
         return createHash("sha256").update(data).digest("hex");
     };
+    async function checkLayers() {
+        const [top,bottom,views]=await inside('["Basemap","Unbuilt","Views"].map(id=>$(id).getBoundingClientRect().toJSON())');
+        assert.equal(top.left,bottom.left);
+        assert.equal(top.right,bottom.right);
+        assert(top.bottom<=bottom.top);
+        if (views.width) assert(views.left>=top.right && views.top<top.bottom);
+    }
     async function area(city,id) {
         const start=performance.now();
         await pick("Extent",id);
@@ -82,9 +91,49 @@ await withFixture(async ({send,evaluate,origin,click,requests,browser,args,error
         const ids=await inside('[...$("Extent").options].map(o=>o.value)');
         assert.deepEqual(ids,["900","1800","2520","4800","7200","study","18000","all"]);
         note("Window choices",ids);
+        await checkLayers();
+        const initial=await summary(), startImage=await crop();
+        assert(initial.unbuilt && initial.basemap && initial.day===0);
+        await shot("unbuilt-on");
+        await press("Unbuilt");
+        const streets=await crop();
+        assert.notEqual(streets,startImage);
+        assert.deepEqual(await summary(),{...initial,unbuilt:false});
+        assert(await inside('$("Unbuilt").getAttribute("aria-pressed")==="false" && $("StageLegend").firstElementChild.hidden'));
+        await shot("unbuilt-off");
+        await seek(75);
+        assert(await inside("s.current.stats.active>0 && s.current.stats.completed>0"));
+        assert.notEqual(await crop(),streets);
+        await shot("only-started");
+        await seek("s.horizon");
+        const complete=await crop();
+        await press("Unbuilt");
+        assert.equal(await crop(),complete);
+        await seek(0);
+        assert.equal(await crop(),startImage);
+        note("Unbuilt on, roads only, all complete · crop SHA-256",[startImage,streets,complete]);
+
+        // Reuse the same pointer coordinates to verify that hidden footprints cannot be picked.
+        const map=await inside('d.getElementById("building").getBoundingClientRect().toJSON()');
+        let pickPoint;
+        for (let i=0;i<24 && !await inside('$("Building").textContent');i++) {
+            pickPoint={x:map.x+map.width*.34+(i%8)*9,y:map.y+map.height*.46+Math.floor(i/8)*9};
+            await click(pickPoint);
+            await wait(140);
+        }
+        assert(await inside('$("Building").textContent.includes("Planned")'));
+        await press("Unbuilt");
+        assert(await inside('!w.selectedBuilding && d.getElementById("buildingCard").hidden'));
+        await inside('w.addEventListener("building-selection",e=>{w.testHit=Boolean(e.detail)},{once:true})');
+        await click(pickPoint);
+        await until("w.testHit!==undefined");
+        assert.equal(await inside("w.testHit"),false);
+        note("Unbuilt selection cleared and same point no longer pickable",pickPoint);
+        await press("Unbuilt");
         await seek(75);
         await match("standard");
         assert.equal((await summary()).view,"difference");
+        await checkLayers();
         const images=[await crop()];
         await shot("comparison");
         for (const id of ["ViewA","ViewB","ViewDiff"]) {
@@ -94,6 +143,11 @@ await withFixture(async ({send,evaluate,origin,click,requests,browser,args,error
         assert.equal(new Set(images).size,3);
         assert.equal(images[0],images[3]);
         const before=await summary();
+        await press("Unbuilt");
+        assert.notEqual(await crop(),images[0]);
+        assert.deepEqual(await summary(),{...before,unbuilt:false});
+        await press("Unbuilt");
+        assert.equal(await crop(),images[0]);
         await press("Basemap");
         const off=await crop();
         assert.notEqual(off,images[0]);
@@ -101,6 +155,9 @@ await withFixture(async ({send,evaluate,origin,click,requests,browser,args,error
         await shot("no-roads");
         await press("Play");
         await until("s.playing && s.day>77");
+        await press("Unbuilt");
+        await until("!s.unbuilt && !s.basemap && s.playing && s.day>80");
+        await press("Unbuilt");
         await press("Basemap");
         await until("s.basemap && s.playing && s.day>84");
         await press("Play");
@@ -117,6 +174,7 @@ await withFixture(async ({send,evaluate,origin,click,requests,browser,args,error
         assert(constrained.durationB>constrained.duration && constrained.uploads===before.uploads);
         note("Independent B budget",constrained);
         await shot("a-leads");
+        await press("Unbuilt");
         await press("Copy");
         await pick("Skilled","180");
         await pick("EquipmentB","400");
@@ -124,9 +182,19 @@ await withFixture(async ({send,evaluate,origin,click,requests,browser,args,error
         await until("s.info.resources.skilled===180 && s.info.comparison.resources.equipment===400 && s.current.day===0");
         assert.equal(await inside("s.info.comparison.resources.skilled"),12000);
         assert.equal(await inside("s.info.resources.equipment"),1600);
+        assert.equal(await inside("s.unbuilt"),false);
+        await press("ViewA");
+        await seek(0);
+        const hiddenDayZero=await crop();
+        await press("Unbuilt");
+        assert.notEqual(await crop(),hiddenDayZero);
+        await press("Unbuilt");
+        assert.equal(await crop(),hiddenDayZero);
+        await press("ViewDiff");
         await seek(140);
         note("Independent A labor and B equipment",await summary());
         await resize(390,844);
+        await checkLayers();
         await shot("mobile");
         assert(await inside("d.documentElement.scrollWidth<=w.innerWidth+1"));
         await resize(1440,900);
@@ -148,10 +216,15 @@ await withFixture(async ({send,evaluate,origin,click,requests,browser,args,error
         for (const id of ids.filter(id=>id!=="2520")) {
             const result=await area("seattle",id);
             assert.equal(result.basemap,false);
+            assert.equal(result.unbuilt,false);
             assert(result.total>0);
             if(id==="all")assert.equal(result.total,366581);
         }
         await press("Basemap");
+        const regionalStreets=await crop();
+        await press("Unbuilt");
+        assert.notEqual(await crop(),regionalStreets);
+        note("Layer settings survive scheduling, import and regional area changes");
         await match("standard");
         await seek("s.info.duration*.35");
         await shot("seattle-all");

@@ -21,7 +21,7 @@ document.getElementById("building").setAttribute("aria-label",
 
 const host = window.frameElement;
 if (host?.dataset.reconstruction && host.exitSimulation) {
-    const { mount } = await import("./reconstruction/app.js?v=2");
+    const { mount } = await import("./reconstruction/app.js?v=3");
     window.cityReconstruction = await mount({ host, city: selectedCity, cities });
 } else {
     document.getElementById("researchMode").addEventListener("click", async event => {

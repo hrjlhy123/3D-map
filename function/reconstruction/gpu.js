@@ -1,5 +1,5 @@
 // Two vec4s per pick ID per plan. Slot zero in A holds the shared clock
-// and map display mode. The only animated upload is one day split into two f32 values.
+// (day, residual), comparison mode and unbuilt footprint visibility. The only animated upload is one day split into two f32 values.
 export const capacity = 160000;
 
 // A sub-day step near a boundary can round to that same f32. Keep the
@@ -61,6 +61,8 @@ fn stateOf(raw:u32) -> vec2f {
 }
 fn phaseOf(raw:u32) -> f32 { return stateOf(raw).x; }
 fn growing(p: vec3f, phase: f32) -> vec4f {
+    // Collapse the entire mesh to one point in both the colour and ID passes.
+    if (jobs[0].w > .5 && phase < 0.) { return vec4f(0.,0.,0.,1.); }
     return vec4f(p.xy, p.z * max(phase, .0001), 1.);
 }
 `;
@@ -97,7 +99,11 @@ const lineShader = `
 struct Camera { proj:mat4x4f, view:mat4x4f };
 @group(0) @binding(0) var<uniform> cam:Camera;
 struct Line { @builtin(position) pos:vec4f, @location(0) colour:vec3f };
-@vertex fn lineVS(@builtin(vertex_index) v:u32, @location(0) ab:vec4f, @location(1) width:f32) -> Line {
+@vertex fn lineVS(@builtin(vertex_index) v:u32, @location(0) ab:vec4f, @location(1) width:f32, @location(2) owner:u32) -> Line {
+    // Ground, roads and the study boundary have no building owner.
+    if (owner != 0u && jobs[0].w > .5 && phaseOf(owner) < 0.) {
+        return Line(vec4f(0.,0.,2.,1.),vec3f(0.));
+    }
     let t = normalize(ab.zw-ab.xy);
     let n = vec2f(-t.y,t.x);
     let r = abs(width)*.5;
@@ -133,7 +139,7 @@ export function createScene(device,stats,region=null,area=null) {
     const buffers = ["A","B"].map(side=>device.createBuffer({label:"Construction stages "+side,size:(limit+1)*32,
         usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST}));
     const [buffer]=buffers;
-    let pipeline, lines, count = 0, edges = 0, basemap = true;
+    let pipeline, lines, count = 0, edges = 0, basemap = true, unbuilt = true;
     region?.init(device);
     const date = new Float32Array(2);
     return {
@@ -144,32 +150,46 @@ export function createScene(device,stats,region=null,area=null) {
             const source=clipArea(name,shader(name,code),area);
             return region ? region.shader(name,source) : source;
         },
-        install(data,side="A") { device.queue.writeBuffer(buffers[side==="B" ? 1 : 0],0,data); },
+        install(data,side="A") {
+            device.queue.writeBuffer(buffers[side==="B" ? 1 : 0],0,data);
+            // The new A schedule includes a zeroed header. Restore a hidden layer.
+            if (side==="A" && !unbuilt) this.unbuilt(false);
+        },
         view(mode) {
             const code=["A","B","difference"].indexOf(mode);
             if (code<0) throw Error("Unknown map view");
             device.queue.writeBuffer(buffer,8,new Float32Array([code]));
         },
         basemap(visible) { basemap=visible; },
+        unbuilt(visible) {
+            unbuilt=visible;
+            device.queue.writeBuffer(buffer,12,new Float32Array([visible ? 0 : 1]));
+        },
         seek(day) { device.queue.writeBuffer(buffer,0,clockValue(day,date)); },
         initLines(format,layout) {
-            const module = device.createShaderModule({label:"Study streets and perimeters",code:lineShader});
+            const module = device.createShaderModule({label:"Study streets and perimeters",code:animation+lineShader});
             pipeline = device.createRenderPipeline({
                 layout,
-                vertex:{ module,entryPoint:"lineVS",buffers:[{arrayStride:20,stepMode:"instance",attributes:[
-                    {shaderLocation:0,offset:0,format:"float32x4"},{shaderLocation:1,offset:16,format:"float32"}]}]},
+                vertex:{module,entryPoint:"lineVS",buffers:[
+                    {arrayStride:20,stepMode:"instance",attributes:[
+                        {shaderLocation:0,offset:0,format:"float32x4"},{shaderLocation:1,offset:16,format:"float32"}]},
+                    {arrayStride:4,stepMode:"instance",attributes:[{shaderLocation:2,offset:0,format:"uint32"}]},
+                ]},
                 fragment:{ module,entryPoint:"lineFS", targets:[{format}] },
                 primitive:{topology:"triangle-strip"},
                 depthStencil:{format:"depth24plus",depthWriteEnabled:true,depthCompare:"less"},
             });
         },
-        setLines(segments,outlineCount=0) {
+        setLines(segments,outlineCount=0,owners=[]) {
             edges=outlineCount;
             if (!segments.length) return;
-            const data = new Float32Array(segments);
+            // Upload the pick IDs once, after the line data. Non-building IDs stay zero.
+            count = segments.length/5;
+            const data = new Float32Array(segments.length+count);
+            data.set(segments);
+            new Uint32Array(data.buffer,segments.length*4).set(owners);
             lines = device.createBuffer({size:data.byteLength,usage:GPUBufferUsage.VERTEX|GPUBufferUsage.COPY_DST});
             device.queue.writeBuffer(lines,0,data);
-            count = data.length/5;
         },
         drawLines(pass,global) {
             stats.draws++;
@@ -178,6 +198,7 @@ export function createScene(device,stats,region=null,area=null) {
             pass.setPipeline(pipeline);
             pass.setBindGroup(0,global);
             pass.setVertexBuffer(0,lines);
+            pass.setVertexBuffer(1,lines,count*20);
             pass.draw(4,visible);
         },
     };

@@ -124,7 +124,7 @@ test("sparse and multi-chunk exports remain valid JSON and CSV after GPU transfe
     }
 });
 
-test("A/B uploads are independent and layer toggles only change the draw range",()=>{
+test("A/B uploads are independent and the basemap toggle only changes the draw range",()=>{
     const writes=[],draws=[];
     globalThis.GPUBufferUsage={STORAGE:128,COPY_DST:8,VERTEX:32};
     globalThis.GPUShaderStage={VERTEX:1};
@@ -145,6 +145,42 @@ test("A/B uploads are independent and layer toggles only change the draw range",
         }
         assert.deepEqual(draws,[8,4,8]);
         assert.equal(writes.length,5);
+    } finally {
+        delete globalThis.GPUBufferUsage;
+        delete globalThis.GPUShaderStage;
+    }
+});
+
+test("unbuilt visibility persists across plan uploads and only owned perimeter segments follow the schedule",()=>{
+    globalThis.GPUBufferUsage={STORAGE:128,COPY_DST:8,VERTEX:32};
+    globalThis.GPUShaderStage={VERTEX:1};
+    const writes=[];
+    try {
+        const scene=createScene({
+            createBuffer:opts=>opts,
+            queue:{writeBuffer:(b,offset,values)=>writes.push({target:b.label,offset,values:values.slice()})},
+        },{draws:0});
+        const segments=[0,0,1,0,-.85, 1,0,2,1,-.85];
+        boundary(segments,{width:10,height:10});
+        segments.push(-1,0,1,0,3.2, -5,0,5,0,10);
+        const outlineCount=6;
+        scene.setLines(segments,outlineCount,[2,3]);
+        const lines=writes[0].values;
+        assert.deepEqual([...new Uint32Array(lines.buffer,segments.length*4)],[2,3,0,0,0,0,0,0]);
+
+        scene.unbuilt(false);
+        scene.seek(3.5);
+        scene.view("difference");
+        const plan=buildRun(inventory,meta,{method:"original"}).schedule;
+        scene.install(plan,"B");
+        scene.install(plan);
+        scene.unbuilt(true);
+        const flags=writes.filter(w=>w.offset===12);
+        assert.deepEqual(flags.map(w=>[w.target,...w.values]),[
+            ["Construction stages A",1],["Construction stages A",1],["Construction stages A",0],
+        ]);
+        assert.equal(writes.filter(w=>!w.target).length,1);
+        assert.equal(plan[3],0);
     } finally {
         delete globalThis.GPUBufferUsage;
         delete globalThis.GPUShaderStage;
